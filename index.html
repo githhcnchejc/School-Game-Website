@@ -130,7 +130,7 @@
   <!-- =====================================================================
        TOP APPLICATION NAVIGATION BAR
        ===================================================================== -->
-  <header class="bg-[#181818] border-b border-[#333] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0 z-30">
+  <header class="bg-[#181818] border-b border-[#333] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30" style="flex-wrap:wrap">
     <!-- App Brand -->
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-[#3b82f6] flex items-center justify-center text-white font-bold shadow">
@@ -139,9 +139,9 @@
       <span class="font-bold text-sm sm:text-base tracking-tight text-white">DevHub</span>
     </div>
 
-    <!-- Navigation Tabs & Copy Site Code -->
+    <!-- Navigation Tabs -->
     <div class="flex items-center gap-2">
-      <nav class="flex items-center gap-1.5 bg-[#121212] p-1 rounded-lg border border-[#333]" role="tablist">
+      <nav class="flex items-center gap-1.5 bg-[#121212] p-1 rounded-lg border border-[#333]" style="flex-wrap:wrap" role="tablist">
         <!-- URL Runner Tab Button -->
         <div class="relative">
           <button type="button" id="nav-tab-url" onclick="switchPage('url')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer">
@@ -164,12 +164,12 @@
             <i class="fa-solid fa-lock"></i>
           </div>
         </div>
+        <div id="manager-tab-wrap" hidden style="display:none">
+          <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Game Manager</span></button>
+        </div>
       </nav>
 
-      <button type="button" onclick="copyFullSiteCode()" title="Auto-saves and copies the entire updated website code" class="px-3 py-1.5 rounded-lg bg-[#2a2a2a] hover:bg-[#374151] text-emerald-300 border border-[#444] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-        <i class="fa-solid fa-file-code"></i>
-        <span class="hidden sm:inline">Copy Site Code</span>
-      </button>
+
     </div>
   </header>
 
@@ -247,7 +247,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
-          <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Publish Saved Games</button>
+          <button type="button" id="open-manager-btn" onclick="switchPage('manager')" class="px-3 py-2 rounded-md bg-[#2a2a2a] text-white text-xs font-semibold hidden">Game Manager</button>
           <button type="button" id="admin-add-game-btn" onclick="openAddGameModal()" class="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold items-center gap-2 transition cursor-pointer hidden">
             <i class="fa-solid fa-plus"></i>
             <span>Add Game</span>
@@ -321,6 +321,22 @@
         <iframe id="game-sandbox-iframe" class="w-full h-full border-0" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock" allow="autoplay; fullscreen; gamepad" title="HTML Game Sandbox"></iframe>
       </div>
     </div>
+  </section>
+
+  <section id="page-manager" class="page-view relative" style="min-height:0">
+    <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3" style="flex-wrap:wrap">
+      <div>
+        <h1 class="text-lg font-bold">Game Manager</h1>
+        <p class="text-xs text-neutral-400">Published games are visible to everyone. Unpublished games are saved on this device or included in the original website.</p>
+      </div>
+      <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
+        <button type="button" onclick="openAddGameModal()" class="px-3 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold">Add Game</button>
+          <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Publish Saved Games</button>
+        <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
+        <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
+      </div>
+    </div>
+    <div id="manager-games-list" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height:0"></div>
   </section>
 
   <!-- =====================================================================
@@ -792,6 +808,7 @@
        3. MULTI-PAGE TAB NAVIGATION & TOAST NOTIFICATIONS
        ========================================================================= */
     window.switchPage = function (pageId) {
+      if (pageId === 'manager' && !canManageGames()) { openAdminAuthModal(); return; }
       document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
       const targetPage = document.getElementById(`page-${pageId}`);
       if (targetPage) targetPage.classList.add('active');
@@ -804,6 +821,7 @@
         activeBtn.className = 'nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-[#3b82f6] text-white transition cursor-pointer';
       }
       checkTabLocks();
+      if (pageId === 'manager') { renderGameManager(); readSharedGames(); }
     };
 
     window.showToast = function (message, type = 'info') {
@@ -859,6 +877,12 @@
     };
 
     function applyAdminVisibility() {
+      const managerTab = document.getElementById('manager-tab-wrap');
+      const managerButton = document.getElementById('open-manager-btn');
+      if (managerTab) { managerTab.hidden = !adminUnlocked; managerTab.style.display = adminUnlocked ? '' : 'none'; }
+      if (managerButton) managerButton.classList.toggle('hidden', !adminUnlocked);
+      if (!adminUnlocked && document.getElementById('page-manager')?.classList.contains('active')) switchPage('games');
+      if (!adminUnlocked) { const list = document.getElementById('manager-games-list'); if (list) list.replaceChildren(); }
       const addBtn = document.getElementById('admin-add-game-btn');
       const importBtn = document.getElementById('admin-import-games-btn');
       if (importBtn) { importBtn.classList.toggle('hidden', !adminUnlocked); importBtn.classList.toggle('flex', adminUnlocked); }
@@ -958,6 +982,7 @@
         localGames = getDefaultStarterGames();
       }
 
+      if (!Array.isArray(localGames)) localGames = [];
       const mergedMap = new Map();
       embeddedGames.forEach(g => { if (g && g.id) mergedMap.set(g.id, g); });
       localGames.forEach(g => { if (g && g.id) mergedMap.set(g.id, g); });
@@ -1020,6 +1045,71 @@
       return saved;
     }
 
+    function unpublishedGames() {
+      const publishedIds = new Set(sharedGames.map(g => g.id));
+      return getLegacyGames().filter(g => validGame(g) && !publishedIds.has(g.id));
+    }
+
+    function renderGameManager() {
+      const list = document.getElementById('manager-games-list');
+      if (!list) return;
+      if (!canManageGames()) { list.replaceChildren(); return; }
+      if (!gamesLoaded) { list.textContent = 'Connecting to the shared game library…'; return; }
+      const draftGames = unpublishedGames();
+      function group(title, games, published) {
+        const section = document.createElement('section');
+        section.className = 'space-y-2';
+        const heading = document.createElement('h2');
+        heading.className = 'font-bold text-base';
+        heading.textContent = title + ' (' + games.length + ')';
+        section.appendChild(heading);
+        if (!games.length) {
+          const empty = document.createElement('p'); empty.className = 'text-xs text-neutral-400 p-3';
+          empty.textContent = published ? 'No published games yet.' : 'No unpublished games found on this device.';
+          section.appendChild(empty);
+        }
+        for (const game of games) {
+          const card = document.createElement('div');
+          card.className = 'bg-[#1e1e1e] border border-[#333] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3';
+          card.style.flexWrap = 'wrap';
+          const detail = document.createElement('div');
+          detail.style.minWidth = '0'; detail.style.flex = '1 1 140px';
+          const name = document.createElement('div'); name.className = 'text-sm font-semibold'; name.textContent = game.title;
+          const status = document.createElement('div'); status.className = published ? 'text-xs text-emerald-300' : 'text-xs text-amber-300';
+          status.textContent = published ? 'Published • visible to everyone' : 'Unpublished • available on this device';
+          detail.append(name, status); card.appendChild(detail);
+          const actions = document.createElement('div'); actions.className = 'flex gap-2';
+          function button(label, action, color) {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+            b.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white ' + color;
+            b.onclick = action; actions.appendChild(b);
+          }
+          if (published) {
+            button('Edit', () => editGameById(game.id), 'bg-[#374151]');
+            button('Delete', () => deleteGameById(game.id), 'bg-rose-600');
+          } else {
+            button('Publish', () => publishSavedGame(game.id), 'bg-emerald-600');
+          }
+          card.appendChild(actions); section.appendChild(card);
+        }
+        return section;
+      }
+      list.replaceChildren(group('Published', sharedGames, true), group('Unpublished', draftGames, false));
+    }
+
+    window.publishSavedGame = async function (id) {
+      if (!canManageGames() || gamesWriting || !gamesLoaded) return;
+      const game = unpublishedGames().find(g => g.id === id);
+      if (!game) return;
+      gamesWriting = true; gamesRevision++;
+      try {
+        await writeGame(game);
+        renderGamesGrid();
+        showToast('Game published for everyone.', 'success');
+      } catch (e) { showToast(e.message || 'Unable to publish game.', 'error'); }
+      finally { gamesWriting = false; readSharedGames(); }
+    };
+
     window.importSavedGames = async function () {
       if (!canManageGames() || gamesWriting) return;
       if (!gamesLoaded) { showToast('Game library is still connecting. Try again shortly.', 'error'); return; }
@@ -1028,7 +1118,7 @@
       let added = 0, failed = 0;
       try {
         // Import missing IDs only; never replace published games with stale local copies.
-        for (const game of getLegacyGames().filter(validGame)) {
+        for (const game of unpublishedGames()) {
           if (sharedGames.some(g => g.id === game.id)) continue;
           try { await writeGame(game); added++; }
           catch (e) { failed++; console.error('Import failed:', e.message); }
@@ -1053,6 +1143,10 @@
 
       const clone = document.documentElement.cloneNode(true);
 
+      const cloneManagerTab = clone.querySelector('#manager-tab-wrap');
+      if (cloneManagerTab) { cloneManagerTab.hidden = true; cloneManagerTab.style.display = 'none'; }
+      const cloneManagerList = clone.querySelector('#manager-games-list');
+      if (cloneManagerList) cloneManagerList.replaceChildren();
       const cloneImportBtn = clone.querySelector('#admin-import-games-btn');
       if (cloneImportBtn) { cloneImportBtn.classList.add('hidden'); cloneImportBtn.classList.remove('flex'); }
       const cloneAdminBtn = clone.querySelector('#admin-add-game-btn');
@@ -1123,6 +1217,7 @@
     }
 
     function renderGamesGrid() {
+      renderGameManager();
       const grid = document.getElementById('games-grid');
       const badge = document.getElementById('games-badge');
       if (!grid) return;
@@ -1140,7 +1235,7 @@
             <i class="fa-solid fa-gamepad text-3xl text-[#3b82f6] mb-3"></i>
             <h3 class="text-base font-bold text-white">No Games Added Yet</h3>
             <p class="text-xs text-[#a3a3a3] max-w-md mt-1">Sign in to add games or publish previously saved games.</p>
-            ${adminUnlocked ? '<button type="button" onclick="importSavedGames()" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Publish Saved Games</button>' : '<button type="button" onclick="openAdminAuthModal()" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Admin Sign In</button>'}
+            ${adminUnlocked ? '<button type="button" onclick="switchPage(&quot;manager&quot;)" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Open Game Manager</button>' : '<button type="button" onclick="openAdminAuthModal()" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Admin Sign In</button>'}
           </div>
         `;
         return;
