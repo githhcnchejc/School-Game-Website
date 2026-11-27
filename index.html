@@ -194,7 +194,7 @@
       <div class="flex items-center gap-3">
         <button type="button" onclick="openAdminAuthModal()" class="px-5 py-2.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow">
           <i class="fa-solid fa-key"></i>
-          <span>Admin Unlock Code</span>
+          <span>Admin Sign In</span>
         </button>
       </div>
     </div>
@@ -230,7 +230,7 @@
       <div class="flex items-center gap-3">
         <button type="button" onclick="openAdminAuthModal()" class="px-5 py-2.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow">
           <i class="fa-solid fa-key"></i>
-          <span>Admin Unlock Code</span>
+          <span>Admin Sign In</span>
         </button>
       </div>
     </div>
@@ -466,8 +466,10 @@
       </div>
 
       <div class="p-5 space-y-3">
-        <label class="block text-xs font-semibold text-neutral-300">Enter Admin Access Code</label>
-        <input type="password" id="admin-passcode-input" autocomplete="off" placeholder="••••••••••" class="font-mono-code w-full px-3 py-2.5 rounded bg-[#2a2a2a] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-[#3b82f6]">
+        <label for="admin-email-input" class="block text-xs font-semibold text-neutral-300">Admin email</label>
+        <input type="email" id="admin-email-input" autocomplete="username" placeholder="Email" class="w-full px-3 py-2.5 rounded bg-[#2a2a2a] border border-[#444] text-white text-sm focus:outline-none focus:border-[#3b82f6]">
+        <label for="admin-passcode-input" class="block text-xs font-semibold text-neutral-300">Admin password</label>
+        <input type="password" id="admin-passcode-input" autocomplete="current-password" placeholder="Password" class="font-mono-code w-full px-3 py-2.5 rounded bg-[#2a2a2a] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-[#3b82f6]">
       </div>
 
       <div class="px-5 py-3 bg-[#181818] border-t border-[#333] flex items-center justify-end gap-2">
@@ -554,87 +556,126 @@
     /* =========================================================================
        1. APP CONFIG & TAB LOCKING & LIVE COUNTDOWN CONTROLLER
        ========================================================================= */
-    const STORAGE_KEY_CONFIG = 'devhub_app_config_v1';
+    const SUPABASE_URL = 'https://pqlywqqkdawrpxabnfmt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Bnm5P7oDdLs_2ZNxK6N11A_FWRFLqmA';
+    const ADMIN_UID = '8a810190-e5e0-4c27-a4fc-d63df4ff7149';
+    const LOCK_TABS = ['url', 'games'];
+    let lockRows = {}, lastLockRead = 0, lockReadPending = false, lockWritePending = false, lockRevision = 0;
+    let adminSession = null, adminLoginPending = false;
+
+    async function supabaseRequest(path, method = 'GET', body, token) {
+      const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      if (method === 'PATCH') headers.Prefer = 'return=representation';
+      const response = await fetch(SUPABASE_URL + path, {
+        method, headers, cache: 'no-store',
+        ...(body === undefined ? {} : {body: JSON.stringify(body)})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || data.msg || data.error_description || 'Request failed');
+      return data;
+    }
+
+    function locksAvailable() {
+      return lastLockRead > 0 && Date.now() - lastLockRead <= 30000;
+    }
+
+    function effectiveLock(tab) {
+      const row = lockRows[tab];
+      if (!locksAvailable() || !row) return { locked: true, until: 0 };
+      const until = row.locked_until ? Date.parse(row.locked_until) : 0;
+      if (!row.locked) return { locked: false, until: 0 };
+      if (row.locked_until && Number.isFinite(until)) {
+        return { locked: until > Date.now(), until: until > Date.now() ? until : 0 };
+      }
+      return { locked: true, until: 0 };
+    }
 
     function getAppConfig() {
-      let embeddedConfig = { tabLocks: { url: { locked: false, until: 0 }, games: { locked: false, until: 0 } } };
-      try {
-        const configTag = document.getElementById('embedded-app-config');
-        if (configTag && configTag.textContent.trim()) {
-          embeddedConfig = JSON.parse(configTag.textContent.trim());
-        }
-      } catch (e) {}
-
-      let localConfig = null;
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY_CONFIG);
-        if (stored) localConfig = JSON.parse(stored);
-      } catch (e) {}
-
-      return localConfig || embeddedConfig;
+      return { tabLocks: { url: effectiveLock('url'), games: effectiveLock('games') } };
     }
 
-    function saveAppConfig(config) {
-      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
-      syncEmbeddedConfigData(config);
-    }
+    // Exported HTML uses the same shared database, not a local lock snapshot.
+    function syncEmbeddedConfigData() {}
 
-    function syncEmbeddedConfigData(config) {
-      const configTag = document.getElementById('embedded-app-config');
-      if (configTag) {
-        configTag.textContent = JSON.stringify(config).replace(/<\/script/gi, '<\\/script');
-      }
+    function adminSessionValid() {
+      return !!adminSession && adminSession.expires > Date.now();
     }
 
     window.checkTabLocks = function () {
-      const config = getAppConfig();
-      const now = Date.now();
-
-      ['url', 'games'].forEach(tabKey => {
-        const tabLock = config.tabLocks[tabKey] || { locked: false, until: 0 };
-        const overlay = document.getElementById(`tab-lock-overlay-${tabKey}`);
-        const badge = document.getElementById(`lock-badge-${tabKey}`);
-        const timerDisplay = document.getElementById(`countdown-timer-${tabKey}`);
-        const timerContainer = document.getElementById(`countdown-container-${tabKey}`);
-
-        let isLocked = tabLock.locked;
-        if (tabLock.until && tabLock.until > 0) {
-          if (now < tabLock.until) {
-            isLocked = true;
-            const diff = tabLock.until - now;
-            const hours = Math.floor(diff / 3600000);
-            const mins = Math.floor((diff % 3600000) / 60000);
-            const secs = Math.floor((diff % 60000) / 1000);
-            if (timerDisplay) {
-              timerDisplay.textContent = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            }
-            if (timerContainer) timerContainer.classList.remove('hidden');
-          } else {
-            tabLock.until = 0;
-            tabLock.locked = false;
-            saveAppConfig(config);
-            if (timerContainer) timerContainer.classList.add('hidden');
-          }
-        } else {
-          if (timerContainer) timerContainer.classList.add('hidden');
-        }
-
+      if (adminUnlocked && !adminSessionValid()) {
+        adminSession = null; adminUnlocked = false;
+        applyAdminVisibility(); renderGamesGrid();
+      }
+      LOCK_TABS.forEach(tab => {
+        const state = effectiveLock(tab);
+        const blocked = state.locked && !adminUnlocked;
+        const overlay = document.getElementById('tab-lock-overlay-' + tab);
+        const badge = document.getElementById('lock-badge-' + tab);
+        const countdown = document.getElementById('countdown-container-' + tab);
+        const timer = document.getElementById('countdown-timer-' + tab);
+        const reason = document.getElementById('lock-reason-' + tab);
         if (overlay) {
-          if (isLocked && !adminUnlocked) {
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-            if (badge) badge.classList.remove('hidden');
-          } else {
-            overlay.classList.add('hidden');
-            overlay.classList.remove('flex');
-            if (badge) badge.classList.add('hidden');
-          }
+          overlay.classList.toggle('hidden', !blocked);
+          overlay.classList.toggle('flex', blocked);
         }
+        if (badge) {
+          badge.classList.toggle('hidden', !blocked);
+          badge.classList.toggle('flex', blocked);
+        }
+        if (reason) reason.textContent = locksAvailable() ? 'This tab has been restricted by an administrator.' : 'Checking shared access. Please try again shortly.';
+        if (countdown) countdown.classList.toggle('hidden', !state.until);
+        if (timer && state.until) {
+          const n = Math.max(0, Math.ceil((state.until - Date.now()) / 1000));
+          timer.textContent = [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(v => String(v).padStart(2, '0')).join(':');
+        }
+        const page = document.getElementById('page-' + tab);
+        if (page) Array.from(page.children).forEach(child => {
+          if (child === overlay) return;
+          if (blocked && child.contains(document.activeElement)) document.activeElement.blur();
+          child.inert = blocked;
+        });
       });
+      const modal = document.getElementById('tab-locks-modal');
+      if (adminUnlocked && modal && !modal.classList.contains('hidden')) updateTabLocksModalUI();
     };
 
+    async function readSharedLocks() {
+      if (lockReadPending || lockWritePending) return;
+      lockReadPending = true;
+      const revision = lockRevision;
+      try {
+        const data = await supabaseRequest('/rest/v1/tab_locks?select=tab_key,locked,locked_until');
+        if (!Array.isArray(data) || !LOCK_TABS.every(tab => data.some(row => row.tab_key === tab))) throw new Error('Missing lock rows');
+        if (revision === lockRevision && !lockWritePending) {
+          lockRows = Object.fromEntries(data.map(row => [row.tab_key, row]));
+          lastLockRead = Date.now();
+        }
+      } catch (e) { console.error('Shared lock read:', e.message); }
+      finally { lockReadPending = false; window.checkTabLocks(); }
+    }
+
+    async function writeSharedLock(tab, locked, until = null) {
+      if (!adminUnlocked || !adminSessionValid() || !LOCK_TABS.includes(tab)) {
+        showToast('Admin login required.', 'error'); return false;
+      }
+      if (lockWritePending) { showToast('A lock update is already in progress.', 'info'); return false; }
+      lockWritePending = true;
+      lockRevision++;
+      try {
+        const data = await supabaseRequest('/rest/v1/tab_locks?tab_key=eq.' + tab, 'PATCH', {locked, locked_until: until}, adminSession.token);
+        if (!Array.isArray(data) || data.length !== 1 || data[0].tab_key !== tab) throw new Error('Update not permitted');
+        lockRows[tab] = data[0];
+        window.checkTabLocks();
+        return true;
+      } catch (e) { showToast(e.message, 'error'); return false; }
+      finally { lockWritePending = false; readSharedLocks(); }
+    }
+
     window.openTabLocksModal = function () {
+      if (!adminUnlocked || !adminSessionValid()) return;
       updateTabLocksModalUI();
+      readSharedLocks();
       const modal = document.getElementById('tab-locks-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -655,6 +696,12 @@
         const now = Date.now();
         const timedActive = tabLock.until && tabLock.until > now;
 
+        if (!locksAvailable()) {
+          if (btn) btn.disabled = true;
+          if (status) status.textContent = 'Status: Connecting to database...';
+          return;
+        }
+        if (btn) btn.disabled = false;
         if (tabLock.locked || timedActive) {
           if (btn) {
             btn.textContent = 'Unlock';
@@ -677,55 +724,26 @@
       });
     }
 
-    window.toggleTabLock = function (tabKey) {
-      const config = getAppConfig();
-      if (!config.tabLocks[tabKey]) config.tabLocks[tabKey] = { locked: false, until: 0 };
-
-      const currentlyLocked = config.tabLocks[tabKey].locked || (config.tabLocks[tabKey].until > Date.now());
-      config.tabLocks[tabKey].locked = !currentlyLocked;
-      if (!config.tabLocks[tabKey].locked) {
-        config.tabLocks[tabKey].until = 0;
-      }
-
-      saveAppConfig(config);
-      updateTabLocksModalUI();
-      checkTabLocks();
-      showToast(`${tabKey.toUpperCase()} tab is now ${config.tabLocks[tabKey].locked ? 'locked' : 'unlocked'}.`, 'info');
+    window.toggleTabLock = async function (tab) {
+      if (!locksAvailable()) { showToast('Database connection unavailable.', 'error'); return; }
+      if (await writeSharedLock(tab, !effectiveLock(tab).locked)) showToast('Shared lock updated.', 'success');
     };
 
-    window.setTimedTabLock = function (tabKey) {
-      const input = document.getElementById(`lock-timer-input-${tabKey}`);
-      const mins = parseInt(input ? input.value : '0', 10);
-      if (isNaN(mins) || mins <= 0) {
-        showToast('Please enter a valid number of minutes.', 'error');
-        return;
+    window.setTimedTabLock = async function (tab) {
+      const input = document.getElementById('lock-timer-input-' + tab);
+      const mins = Number(input?.value);
+      if (!Number.isInteger(mins) || mins < 1 || mins > 1440) {
+        showToast('Enter 1 to 1440 minutes.', 'error'); return;
       }
-
-      const config = getAppConfig();
-      if (!config.tabLocks[tabKey]) config.tabLocks[tabKey] = { locked: false, until: 0 };
-
-      const unlockTime = Date.now() + (mins * 60000);
-      config.tabLocks[tabKey].locked = true;
-      config.tabLocks[tabKey].until = unlockTime;
-
-      saveAppConfig(config);
-      updateTabLocksModalUI();
-      checkTabLocks();
-      if (input) input.value = '';
-      showToast(`${tabKey.toUpperCase()} tab locked for ${mins} minute(s).`, 'success');
-      closeTabLocksModal();
+      if (await writeSharedLock(tab, true, new Date(Date.now() + mins * 60000).toISOString())) {
+        input.value = '';
+        closeTabLocksModal();
+        showToast('Tab locked for all visitors for ' + mins + ' minute(s).', 'success');
+      }
     };
 
-    window.globalDisableLock = function (tabKey) {
-      const config = getAppConfig();
-      if (!config.tabLocks[tabKey]) config.tabLocks[tabKey] = { locked: false, until: 0 };
-      config.tabLocks[tabKey].locked = false;
-      config.tabLocks[tabKey].until = 0;
-
-      saveAppConfig(config);
-      updateTabLocksModalUI();
-      checkTabLocks();
-      showToast(`Global lock disabled for ${tabKey.toUpperCase()} tab.`, 'success');
+    window.globalDisableLock = async function (tab) {
+      if (await writeSharedLock(tab, false)) showToast('Shared lock removed.', 'success');
     };
 
     /* =========================================================================
@@ -744,6 +762,7 @@
     };
 
     window.loadInFrame = function () {
+      if (effectiveLock('url').locked && !adminUnlocked) return;
       const formatted = window.formatUrl(urlInput.value);
       if (formatted) {
         urlInput.value = formatted;
@@ -752,6 +771,7 @@
     };
 
     window.openNewTab = function () {
+      if (effectiveLock('url').locked && !adminUnlocked) return;
       const formatted = window.formatUrl(urlInput.value);
       if (formatted) {
         urlInput.value = formatted;
@@ -808,7 +828,6 @@
        ========================================================================= */
     const STORAGE_KEY_GAMES = 'devhub_custom_games_v3';
     const STORAGE_KEY_GAME_VAULT = 'devhub_game_save_vault_v1';
-    const ADMIN_KEY_HASH = '7405034686';
 
     let activeGame = null;
     let adminUnlocked = false;
@@ -816,6 +835,7 @@
 
     window.toggleAdminMode = function () {
       if (adminUnlocked) {
+        adminSession = null;
         adminUnlocked = false;
         applyAdminVisibility();
         renderGamesGrid();
@@ -833,7 +853,7 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        setTimeout(() => { if (input) input.focus(); }, 50);
+        setTimeout(() => { const email = document.getElementById('admin-email-input'); if (email) email.focus(); }, 50);
       }
     };
 
@@ -870,23 +890,27 @@
       }
     };
 
-    window.verifyAdminPasscode = function () {
+    window.verifyAdminPasscode = async function () {
+      if (adminLoginPending) return;
+      const email = document.getElementById('admin-email-input');
       const input = document.getElementById('admin-passcode-input');
-      const val = (input ? input.value : '').trim();
-      if (val === ADMIN_KEY_HASH) {
+      if (!email.value.trim() || !input.value) { showToast('Enter your admin email and password.', 'error'); return; }
+      adminLoginPending = true;
+      try {
+        const data = await supabaseRequest('/auth/v1/token?grant_type=password', 'POST', {email: email.value.trim(), password: input.value});
+        if (data.user?.id !== ADMIN_UID || !data.access_token) throw new Error('This account is not authorized.');
+        adminSession = { token: data.access_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
         adminUnlocked = true;
+        input.value = '';
         closeAdminAuthModal();
         applyAdminVisibility();
         renderGamesGrid();
         checkTabLocks();
-        showToast('Admin controls & tab locks unlocked.', 'success');
-      } else {
-        showToast('Invalid access code.', 'error');
-        if (input) {
-          input.value = '';
-          input.focus();
-        }
-      }
+        showToast('Admin signed in.', 'success');
+      } catch (e) {
+        input.value = '';
+        showToast(e.message || 'Unable to sign in.', 'error');
+      } finally { adminLoginPending = false; }
     };
 
     const adminPassInput = document.getElementById('admin-passcode-input');
@@ -1457,7 +1481,10 @@
       applyAdminVisibility();
       renderGamesGrid();
       checkTabLocks();
-      setInterval(checkTabLocks, 1000); // Live update every second
+      readSharedLocks();
+      setInterval(checkTabLocks, 1000);
+      setInterval(readSharedLocks, 5000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) readSharedLocks(); });
     });
   </script>
 
