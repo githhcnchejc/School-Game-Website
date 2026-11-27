@@ -244,6 +244,7 @@
             <span>Games Library</span>
           </h1>
           <p class="text-xs text-[#a3a3a3]">Play games and manage your custom game library.</p>
+          <p id="visitor-id-display" class="text-[10px] text-neutral-400 break-all">Connecting player ID…</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
@@ -327,17 +328,32 @@
     <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3" style="flex-wrap:wrap">
       <div>
         <h1 class="text-lg font-bold">Game Manager</h1>
-        <p class="text-xs text-neutral-400">Published games are visible to everyone. Unpublished games are saved on this device or included in the original website.</p>
+        <p class="text-xs text-neutral-400">Published games are visible to everyone. Private drafts sync to the admin account.</p>
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
         <button type="button" onclick="openAddGameModal()" class="px-3 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold">Add Game</button>
-          <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Publish Saved Games</button>
+          <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Import Saved Drafts</button>
+        <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
       </div>
     </div>
     <div id="manager-games-list" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height:0"></div>
   </section>
+
+  <div id="user-data-modal" class="fixed inset-0 bg-black/80 z-50 p-4 items-center justify-center hidden">
+    <div class="w-full max-w-lg max-h-[90vh] bg-[#1e1e1e] rounded-xl border border-[#444] p-4 flex flex-col gap-3 overflow-y-auto">
+      <div class="flex justify-between items-center"><h2 class="font-bold text-lg">User Data</h2><button type="button" onclick="closeUserDataPanel()" class="px-3 py-2 rounded bg-[#374151]">Close</button></div>
+      <p class="text-xs text-neutral-400">Reset saved game data without deleting user accounts, published games or drafts.</p>
+      <div id="player-list" class="text-xs space-y-2"></div>
+      <button type="button" id="player-load-more" onclick="loadPlayerProfiles(false)" class="px-3 py-2 rounded bg-[#374151] text-xs hidden">Load more users</button>
+      <label for="reset-user-id" class="text-sm font-semibold">Specific user ID</label>
+      <input id="reset-user-id" type="text" autocomplete="off" placeholder="Paste user ID" class="w-full px-3 py-2 rounded bg-[#121212] border border-[#444] text-xs">
+      <button type="button" onclick="resetPlayerData(false)" class="px-3 py-2 rounded bg-rose-700 text-white text-sm font-semibold">Reset Selected User</button>
+      <button type="button" onclick="resetPlayerData(true)" class="px-3 py-2 rounded border border-rose-500 text-rose-300 text-sm font-semibold">Reset Everyone</button>
+      <p id="player-reset-status" role="status" class="text-xs text-neutral-300"></p>
+    </div>
+  </div>
 
   <!-- =====================================================================
        MODAL: ADMIN TAB LOCKS & GLOBAL DISABLER
@@ -551,6 +567,7 @@
           </div>
         </div>
 
+        <label class="flex items-center gap-2 text-sm text-neutral-200"><input type="checkbox" id="game-published-input"> Publish this game to everyone (unchecked = private draft)</label>
         <textarea id="game-code-textarea" rows="10" placeholder="Paste your complete &lt;!DOCTYPE html&gt;...&lt;/html&gt; game code here..." class="font-mono-code w-full p-3 rounded bg-[#121212] border border-[#444] text-emerald-300 text-xs focus:outline-none focus:border-[#3b82f6]"></textarea>
       </div>
 
@@ -580,18 +597,125 @@
     let lockRows = {}, lastLockRead = 0, lockReadPending = false, lockWritePending = false, lockRevision = 0;
     let adminSession = null, adminLoginPending = false;
 
-    async function supabaseRequest(path, method = 'GET', body, token) {
+    async function supabaseRequest(path, method = 'GET', body, token, prefer) {
       const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
       if (token) headers.Authorization = 'Bearer ' + token;
       if (['PATCH', 'POST', 'DELETE'].includes(method) && path.startsWith('/rest/v1/')) headers.Prefer = 'return=representation';
+      if (prefer) headers.Prefer = prefer;
       const response = await fetch(SUPABASE_URL + path, {
         method, headers, cache: 'no-store',
         ...(body === undefined ? {} : {body: JSON.stringify(body)})
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || data.msg || data.error_description || 'Request failed');
+      const raw = await response.text();
+      let data = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch { data = { message: raw }; }
+      if (!response.ok) { const e = new Error(data?.message || data?.msg || data?.error_description || 'Request failed'); e.status = response.status; throw e; }
       return data;
     }
+
+    const PLAYER_SESSION_KEY = 'devhub_player_session_v1';
+    let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
+    let playerListOffset = 0, playerListLoading = false, resetPending = false;
+    function showPlayerIdentity(message) {
+      const el = document.getElementById('visitor-id-display');
+      if (el) el.textContent = message || ('Player ID: ' + (canManageGames() ? ADMIN_UID : visitorSession?.id || 'connecting…'));
+    }
+    async function registerPlayer(session) {
+      if (registeredPlayers.has(session.id)) return;
+      await supabaseRequest('/rest/v1/player_profiles?on_conflict=user_id', 'POST', {user_id:session.id}, session.token, 'resolution=ignore-duplicates,return=minimal');
+      registeredPlayers.add(session.id);
+    }
+    function normalizedSession(data) {
+      if (!data?.user?.id || !data.access_token || !data.refresh_token) throw new Error('Unable to establish player identity.');
+      return {id:data.user.id, token:data.access_token, refresh:data.refresh_token, expires:Date.now()+(data.expires_in||3600)*1000};
+    }
+    async function acquireVisitor() {
+      let saved = visitorSession;
+      try { saved = JSON.parse(localStorage.getItem(PLAYER_SESSION_KEY) || 'null') || saved; } catch {}
+      if (saved?.id && saved.token && saved.expires > Date.now()+60000) return saved;
+      let data;
+      if (saved?.refresh) {
+        try { data = await supabaseRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh}); }
+        catch(e) { if (![400,401].includes(e.status)) throw e; }
+      }
+      if (!data) data = await supabaseRequest('/auth/v1/signup','POST',{data:{}});
+      const session = normalizedSession(data);
+      try { localStorage.setItem(PLAYER_SESSION_KEY,JSON.stringify(session)); } catch {}
+      return session;
+    }
+    async function ensureVisitor() {
+      if (!visitorPending) {
+        visitorPending = (async () => {
+          visitorSession = navigator.locks?.request ? await navigator.locks.request('devhub-player-auth',acquireVisitor) : await acquireVisitor();
+          showPlayerIdentity();
+          try { await registerPlayer(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
+          return visitorSession;
+        })().finally(()=>{visitorPending=null;});
+      }
+      return visitorPending;
+    }
+    async function playerIdentity() {
+      if (canManageGames()) {
+        const session = {id:ADMIN_UID,token:adminSession.token,expires:adminSession.expires};
+        await registerPlayer(session);
+        return session;
+      }
+      const session = await ensureVisitor();
+      await registerPlayer(session);
+      return session;
+    }
+    function startVisitor() { ensureVisitor().catch(e=>{console.warn('Player sign-in:',e.message); if(!canManageGames()) showPlayerIdentity('Player ID unavailable — cloud saves require sign-in setup.');}); }
+
+    window.closeUserDataPanel = function () {
+      const modal=document.getElementById('user-data-modal');
+      if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
+      const list=document.getElementById('player-list');if(list)list.replaceChildren();
+      const input=document.getElementById('reset-user-id');if(input)input.value='';
+      const status=document.getElementById('player-reset-status');if(status)status.textContent='';
+    };
+    window.openUserDataPanel = function () {
+      if(!canManageGames())return;
+      const modal=document.getElementById('user-data-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      loadPlayerProfiles(true);
+    };
+    window.loadPlayerProfiles = async function (clear=true) {
+      if(!canManageGames()||playerListLoading)return;
+      playerListLoading=true;
+      const token=adminSession.token,list=document.getElementById('player-list'),more=document.getElementById('player-load-more');
+      if(clear){playerListOffset=0;list.textContent='Loading users…';}
+      try {
+        const rows=await supabaseRequest('/rest/v1/player_profiles?select=user_id,created_at&order=created_at.desc,user_id.asc&limit=100&offset='+playerListOffset,'GET',undefined,token);
+        if(!canManageGames()||adminSession.token!==token||document.getElementById('user-data-modal').classList.contains('hidden'))return;
+        if(clear)list.replaceChildren();
+        for(const row of rows){
+          const button=document.createElement('button');button.type='button';button.className='block w-full text-left break-all p-2 rounded bg-[#2a2a2a]';
+          button.textContent=row.user_id+(row.user_id===ADMIN_UID?' (Admin)':'');
+          button.onclick=()=>{document.getElementById('reset-user-id').value=row.user_id;};
+          list.appendChild(button);
+        }
+        playerListOffset+=rows.length;
+        if(!playerListOffset)list.textContent='No registered players yet.';
+        more.classList.toggle('hidden',rows.length<100);
+      }catch(e){list.textContent='Unable to load users: '+e.message;}
+      finally{playerListLoading=false;}
+    };
+    window.resetPlayerData = async function (all) {
+      if(!canManageGames()||resetPending)return;
+      const id=document.getElementById('reset-user-id').value.trim();
+      if(!all&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){showToast('Enter a valid user ID.','error');return;}
+      if(all ? prompt('Permanently erase saved game data for EVERY user? Type RESET ALL to confirm.')!=='RESET ALL' : !confirm('Permanently erase saved game data for '+id+'?'))return;
+      if(!canManageGames())return;
+      resetPending=true;
+      const status=document.getElementById('player-reset-status');status.textContent='Resetting…';
+      try{
+        const count=await supabaseRequest('/rest/v1/rpc/reset_player_game_data','POST',{target_user_id:all?null:id},adminSession.token);
+        if(typeof count!=='number'&&typeof count!=='string')throw new Error('Unexpected reset response.');
+        status.textContent='Reset complete: '+count+' saved record(s) deleted.';
+        if(all||id===ADMIN_UID||id===visitorSession?.id){localRestores.clear();closeGameSaveModal();}
+        showToast('Game data reset complete.','success');
+      }catch(e){status.textContent='Reset failed: '+e.message;showToast(e.message,'error');}
+      finally{resetPending=false;}
+    };
 
     function locksAvailable() {
       return lastLockRead > 0 && Date.now() - lastLockRead <= 30000;
@@ -877,6 +1001,8 @@
     };
 
     function applyAdminVisibility() {
+      showPlayerIdentity();
+      if (!adminUnlocked) { draftGames = []; draftLoaded = false; legacySyncAttempted = false; closeUserDataPanel(); closeAddGameModal(); }
       const managerTab = document.getElementById('manager-tab-wrap');
       const managerButton = document.getElementById('open-manager-btn');
       if (managerTab) { managerTab.hidden = !adminUnlocked; managerTab.style.display = adminUnlocked ? '' : 'none'; }
@@ -933,6 +1059,8 @@
         applyAdminVisibility();
         renderGamesGrid();
         checkTabLocks();
+        registerPlayer({id:ADMIN_UID,token:adminSession.token}).catch(e=>console.warn('Admin registration:',e.message));
+        readSharedGames();
         showToast('Admin signed in.', 'success');
       } catch (e) {
         input.value = '';
@@ -991,13 +1119,14 @@
 
     let sharedGames = [], gamesLoaded = false, gamesReading = false, gamesWriting = false, gamesRevision = 0;
     const localRestores = new Map();
+    let draftGames = [], draftLoaded = false, publicationSchema = false, legacySyncAttempted = false;
 
     function getAllGames() {
       return sharedGames;
     }
 
     function gameFromRow(row) {
-      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code };
+      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code, published: row.published !== false };
     }
 
     function validGame(game) {
@@ -1007,28 +1136,51 @@
     }
 
     function gameToRow(game) {
-      return { id: game.id, title: game.title, image_url: game.imageUrl || '', description: game.description || '', code: game.code };
+      return { id: game.id, title: game.title, image_url: game.imageUrl || '', description: game.description || '', code: game.code, ...(publicationSchema ? {published:game.published !== false} : {}) };
     }
 
     async function readSharedGames(force = false) {
       if (gamesReading || (gamesWriting && !force)) return false;
       gamesReading = true;
       const revision = gamesRevision;
+      let shouldImport = false;
       try {
-        const data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,code&order=id.asc');
+        let data;
+        const fields='id,title,image_url,description,code';
+        try{
+          data=await supabaseRequest('/rest/v1/games?select='+fields+',published&published=eq.true&order=id.asc');
+          publicationSchema=true;
+        }catch(e){
+          if(e.status!==400)throw e;
+          publicationSchema=false;
+          data=await supabaseRequest('/rest/v1/games?select='+fields+'&order=id.asc');
+        }
         if (!Array.isArray(data)) throw new Error('Invalid game library response');
         if (revision !== gamesRevision) return false;
-        const next = data.map(gameFromRow).filter(validGame);
-        const changed = !gamesLoaded || JSON.stringify(next) !== JSON.stringify(sharedGames);
-        sharedGames = next;
-        gamesLoaded = true;
-        if (changed) renderGamesGrid();
+        const next=data.map(gameFromRow).filter(validGame);
+        let changed=!gamesLoaded||JSON.stringify(next)!==JSON.stringify(sharedGames);
+        sharedGames=next;gamesLoaded=true;
+        if(canManageGames()&&publicationSchema){
+          const token=adminSession.token;
+          const drafts=await supabaseRequest('/rest/v1/games?select='+fields+',published&published=eq.false&order=id.asc','GET',undefined,token);
+          if(revision!==gamesRevision)return false;
+          if(canManageGames()&&adminSession.token===token){
+            const nextDrafts=drafts.map(gameFromRow).filter(validGame);
+            changed=changed||!draftLoaded||JSON.stringify(draftGames)!==JSON.stringify(nextDrafts);
+            draftGames=nextDrafts;draftLoaded=true;
+            if(!legacySyncAttempted){legacySyncAttempted=true;shouldImport=true;}
+          }
+        }
+        if(changed)renderGamesGrid();
         return true;
       } catch (e) {
         console.error('Shared game library:', e.message);
-        if (!gamesLoaded) renderGamesGrid();
+        renderGamesGrid();
         return false;
-      } finally { gamesReading = false; }
+      } finally {
+        gamesReading=false;
+        if(shouldImport&&canManageGames())importSavedGames(true);
+      }
     }
 
     function canManageGames() {
@@ -1037,17 +1189,28 @@
 
     async function writeGame(game, editing = false) {
       if (!canManageGames() || !validGame(game)) throw new Error('Admin login and valid game required.');
-      const path = '/rest/v1/games' + (editing ? '?id=eq.' + encodeURIComponent(game.id) : '');
-      const data = await supabaseRequest(path, editing ? 'PATCH' : 'POST', gameToRow(game), adminSession.token);
-      if (!Array.isArray(data) || data.length !== 1 || data[0].id !== game.id) throw new Error('Game was not saved.');
-      const saved = gameFromRow(data[0]);
-      sharedGames = sharedGames.filter(g => g.id !== saved.id).concat(saved);
+      if (!publicationSchema && game.published === false) throw new Error('Run the database upgrade before saving private drafts.');
+      const token=adminSession.token;
+      const path='/rest/v1/games'+(editing?'?id=eq.'+encodeURIComponent(game.id):'');
+      const data=await supabaseRequest(path,editing?'PATCH':'POST',gameToRow(game),token);
+      if(!Array.isArray(data)||data.length!==1||data[0].id!==game.id)throw new Error('Game was not saved.');
+      const saved=gameFromRow(data[0]);
+      sharedGames=sharedGames.filter(g=>g.id!==saved.id);
+      draftGames=draftGames.filter(g=>g.id!==saved.id);
+      if(saved.published)sharedGames.push(saved);
+      else if(canManageGames()&&adminSession.token===token)draftGames.push(saved);
       return saved;
     }
-
+    function importedGameIds(){
+      try{return new Set(JSON.parse(localStorage.getItem('devhub_imported_game_ids_v1')||'[]'));}catch{return new Set();}
+    }
+    function markGameImported(id){
+      try{const ids=importedGameIds();ids.add(id);localStorage.setItem('devhub_imported_game_ids_v1',JSON.stringify([...ids]));}catch{}
+    }
     function unpublishedGames() {
-      const publishedIds = new Set(sharedGames.map(g => g.id));
-      return getLegacyGames().filter(g => validGame(g) && !publishedIds.has(g.id));
+      const existing=new Set([...sharedGames,...draftGames].map(g=>g.id));
+      const imported=importedGameIds();
+      return [...draftGames,...getLegacyGames().filter(g=>validGame(g)&&!existing.has(g.id)&&!imported.has(g.id)).map(g=>({...g,published:false,localOnly:true}))];
     }
 
     function renderGameManager() {
@@ -1055,7 +1218,7 @@
       if (!list) return;
       if (!canManageGames()) { list.replaceChildren(); return; }
       if (!gamesLoaded) { list.textContent = 'Connecting to the shared game library…'; return; }
-      const draftGames = unpublishedGames();
+      const draftsToShow = unpublishedGames();
       function group(title, games, published) {
         const section = document.createElement('section');
         section.className = 'space-y-2';
@@ -1076,9 +1239,9 @@
           detail.style.minWidth = '0'; detail.style.flex = '1 1 140px';
           const name = document.createElement('div'); name.className = 'text-sm font-semibold'; name.textContent = game.title;
           const status = document.createElement('div'); status.className = published ? 'text-xs text-emerald-300' : 'text-xs text-amber-300';
-          status.textContent = published ? 'Published • visible to everyone' : 'Unpublished • available on this device';
+          status.textContent = published ? 'Published • visible to everyone' : game.localOnly ? 'Unpublished • local backup, not yet synced' : 'Unpublished • private cloud draft';
           detail.append(name, status); card.appendChild(detail);
-          const actions = document.createElement('div'); actions.className = 'flex gap-2';
+          const actions = document.createElement('div'); actions.className = 'flex flex-wrap gap-2';
           function button(label, action, color) {
             const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
             b.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white ' + color;
@@ -1086,47 +1249,49 @@
           }
           if (published) {
             button('Edit', () => editGameById(game.id), 'bg-[#374151]');
+            button('Unpublish', () => unpublishGame(game.id), 'bg-[#374151]');
             button('Delete', () => deleteGameById(game.id), 'bg-rose-600');
           } else {
             button('Publish', () => publishSavedGame(game.id), 'bg-emerald-600');
+            if (!game.localOnly) { button('Edit', () => editGameById(game.id), 'bg-[#374151]'); button('Delete', () => deleteGameById(game.id), 'bg-rose-600'); }
           }
           card.appendChild(actions); section.appendChild(card);
         }
         return section;
       }
-      list.replaceChildren(group('Published', sharedGames, true), group('Unpublished', draftGames, false));
+      list.replaceChildren(group('Published', sharedGames, true), group('Unpublished', draftsToShow, false));
     }
 
     window.publishSavedGame = async function (id) {
-      if (!canManageGames() || gamesWriting || !gamesLoaded) return;
-      const game = unpublishedGames().find(g => g.id === id);
-      if (!game) return;
-      gamesWriting = true; gamesRevision++;
-      try {
-        await writeGame(game);
-        renderGamesGrid();
-        showToast('Game published for everyone.', 'success');
-      } catch (e) { showToast(e.message || 'Unable to publish game.', 'error'); }
-      finally { gamesWriting = false; readSharedGames(); }
+      if(!canManageGames()||gamesWriting||!gamesLoaded)return;
+      const game=unpublishedGames().find(g=>g.id===id);if(!game)return;
+      gamesWriting=true;gamesRevision++;
+      try{await writeGame({...game,published:true},!game.localOnly);markGameImported(id);renderGamesGrid();showToast('Game published for everyone.','success');}
+      catch(e){showToast(e.message,'error');}
+      finally{gamesWriting=false;readSharedGames();}
     };
-
-    window.importSavedGames = async function () {
-      if (!canManageGames() || gamesWriting) return;
-      if (!gamesLoaded) { showToast('Game library is still connecting. Try again shortly.', 'error'); return; }
-      gamesWriting = true;
-      gamesRevision++;
-      let added = 0, failed = 0;
-      try {
-        // Import missing IDs only; never replace published games with stale local copies.
-        for (const game of unpublishedGames()) {
-          if (sharedGames.some(g => g.id === game.id)) continue;
-          try { await writeGame(game); added++; }
-          catch (e) { failed++; console.error('Import failed:', e.message); }
+    window.unpublishGame = async function(id){
+      if(!canManageGames()||gamesWriting)return;
+      const game=sharedGames.find(g=>g.id===id);if(!game)return;
+      if(!confirm('Make this game private?'))return;
+      gamesWriting=true;gamesRevision++;
+      try{await writeGame({...game,published:false},true);markGameImported(id);renderGamesGrid();showToast('Game moved to private drafts.','success');}
+      catch(e){showToast(e.message,'error');}
+      finally{gamesWriting=false;readSharedGames();}
+    };
+    window.importSavedGames = async function (automatic=false) {
+      if(!canManageGames()||gamesWriting)return;
+      if(!publicationSchema||!draftLoaded){if(!automatic)showToast('Complete the database upgrade and refresh first.','error');return;}
+      gamesWriting=true;gamesRevision++;
+      let added=0,failed=0;
+      try{
+        for(const game of unpublishedGames().filter(g=>g.localOnly)){
+          try{await writeGame({...game,published:false});markGameImported(game.id);added++;}
+          catch(e){failed++;console.error('Draft import:',e.message);}
         }
         renderGamesGrid();
-        showToast(failed ? added + ' published; ' + failed + ' failed. Local games are preserved.' :
-          added ? added + ' saved game(s) published for everyone.' : 'No unpublished saved games found.', failed ? 'error' : 'success');
-      } finally { gamesWriting = false; readSharedGames(); }
+        if(added||failed||!automatic)showToast(added+' private draft(s) synced'+(failed?'; '+failed+' failed. Local copies preserved.':'.'),failed?'error':'success');
+      }finally{gamesWriting=false;readSharedGames();}
     };
 
     function syncEmbeddedGamesData(list) {
@@ -1355,6 +1520,7 @@
       document.getElementById('game-image-input').value = gameToEdit ? (gameToEdit.imageUrl || '') : '';
       document.getElementById('game-desc-input').value = gameToEdit ? (gameToEdit.description || '') : '';
       document.getElementById('game-code-textarea').value = gameToEdit ? gameToEdit.code : '';
+      document.getElementById('game-published-input').checked = gameToEdit ? gameToEdit.published !== false : !publicationSchema;
 
       const modal = document.getElementById('add-game-modal');
       modal.classList.remove('hidden');
@@ -1369,7 +1535,7 @@
     };
 
     window.editGameById = function (id) {
-      const game = getAllGames().find(g => g.id === id);
+      const game = [...getAllGames(),...draftGames].find(g => g.id === id);
       if (game) openAddGameModal(game);
     };
 
@@ -1386,6 +1552,8 @@
         const data = await supabaseRequest('/rest/v1/games?id=eq.' + encodeURIComponent(id), 'DELETE', undefined, adminSession.token);
         if (!Array.isArray(data) || data.length !== 1) throw new Error('Game was not removed.');
         sharedGames = sharedGames.filter(g => g.id !== id);
+        draftGames = draftGames.filter(g => g.id !== id);
+        markGameImported(id);
         if (activeGame?.id === id) closeGamePlayer();
         renderGamesGrid();
         showToast('Game removed for everyone.', 'success');
@@ -1458,16 +1626,18 @@
       gamesWriting = true;
       gamesRevision++;
       try {
-        const game = await writeGame({id: gameId, title, imageUrl, description, code}, isEdit);
+        const published = document.getElementById('game-published-input').checked;
+        const game = await writeGame({id: gameId, title, imageUrl, description, code,published}, isEdit);
+        markGameImported(gameId);
         if (activeGame?.id === gameId) {
           activeGame = game;
           document.getElementById('playing-game-title').textContent = title;
           document.getElementById('game-sandbox-iframe').srcdoc = code;
         }
-        try { getOrCreateGameSaveCode(gameId, code, title); } catch (e) { console.warn('Local save vault:', e.message); }
+        if (!game.published && activeGame?.id === gameId) closeGamePlayer();
         closeAddGameModal();
         renderGamesGrid();
-        showToast(isEdit ? 'Game updated for everyone!' : 'Game published for everyone!', 'success');
+        showToast(game.published ? 'Game published for everyone!' : 'Private draft saved to Supabase!', 'success');
       } catch (e) { showToast(e.message || 'Unable to save game.', 'error'); }
       finally { gamesWriting = false; readSharedGames(); }
     };
@@ -1476,75 +1646,61 @@
        6. 25-DIGIT PER-GAME SAVE CODE VAULT SYSTEM
        ========================================================================= */
     function generate25DigitCode() {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
-      let result = '';
-      {let __lp0=Date.now();for (let i = 0; i < 25; i++) {if(Date.now()-__lp0>400){throw new Error("Preview stopped: a loop ran longer than 400ms — check for an infinite loop.");}
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-      }}
+      const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      let result='';
+      while(result.length<25){const bytes=crypto.getRandomValues(new Uint8Array(32));for(const b of bytes){if(b<248&&result.length<25)result+=chars[b%62];}}
       return result;
     }
-
     function getGameVault() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_GAME_VAULT) || '{}');
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_GAME_VAULT)||'{}'); } catch { return {}; }
     }
-
-    function saveGameVault(vault) {
-      localStorage.setItem(STORAGE_KEY_GAME_VAULT, JSON.stringify(vault));
+    let vaultMigrationPending = null;
+    async function migrateLegacyVault(session){
+      if(vaultMigrationPending)return vaultMigrationPending;
+      vaultMigrationPending=(async()=>{
+        let migrated;
+        try{migrated=new Set(JSON.parse(localStorage.getItem('devhub_vault_migrated_v1')||'[]'));}catch{migrated=new Set();}
+        for(const [saveCode,record] of Object.entries(getGameVault())){
+          if(migrated.has(saveCode)||saveCode.length!==25||!record?.gameId||!record?.code)continue;
+          try{
+            const data=await supabaseRequest('/rest/v1/game_save_codes','POST',{save_code:saveCode,user_id:session.id,game_id:record.gameId,title:record.title||'Saved game',code:record.code,updated_at:new Date(record.updatedAt||Date.now()).toISOString()},session.token);
+            if(Array.isArray(data)&&data.length===1){migrated.add(saveCode);try{localStorage.setItem('devhub_vault_migrated_v1',JSON.stringify([...migrated]));}catch{}}
+          }catch(e){console.warn('Legacy save preserved locally:',e.message);}
+        }
+      })().finally(()=>{vaultMigrationPending=null;});
+      return vaultMigrationPending;
     }
-
-    function getOrCreateGameSaveCode(gameId, gameCode, gameTitle) {
-      let vault = getGameVault();
-      let existingCode = Object.keys(vault).find(code => vault[code].gameId === gameId);
-     
-      if (!existingCode) {
-        existingCode = generate25DigitCode();
-        vault[existingCode] = {
-          gameId: gameId,
-          title: gameTitle,
-          code: gameCode,
-          updatedAt: Date.now()
-        };
-      } else {
-        vault[existingCode].code = gameCode;
-        vault[existingCode].title = gameTitle;
-        vault[existingCode].updatedAt = Date.now();
-      }
-      saveGameVault(vault);
-      return existingCode;
+    async function findGameSave(session,gameId){
+      const data=await supabaseRequest('/rest/v1/game_save_codes?select=save_code,game_id,title,code,updated_at&user_id=eq.'+session.id+'&game_id=eq.'+encodeURIComponent(gameId)+'&order=updated_at.desc&limit=1','GET',undefined,session.token);
+      return data[0]||null;
     }
-
-    window.openGameSaveModal = function () {
-      if (!activeGame) return;
-      document.getElementById('game-save-modal-title').textContent = `${activeGame.title} - Save Code`;
-     
-      const gameCode = getOrCreateGameSaveCode(activeGame.id, activeGame.code, activeGame.title);
-      let vault = getGameVault();
-      let record = vault[gameCode] || { updatedAt: Date.now() };
-
-      const nyTimeFormatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
-      const formattedNyTime = nyTimeFormatter.format(new Date(record.updatedAt));
-
-      document.getElementById('current-game-save-code-display').value = gameCode;
-      document.getElementById('game-save-stats').textContent = `Last Updated: ${formattedNyTime}`;
-      document.getElementById('restore-game-save-code-input').value = '';
-
-      const modal = document.getElementById('game-save-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    async function createGameSave(session,game){
+      const data=await supabaseRequest('/rest/v1/game_save_codes','POST',{save_code:generate25DigitCode(),user_id:session.id,game_id:game.id,title:game.title,code:game.code,updated_at:new Date().toISOString()},session.token);
+      if(!Array.isArray(data)||data.length!==1)throw new Error('Game save was not created.');
+      return data[0];
+    }
+    function displaySaveRecord(record){
+      document.getElementById('current-game-save-code-display').value=record.save_code;
+      document.getElementById('game-save-stats').textContent='Cloud save • '+new Date(record.updated_at).toLocaleString('en-US',{timeZone:'America/New_York'});
+    }
+    let saveModalPending=false;
+    window.openGameSaveModal=async function(){
+      if(!activeGame||saveModalPending)return;
+      saveModalPending=true;
+      const game=activeGame;
+      try{
+        const session=await playerIdentity();
+        await migrateLegacyVault(session);
+        const record=await findGameSave(session,game.id)||await createGameSave(session,game);
+        if(activeGame!==game)return;
+        document.getElementById('game-save-modal-title').textContent=game.title+' - Cloud Save Code';
+        displaySaveRecord(record);
+        document.getElementById('restore-game-save-code-input').value='';
+        const modal=document.getElementById('game-save-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      }catch(e){showToast('Cloud save unavailable: '+e.message,'error');}
+      finally{saveModalPending=false;}
     };
+
 
     window.closeGameSaveModal = function () {
       const modal = document.getElementById('game-save-modal');
@@ -1563,58 +1719,74 @@
       }
     };
 
-    window.forceGenerateNewGameSaveCode = function () {
-      if (!activeGame) return;
-      let vault = getGameVault();
-     
-      Object.keys(vault).forEach(c => {
-        if (vault[c].gameId === activeGame.id) delete vault[c];
-      });
-
-      const newCode = generate25DigitCode();
-      vault[newCode] = {
-        gameId: activeGame.id,
-        title: activeGame.title,
-        code: activeGame.code,
-        updatedAt: Date.now()
-      };
-      saveGameVault(vault);
-
-      const nyTimeFormatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
-      const formattedNyTime = nyTimeFormatter.format(new Date(vault[newCode].updatedAt));
-
-      document.getElementById('current-game-save-code-display').value = newCode;
-      document.getElementById('game-save-stats').textContent = `Last Updated: ${formattedNyTime}`;
-      showToast('Generated new 25-digit game code!', 'success');
+    window.forceGenerateNewGameSaveCode=async function(){
+      if(!activeGame||saveModalPending)return;
+      saveModalPending=true;
+      const game=activeGame;
+      try{
+        const session=await playerIdentity();
+        const old=await findGameSave(session,game.id);
+        let record;
+        if(old){
+          const data=await supabaseRequest('/rest/v1/game_save_codes?user_id=eq.'+session.id+'&save_code=eq.'+encodeURIComponent(old.save_code),'PATCH',{save_code:generate25DigitCode(),title:game.title,code:game.code,updated_at:new Date().toISOString()},session.token);
+          if(!Array.isArray(data)||data.length!==1)throw new Error('Save no longer exists. Reopen the save panel.');
+          record=data[0];
+        }else record=await createGameSave(session,game);
+        if(activeGame===game)displaySaveRecord(record);
+        showToast('New cloud save code generated.','success');
+      }catch(e){showToast(e.message,'error');}
+      finally{saveModalPending=false;}
+    };
+    window.restoreGameFromSecretCode=async function(){
+      const code=document.getElementById('restore-game-save-code-input').value.trim();
+      if(code.length!==25){showToast('Enter a valid 25-character save code.','error');return;}
+      if(saveModalPending)return;
+      saveModalPending=true;
+      try{
+        const session=await playerIdentity();
+        const rows=await supabaseRequest('/rest/v1/game_save_codes?user_id=eq.'+session.id+'&save_code=eq.'+encodeURIComponent(code),'GET',undefined,session.token);
+        const record=rows[0];
+        if(!record)throw new Error('Save code not found for this player ID.');
+        const published=getAllGames().find(g=>g.id===record.game_id);
+        if(!published)throw new Error('This game is no longer in the published library.');
+        localRestores.set(record.game_id,{...published,title:record.title,code:record.code});
+        if(activeGame?.id===record.game_id){
+          activeGame=localRestores.get(record.game_id);
+          document.getElementById('playing-game-title').textContent=activeGame.title;
+          document.getElementById('game-sandbox-iframe').srcdoc=activeGame.code;
+        }
+        closeGameSaveModal();showToast('Cloud saved version restored.','success');
+      }catch(e){showToast(e.message,'error');}
+      finally{saveModalPending=false;}
     };
 
-    window.restoreGameFromSecretCode = function () {
-      const input = document.getElementById('restore-game-save-code-input');
-      const code = (input ? input.value : '').trim();
-      if (code.length !== 25) { showToast('Please enter a valid 25-digit game code.', 'error'); return; }
-      const record = getGameVault()[code];
-      if (!record) { showToast('Game save code not found in this device’s vault.', 'error'); return; }
-      const published = getAllGames().find(g => g.id === record.gameId);
-      if (!published) { showToast('This game is no longer in the shared library.', 'error'); return; }
-      // Save-code restores are private; they must never overwrite a published game.
-      localRestores.set(record.gameId, { ...published, title: record.title, code: record.code });
-      if (activeGame?.id === record.gameId) {
-        activeGame = localRestores.get(record.gameId);
-        document.getElementById('playing-game-title').textContent = activeGame.title;
-        document.getElementById('game-sandbox-iframe').srcdoc = activeGame.code;
-      }
-      closeGameSaveModal();
-      showToast('Saved version restored on this device.', 'success');
-    };
+    // Optional game progress API: games send devhub:load or devhub:save messages
+    // to parent, with a requestId and JSON data for saves. No auth tokens enter the iframe.
+    let progressPending=false;
+    window.addEventListener('message',async event=>{
+      const iframe=document.getElementById('game-sandbox-iframe'),message=event.data;
+      if(!iframe||event.source!==iframe.contentWindow||!activeGame||!message||!['devhub:load','devhub:save'].includes(message.type))return;
+      if(typeof message.requestId!=='string'||message.requestId.length>100||progressPending)return;
+      if(effectiveLock('games').locked&&!canManageGames())return;
+      const game=activeGame,source=event.source;
+      progressPending=true;
+      const reply=(result)=>{if(activeGame===game&&iframe.contentWindow===source)source.postMessage({type:'devhub:result',requestId:message.requestId,...result},'*');};
+      try{
+        const session=await playerIdentity();
+        if(activeGame!==game)return;
+        if(message.type==='devhub:load'){
+          const rows=await supabaseRequest('/rest/v1/player_game_data?select=progress&user_id=eq.'+session.id+'&game_id=eq.'+encodeURIComponent(game.id),'GET',undefined,session.token);
+          reply({ok:true,data:rows[0]?.progress??null});
+        }else{
+          const serialized=JSON.stringify(message.data);
+          if(!serialized||serialized.length>65536)throw new Error('Save data must be valid JSON under 64 KB.');
+          await supabaseRequest('/rest/v1/player_game_data?on_conflict=user_id,game_id','POST',{user_id:session.id,game_id:game.id,progress:JSON.parse(serialized),updated_at:new Date().toISOString()},session.token,'resolution=merge-duplicates,return=minimal');
+          reply({ok:true});
+        }
+      }catch(e){reply({ok:false,error:e.message});}
+      finally{progressPending=false;}
+    });
+
 
     // Initialize UI and Live Ticker on load
     document.addEventListener('DOMContentLoaded', () => {
@@ -1623,10 +1795,12 @@
       checkTabLocks();
       readSharedLocks();
       readSharedGames();
+      startVisitor();
+      setInterval(startVisitor, 60000);
       setInterval(readSharedGames, 15000);
       setInterval(checkTabLocks, 1000);
       setInterval(readSharedLocks, 5000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) { readSharedLocks(); readSharedGames(); } });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { readSharedLocks(); readSharedGames(); startVisitor(); } });
     });
   </script>
 
