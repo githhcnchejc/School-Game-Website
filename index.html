@@ -246,7 +246,7 @@
           <p class="text-xs text-[#a3a3a3]">Play games and manage your custom game library.</p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
           <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Publish Saved Games</button>
           <button type="button" id="admin-add-game-btn" onclick="openAddGameModal()" class="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold items-center gap-2 transition cursor-pointer hidden">
             <i class="fa-solid fa-plus"></i>
@@ -1139,7 +1139,8 @@
           <div class="col-span-full flex flex-col items-center justify-center py-16 text-center bg-[#181818] border border-dashed border-[#333] rounded-xl p-6">
             <i class="fa-solid fa-gamepad text-3xl text-[#3b82f6] mb-3"></i>
             <h3 class="text-base font-bold text-white">No Games Added Yet</h3>
-            <p class="text-xs text-[#a3a3a3] max-w-md mt-1">Unlock the Admin Panel to add custom HTML games.</p>
+            <p class="text-xs text-[#a3a3a3] max-w-md mt-1">Sign in to add games or publish previously saved games.</p>
+            ${adminUnlocked ? '<button type="button" onclick="importSavedGames()" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Publish Saved Games</button>' : '<button type="button" onclick="openAdminAuthModal()" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Admin Sign In</button>'}
           </div>
         `;
         return;
