@@ -19,5 +19,5 @@ Read documentation on main by default; Phase 0 website changes are on gameplay-p
 Hunter prefers working on main. Do not create new development branches unless explicitly requested. Before changing application code on main, check automatic deployment implications and obtain permission if deployment would result. Keep main documentation current.
 
 
-- Shared Owner Code is a global, administrator-configured credential: anyone who knows it may edit any published game's HTML source. Store only its bcrypt hash in the private schema; never expose the hash or add direct client table grants.
-- Admin-only code rotation and code-gated source retrieval/update must use the narrow RPCs. Source edits may update only `games.code`, preserving game IDs, publication metadata, and player save rows. Keep the player Game Save Code and per-game Access Code flows separate.
+- Each published game has its own unique, administrator-configured editing code. The admin sets or replaces codes per game in Game Access; duplicate code values across games are rejected. Store only bcrypt hashes in the private schema; never expose hashes or add direct client table grants.
+- Admin-only per-game code management and code-gated source retrieval/update must use narrow RPCs. Source edits may update only `games.code`, preserving game IDs, publication metadata, and player save rows. Keep player Game Save Code and per-game player Access Code flows separate.
