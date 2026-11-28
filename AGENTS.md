@@ -21,3 +21,11 @@ Hunter prefers working on main. Do not create new development branches unless ex
 
 - Each published game has its own unique, administrator-configured editing code. The admin sets or replaces codes per game in Game Access; duplicate code values across games are rejected. Store only bcrypt hashes in the private schema; never expose hashes or add direct client table grants.
 - Admin-only per-game code management and code-gated source retrieval/update must use narrow RPCs. Source edits may update only `games.code`, preserving game IDs, publication metadata, and player save rows. Keep player Game Save Code and per-game player Access Code flows separate.
+
+
+## Shared player-account rules
+
+- Shared accounts use a unique 3–15 character username and a 5–15 digit numeric password. Store the password only as a bcrypt hash in the private schema; never expose the hash or allow direct client table access.
+- A player entering an existing username must pass server-side verification before their auth UUID is mapped to that account's save owner. All game progress reads, generation checks and writes must resolve through the trusted account-owner mapping.
+- Leaving a shared account removes only that membership mapping; never delete either player's original profile or saved data. A member changing their nickname leaves the shared account first.
+- Numeric credentials are low-entropy: enforce per-username throttling and do not describe them as equivalent to strong passwords.
