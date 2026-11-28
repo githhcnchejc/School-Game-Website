@@ -13,6 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Supabase Realtime for live site-wide announcements -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 
   <style>
     * {
@@ -186,6 +188,13 @@
     </div>
   </header>
 
+  <div id="site-announcement-banner" class="hidden w-full shrink-0 border-b border-amber-300/40 bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 text-center text-neutral-950 shadow-lg" role="status" aria-live="polite">
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-1">
+      <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.22em]">Announcement</span>
+      <p id="site-announcement-message" class="text-lg sm:text-xl md:text-2xl font-extrabold leading-snug whitespace-pre-wrap break-words"></p>
+    </div>
+  </div>
+
   <!-- Non-blocking Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
@@ -338,12 +347,33 @@
         <p class="text-xs text-neutral-400">Set per-game editing codes and manage published games.</p>
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
+        <button type="button" id="manager-games-tab" onclick="switchManagerTab('games')" class="px-3 py-2 rounded-md bg-blue-600 text-white text-xs font-semibold">Games</button>
+        <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
       </div>
     </div>
     <div id="manager-games-list" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height:0"></div>
+    <section id="manager-announcements-panel" class="hidden flex-1 overflow-y-auto p-4 sm:p-6" style="min-height:0">
+      <div class="mx-auto w-full max-w-3xl space-y-4 rounded-xl border border-[#3b82f6]/40 bg-[#1e1e1e] p-4 sm:p-6 shadow-lg">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-bullhorn text-amber-400"></i> Site-wide Announcement</h2>
+          <p class="mt-1 text-sm text-neutral-400">Send a message to everyone. It appears in a large banner at the top of the website and updates on open pages without refreshing.</p>
+        </div>
+        <label for="site-announcement-input" class="block text-sm font-semibold text-neutral-200">Announcement message</label>
+        <textarea id="site-announcement-input" maxlength="500" rows="5" oninput="updateAnnouncementCount()" placeholder="Type an announcement for everyone…" class="w-full resize-y rounded-lg border border-[#444] bg-[#121212] p-3 text-base text-white placeholder:text-neutral-500 focus:border-blue-500 focus:outline-none"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="site-announcement-count" class="text-xs text-neutral-400">0 / 500</span>
+          <span id="site-announcement-status" role="status" aria-live="polite" class="text-xs text-neutral-300"></span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="publish-site-announcement" onclick="publishSiteAnnouncement()" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-500">Send to Everyone</button>
+          <button type="button" id="clear-site-announcement" onclick="clearSiteAnnouncement()" class="rounded-lg border border-rose-500/60 px-4 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-950/40">Clear Announcement</button>
+        </div>
+        <p class="text-xs text-neutral-500">The announcement stays visible until an admin changes or clears it. Maximum 500 characters.</p>
+      </div>
+    </section>
   </section>
 
   <div id="user-data-modal" class="fixed inset-0 bg-black/80 z-50 p-4 items-center justify-center hidden">
@@ -617,8 +647,66 @@
     const SUPABASE_KEY = 'sb_publishable_Bnm5P7oDdLs_2ZNxK6N11A_FWRFLqmA';
     const ADMIN_UID = '8a810190-e5e0-4c27-a4fc-d63df4ff7149';
     const LOCK_TABS = ['url', 'games'];
+    let announcementRealtimeClient = null, announcementRealtimeChannel = null;
+    let announcementFallbackTimer = null, activeSiteAnnouncement = '';
     let lockRows = {}, lastLockRead = 0, lockReadPending = false, lockWritePending = false, lockRevision = 0;
     let adminSession = null, adminLoginPending = false;
+
+    try {
+      if (window.supabase?.createClient) {
+        announcementRealtimeClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+      }
+    } catch (e) { console.warn('Announcement realtime setup:', e.message); }
+
+    function renderSiteAnnouncement(message) {
+      activeSiteAnnouncement = typeof message === 'string' ? message : '';
+      const banner = document.getElementById('site-announcement-banner');
+      const text = document.getElementById('site-announcement-message');
+      if (!banner || !text) return;
+      text.textContent = activeSiteAnnouncement;
+      banner.classList.toggle('hidden', !activeSiteAnnouncement);
+    }
+
+    async function refreshSiteAnnouncement(session = visitorSession) {
+      try {
+        const rows = await supabaseRequest('/rest/v1/site_announcements?select=message&id=eq.1', 'GET', undefined, session?.token);
+        renderSiteAnnouncement(rows?.[0]?.message || '');
+      } catch (e) { console.warn('Site announcement load:', e.message); }
+    }
+
+    function startAnnouncementFallback(session) {
+      if (announcementFallbackTimer) return;
+      announcementFallbackTimer = setInterval(() => refreshSiteAnnouncement(session), 5000);
+    }
+
+    async function startSiteAnnouncementRealtime(session) {
+      if (!session?.token) return;
+      await refreshSiteAnnouncement(session);
+      if (!announcementRealtimeClient) { startAnnouncementFallback(session); return; }
+      try {
+        await announcementRealtimeClient.realtime.setAuth(session.token);
+        if (announcementRealtimeChannel) return;
+        announcementRealtimeChannel = announcementRealtimeClient
+          .channel('site-announcements-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'site_announcements', filter: 'id=eq.1' }, payload => {
+            renderSiteAnnouncement(payload.eventType === 'DELETE' ? '' : (payload.new?.message || ''));
+          })
+          .subscribe(status => {
+            if (status === 'SUBSCRIBED') {
+              if (announcementFallbackTimer) clearInterval(announcementFallbackTimer);
+              announcementFallbackTimer = null;
+              refreshSiteAnnouncement(session);
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+              startAnnouncementFallback(session);
+            }
+          });
+      } catch (e) {
+        console.warn('Site announcement realtime:', e.message);
+        startAnnouncementFallback(session);
+      }
+    }
 
     async function supabaseRequest(path, method = 'GET', body, token, prefer) {
       const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
@@ -725,6 +813,7 @@
           visitorSession = navigator.locks?.request ? await navigator.locks.request('devhub-player-auth',acquireVisitor) : await acquireVisitor();
           showPlayerIdentity();
           try { await registerPlayer(visitorSession); startPresenceHeartbeat(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
+          startSiteAnnouncementRealtime(visitorSession);
           return visitorSession;
         })().finally(()=>{visitorPending=null;});
       }
@@ -1410,6 +1499,62 @@
         return false;
       } finally { gamesReading = false; }
     }
+
+    window.switchManagerTab = function (tab) {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      const showAnnouncements = tab === 'announcements';
+      document.getElementById('manager-games-list')?.classList.toggle('hidden', showAnnouncements);
+      document.getElementById('manager-announcements-panel')?.classList.toggle('hidden', !showAnnouncements);
+      const gamesTab = document.getElementById('manager-games-tab');
+      const announcementsTab = document.getElementById('manager-announcements-tab');
+      if (gamesTab) gamesTab.className = 'px-3 py-2 rounded-md ' + (!showAnnouncements ? 'bg-blue-600 text-white' : 'bg-[#374151] text-white') + ' text-xs font-semibold';
+      if (announcementsTab) announcementsTab.className = 'px-3 py-2 rounded-md ' + (showAnnouncements ? 'bg-blue-600 text-white' : 'bg-[#374151] text-white') + ' text-xs font-semibold';
+      if (showAnnouncements) loadSiteAnnouncementEditor();
+    };
+
+    async function loadSiteAnnouncementEditor() {
+      const input = document.getElementById('site-announcement-input');
+      const status = document.getElementById('site-announcement-status');
+      if (!input || !canManageGames()) return;
+      if (status) status.textContent = 'Loading current announcement…';
+      await refreshSiteAnnouncement(visitorSession);
+      input.value = activeSiteAnnouncement;
+      window.updateAnnouncementCount();
+      if (status) status.textContent = activeSiteAnnouncement ? 'Current announcement is live.' : 'No announcement is currently active.';
+    }
+
+    window.updateAnnouncementCount = function () {
+      const input = document.getElementById('site-announcement-input');
+      const count = document.getElementById('site-announcement-count');
+      if (input && count) count.textContent = input.value.length + ' / 500';
+    };
+
+    window.publishSiteAnnouncement = async function (messageOverride) {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      const input = document.getElementById('site-announcement-input');
+      const status = document.getElementById('site-announcement-status');
+      const button = document.getElementById('publish-site-announcement');
+      const message = typeof messageOverride === 'string' ? messageOverride.trim() : (input?.value || '').trim();
+      if (message.length > 500) { if (status) status.textContent = 'Announcements must be 500 characters or fewer.'; return; }
+      if (button) button.disabled = true;
+      if (status) status.textContent = message ? 'Sending announcement…' : 'Clearing announcement…';
+      try {
+        await supabaseRequest('/rest/v1/rpc/admin_set_site_announcement', 'POST', {new_message: message}, adminSession.token);
+        renderSiteAnnouncement(message);
+        if (input) input.value = message;
+        window.updateAnnouncementCount();
+        if (status) status.textContent = message ? 'Announcement sent to everyone.' : 'Announcement cleared.';
+        showToast(message ? 'Announcement sent to everyone.' : 'Announcement cleared.', 'success');
+      } catch (e) {
+        if (status) status.textContent = 'Unable to update announcement: ' + e.message;
+        showToast('Announcement failed: ' + e.message, 'error');
+      } finally { if (button) button.disabled = false; }
+    };
+
+    window.clearSiteAnnouncement = function () {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      window.publishSiteAnnouncement('');
+    };
 
     function renderGameManager() {
       const list = document.getElementById('manager-games-list');
