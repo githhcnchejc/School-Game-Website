@@ -194,3 +194,11 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Verification: synthetic test game inserted, source updated, timestamp advancement asserted, and synthetic row deleted; frontend read-back confirmed timestamp mapping and both REST select paths; all three inline JavaScript blocks compiled successfully. No actual game rows or player save records were modified.
 - Existing games' first timestamp is the tracking-start baseline because no historical source-edit timestamp existed. New edits are accurately timestamped.
 - Browser/mobile UI verification and deployment status remain unverified.
+
+
+## 2026-11-27 — Shared game library connection fix
+
+- Diagnosed the stuck Games Library loading state: `public.games` had an RLS SELECT policy for published rows but no SQL SELECT privilege for `anon` or `authenticated`. The client request could therefore fail; the catch handler logged the error but left the UI saying it was connecting.
+- Applied `GRANT SELECT ON public.games TO anon, authenticated` via migration `20261128041830_grant_public_read_access_to_games`; committed migration SQL as `269d85d7d6513791a9fa09d05bb8400bf7f9cfb5`. Existing RLS remains the row-level restriction for public published-game reads.
+- Added a visible load-error state and Try Again button; admin manager now displays its load error too. Frontend commit `f0e0ccd5c8344ee559b5066b2803d27f132013f1`.
+- Verification: both `has_table_privilege` checks returned true; migration history lists the grant migration; all three inline JavaScript blocks passed syntax compilation. Actual mobile/browser fetch and visual verification remain pending.
