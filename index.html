@@ -2042,13 +2042,26 @@
           : '<p class="text-sm text-neutral-400 p-4">Connecting to the shared game library...</p>';
         return;
       }
+      const emptyGameSlot = `
+        <div class="bg-[#1e1e1e] border border-dashed border-[#3b82f6]/50 rounded-xl p-4 flex flex-col justify-center items-center gap-3 min-h-[230px] text-center" role="group" aria-label="Empty game slot">
+          <div class="w-16 h-16 rounded-xl bg-[#121212] border border-[#333] flex items-center justify-center">
+            <i class="fa-solid fa-plus text-2xl text-[#3b82f6]" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-white">Empty Game Slot</h3>
+            <p class="text-xs text-[#a3a3a3] mt-1">Reserved for your next game.</p>
+          </div>
+        </div>
+      `;
+
       if (games.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full flex flex-col items-center justify-center py-16 text-center bg-[#181818] border border-dashed border-[#333] rounded-xl p-6">
+          <div class="col-span-full flex flex-col items-center justify-center py-10 text-center bg-[#181818] border border-dashed border-[#333] rounded-xl p-6">
             <i class="fa-solid fa-gamepad text-3xl text-[#3b82f6] mb-3"></i>
             <h3 class="text-base font-bold text-white">No Games Added Yet</h3>
             <p class="text-xs text-[#a3a3a3] max-w-md mt-1">There are no published games available right now.</p>
           </div>
+          ${emptyGameSlot}
         `;
         return;
       }
@@ -2099,7 +2112,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') + emptyGameSlot;
     }
 
     window.playGame = async function (gameId, requestCode = false) {
