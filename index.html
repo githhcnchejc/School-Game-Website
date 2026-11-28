@@ -1609,22 +1609,22 @@
       if(!canManageGames())return;
       const session=adminSession;
       try {
-        const current=await supabaseRequest('/rest/v1/rpc/get_game_access_enabled','POST',{target_game_id:gameId},session.token);
-        if(current===true) {
-          const action=window.prompt('Access code is enabled for "'+gameTitle+'". Type DISABLE to turn it off, or enter a new code (4–32 characters) to replace it.');
+        const current=await supabaseRequest('/rest/v1/rpc/get_game_access_state','POST',{target_game_id:gameId},session.token);
+        if(current?.enabled) {
+          const action=window.prompt('Access code is enabled for "'+gameTitle+'". Type DISABLE to turn it off, or enter a new code (4–64 characters) to replace it.');
           if(action===null)return;
           if(action.trim().toUpperCase()==='DISABLE') {
-            await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,new_passcode:null,enable_access:false},session.token);
+            await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,target_enabled:false,new_code:null},session.token);
             showToast('Game access code disabled.','success');return;
           }
-          if(action.length<4||action.length>32){showToast('Passcodes must be 4 to 32 characters.','error');return;}
-          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,new_passcode:action,enable_access:true},session.token);
-          showToast('Game access code updated.','success');
+          if(action.length<4||action.length>64){showToast('Passcodes must be 4 to 64 characters.','error');return;}
+          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,target_enabled:true,new_code:action},session.token);
+          showToast('Game access code rotated.','success');
         } else {
-          const code=window.prompt('Set a 4–32 character access code for "'+gameTitle+'". Leave blank to cancel.');
+          const code=window.prompt('Set a 4–64 character access code for "'+gameTitle+'".');
           if(code===null||code==='')return;
-          if(code.length<4||code.length>32){showToast('Passcodes must be 4 to 32 characters.','error');return;}
-          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,new_passcode:code,enable_access:true},session.token);
+          if(code.length<4||code.length>64){showToast('Passcodes must be 4 to 64 characters.','error');return;}
+          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,target_enabled:true,new_code:code},session.token);
           showToast('Game access code enabled.','success');
         }
       } catch(e) { showToast('Could not update game access: '+e.message,'error'); }
@@ -1643,8 +1643,11 @@
       const game=sharedGames.find(g=>g.id===id);if(!game)return;
       if(!confirm('Make this game private?'))return;
       gamesWriting=true;gamesRevision++;
-      try{await writeGame({...game,published:false},true);markGameImported(id);renderGamesGrid();showToast('Game moved to private drafts.','success');}
-      catch(e){showToast(e.message,'error');}
+      try{
+        let source=game.code;
+        if(!source){const loaded=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:id,access_code:null},adminSession.token);if(!loaded?.ok)throw new Error(loaded?.error||'Unable to load game source.');source=loaded.code;}
+        await writeGame({...game,code:source,published:false},true);markGameImported(id);renderGamesGrid();showToast('Game moved to private drafts.','success');
+      }catch(e){showToast(e.message,'error');}
       finally{gamesWriting=false;readSharedGames();}
     };
     window.importSavedGames = async function (automatic=false) {
@@ -1974,9 +1977,19 @@
       modal.classList.remove('flex');
     };
 
-    window.editGameById = function (id) {
+    window.editGameById = async function (id) {
+      if(!canManageGames())return;
       const game = [...getAllGames(),...draftGames].find(g => g.id === id);
-      if (game) openAddGameModal(game);
+      if (!game) return;
+      try{
+        let source=game.code;
+        if(!source){
+          const result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:id,access_code:null},adminSession.token);
+          if(!result?.ok)throw new Error(result?.error||'Unable to load game source.');
+          source=result.code;
+        }
+        openAddGameModal({...game,code:source});
+      }catch(e){showToast('Could not load game source: '+e.message,'error');}
     };
 
     window.viewActiveGameSource = function () {
@@ -1989,8 +2002,9 @@
       gamesWriting = true;
       gamesRevision++;
       try {
-        const data = await supabaseRequest('/rest/v1/games?id=eq.' + encodeURIComponent(id), 'DELETE', undefined, adminSession.token);
-        if (!Array.isArray(data) || data.length !== 1) throw new Error('Game was not removed.');
+        await supabaseRequest('/rest/v1/games?id=eq.' + encodeURIComponent(id), 'DELETE', undefined, adminSession.token,'return=minimal');
+        const remaining=await supabaseRequest('/rest/v1/games?select=id&id=eq.'+encodeURIComponent(id),'GET',undefined,adminSession.token);
+        if(!Array.isArray(remaining)||remaining.length!==0)throw new Error('Game was not removed.');
         sharedGames = sharedGames.filter(g => g.id !== id);
         draftGames = draftGames.filter(g => g.id !== id);
         markGameImported(id);
