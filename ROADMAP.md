@@ -17,7 +17,7 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 ## Phase 1 — User settings and IDs (request 4)
 - [ ] Settings button available to every player.
-- [ ] Display and copy authenticated unique Supabase user ID, with copy confirmation and loading/error states.
+- [x] Display and copy a stable, unique 15-digit public account ID in the Games header; keep the underlying Supabase auth UUID private to account operations.
 - [ ] Test same-browser tabs, different identities, admin/non-admin, mobile. Explain anonymous identity limits (different browser or cleared storage).
 
 ## Phase 2 — Progress and data management (request 5)
@@ -111,3 +111,16 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Added and read back the matching live migration on `gameplay-persistence-standard` (`supabase/migrations/20261128013628_route_player_game_saves_through_generation_guard.sql`; commit `fb563dbd5d2accac248cfe65d796ff67c310c127`).
 - [ ] Re-test the successful save path, stale-generation rejection and reset race with a disposable authenticated identity. No test identity was created and no player data was touched.
 - [ ] Complete the local/browser preview matrix. Phase 0 remains open; no merge or deployment.
+
+
+### Phase 1 account ID progress — 2026-11-27
+
+- [x] Applied live migration `20261128030000_add_unique_15_digit_player_ids` to project `pqlywqqkdawrpxabnfmt`.
+- [x] Added a database-generated 15-digit public ID to `player_profiles`, with a unique constraint and a 15-digit range check. Existing Supabase UUIDs, profile ownership, player save rows and game rows were not rewritten.
+- [x] Added a private, non-client-executable Auth signup trigger that creates a player profile for future Auth accounts.
+- [x] Updated the Games header to display the public account ID and provide a Copy ID button. Admin User Data list and selected-user reset now use the 15-digit public ID; the UI resolves it to the internal UUID before invoking the existing reset RPC.
+- [x] Database verification: 4 existing profiles, 4 distinct public IDs, all 15 digits; signup trigger exists; trigger function is not executable by anon or authenticated clients.
+- [x] JavaScript syntax check passed for the application script after the account ID changes.
+- [ ] Browser verification for existing and newly created users, clipboard, mobile layout and admin reset selection remains pending. No test Auth users were created and no player data was modified.
+- [ ] Settings tab and cross-browser identity behavior remain pending.
+- Next: continue Phase 1 verification/settings, then return to the creator/publishing phases. Phase 0 browser release-gate checks also remain open.
