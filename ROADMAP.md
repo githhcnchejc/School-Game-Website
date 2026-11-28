@@ -265,3 +265,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 - [x] Fix Gunfire Slayers overlay stacking so hidden screens no longer intercept taps.
 - [ ] Verify mobile Play Again, Main Menu, Settings and Career Stats buttons in-browser.
+
+
+## Gunfire Slayers first-person rebuild (2026-11-28)
+- [x] Replace top-down view with first-person ray-cast 3D-style arena and perspective rendering.
+- [x] Add first-person sci-fi energy device visual, crosshair, bot depth sorting and hit feedback.
+- [x] Add desktop pointer-lock look and WASD movement; mobile movement/look sticks and hold-to-fire.
+- [x] Preserve stable game ID, existing save bridge, career stats, sensitivity settings and aim-assist preference.
+- [ ] Browser-test desktop pointer lock, mobile touch controls, match transitions, settings, stats and cloud-save roundtrip.
+- [ ] Review rendering quality and performance on real phone and desktop; verify deployed library launch.
