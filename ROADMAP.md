@@ -104,3 +104,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Re-test a successful save, stale-generation rejection, and reset race with disposable authenticated identities only. No synthetic auth user or player data was created/changed during this session.
 - [ ] Run the Phase 0 browser preview matrix. A successful post-migration save and all browser flows remain unverified.
 - Existing unrelated Supabase advisor findings were left untouched. No app-code merge or website deployment occurred.
+
+
+### Phase 0 migration file synchronization — 2026-11-27
+
+- [x] Added and read back the matching live migration on `gameplay-persistence-standard` (`supabase/migrations/20261128013628_route_player_game_saves_through_generation_guard.sql`; commit `fb563dbd5d2accac248cfe65d796ff67c310c127`).
+- [ ] Re-test the successful save path, stale-generation rejection and reset race with a disposable authenticated identity. No test identity was created and no player data was touched.
+- [ ] Complete the local/browser preview matrix. Phase 0 remains open; no merge or deployment.
