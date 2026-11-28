@@ -308,3 +308,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Live migrations `20261128040502_add_per_game_owner_edit_codes` and `20261128040605_remove_shared_global_owner_code` add private bcrypt-hash storage, per-user/per-game failed-attempt tracking, admin-only code management, and remove the obsolete global Owner Code system. Five incorrect attempts per user/game within 15 minutes trigger a 15-minute lockout. Private tables have no client grants.
 - Verification: rollback-only SQL tests set distinct codes on two temporary games, confirmed each code unlocks only its own game, confirmed cross-game source updates are rejected, confirmed duplicate codes are rejected, and confirmed the matching code can update source. All test rows and updates were rolled back; no real game or player data was changed.
 - Frontend change committed on `main`. Browser/mobile interaction, full browser JavaScript validation, actual user-session UI round trips, and deployed-site behavior remain unverified.
+
+
+## Game Save menu restore-cache fix — 2026-11-27
+
+- Fixed a JavaScript ReferenceError in the save/restore flow: `localRestores` was referenced by game opening, cloud save-code restore, game-source editing, and admin reset paths but was never declared.
+- Added one page-lifetime `Map` alongside the active game state. It is initialized before those handlers execute; this preserves the intended temporary restored-snapshot behavior without changing cloud save records or player data.
+- Validation: both executable inline JavaScript blocks in `index.html` compile; read-back confirms the Map declaration and all six references. Browser interaction through opening the save menu, restoring, closing, and re-opening remains unverified. Commit: `ee6d5cfee35c2bb901c35a874dce82180df41145`.
