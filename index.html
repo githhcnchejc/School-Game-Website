@@ -1853,7 +1853,7 @@
         }
         if(!result?.ok){showToast(result?.requires_code?'An access code is required.':(result?.error||'This game could not be opened.'),'error');return;}
         const restored=localRestores.get(gameId);
-        activeGame = restored ? {...game,...restored,code:restored.code} : {...game,code:result.code};
+        activeGame = restored ? {...game,...restored,code:result.code} : {...game,code:result.code};
       } catch(e) {
         showToast('Could not open game: '+e.message,'error');
         return;
