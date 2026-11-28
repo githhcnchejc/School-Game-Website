@@ -259,3 +259,6 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Persist career stats and settings using the existing generation-aware cloud-save bridge.
 - [ ] Browser-test match flow, bot behavior, mobile touch, sensitivity settings, aim assist, reload restore, force save and two-player save isolation. No browser tests have been run yet.
 - [ ] Confirm the deployed library card and game launch on desktop and mobile.
+
+- [x] Rebalance opening match after mobile screenshot: two initial bots, slower movement, slower/less frequent enemy fire, reduced incoming damage and mobile hold-to-fire.
+- [ ] Verify that the opening match remains fair and that mobile aim/fire controls work correctly on a real device.
