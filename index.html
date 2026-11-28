@@ -1164,7 +1164,7 @@
     window.loadOwnerCodeSource = async function() {
       if (!ownerCodeEditor) return;
       const code = document.getElementById('owner-code-entry').value;
-      if (!code) { showToast('Enter this game's editing code.', 'error'); return; }
+      if (!code) { showToast('Enter the game editing code.', 'error'); return; }
       const status = document.getElementById('owner-code-editor-status');
       status.textContent = 'Checking code and loading game source…';
       try {
