@@ -2472,6 +2472,40 @@
                     return kenneyArchivePromise;
                 }
 
+                async function embedKenneyTexture(glbBuffer, archive) {
+                    const textureFile = archive.file('Models/GLB format/Textures/colormap.png');
+                    if (!textureFile) return glbBuffer;
+                    const textureBytes = new Uint8Array(await textureFile.async('uint8array'));
+                    let binary = '';
+                    for (let i = 0; i < textureBytes.length; i++) binary += String.fromCharCode(textureBytes[i]);
+                    const view = new DataView(glbBuffer);
+                    const jsonLength = view.getUint32(12, true);
+                    const jsonText = new TextDecoder().decode(new Uint8Array(glbBuffer, 20, jsonLength)).trim();
+                    const document = JSON.parse(jsonText);
+                    if (Array.isArray(document.images)) {
+                        document.images.forEach(image => {
+                            if (image.uri && !image.uri.startsWith('data:')) {
+                                image.uri = 'data:image/png;base64,' + btoa(binary);
+                            }
+                        });
+                    }
+                    const encoded = new TextEncoder().encode(JSON.stringify(document));
+                    const paddedLength = Math.ceil(encoded.length / 4) * 4;
+                    const remaining = new Uint8Array(glbBuffer, 20 + jsonLength);
+                    const totalLength = 20 + paddedLength + remaining.length;
+                    const output = new ArrayBuffer(totalLength);
+                    const outputView = new DataView(output);
+                    outputView.setUint32(0, 0x46546c67, true);
+                    outputView.setUint32(4, 2, true);
+                    outputView.setUint32(8, totalLength, true);
+                    outputView.setUint32(12, paddedLength, true);
+                    outputView.setUint32(16, 0x4e4f534a, true);
+                    new Uint8Array(output, 20, encoded.length).set(encoded);
+                    new Uint8Array(output, 20 + encoded.length, paddedLength - encoded.length).fill(0x20);
+                    new Uint8Array(output, 20 + paddedLength).set(remaining);
+                    return output;
+                }
+
                 async function getKenneyCarModel(modelId) {
                     if (kenneyModelCache.has(modelId)) return kenneyModelCache.get(modelId).clone(true);
                     if (!THREE.GLTFLoader || !window.JSZip) throw new Error('3D vehicle loader is unavailable.');
@@ -2479,8 +2513,9 @@
                     const file = archive.file('Models/GLB format/' + modelId + '.glb');
                     if (!file) throw new Error('Vehicle model was not found in the Kenney kit.');
                     const bytes = await file.async('arraybuffer');
+                    const modelBytes = await embedKenneyTexture(bytes, archive);
                     const gltf = await new Promise((resolve, reject) => {
-                        new THREE.GLTFLoader().parse(bytes, '', resolve, reject);
+                        new THREE.GLTFLoader().parse(modelBytes, '', resolve, reject);
                     });
                     kenneyModelCache.set(modelId, gltf.scene);
                     return gltf.scene.clone(true);
