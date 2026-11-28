@@ -332,3 +332,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Applied migration add_live_site_announcements: public.site_announcements is RLS-enabled, readable by anon/authenticated, direct writes are revoked, and the table is included in supabase_realtime publication. public.admin_set_site_announcement(text) checks the designated admin UUID and is not executable by anon.
 - SQL verification confirmed table/publication presence, read-only table grants, anon RPC denial, and authenticated RPC execution grant. A simulated non-admin RPC call was rejected. The active announcement table was empty after verification; no player profiles or game saves were modified.
 - Not yet browser-tested: real-time delivery across multiple open browsers, initial display, clearing/replacing announcements, reconnect/fallback, and mobile layout.
+
+
+## 2026-11-28 — Admin Panel reorganization and secondary admins
+
+- Renamed the unlocked Game Access navigation tab to Admin Panel. Moved Manage Locks and Lock Admin into the Admin Panel header and added an Admin Panel sub-tab for administrator account management.
+- Applied migrations for private.site_admins, private.is_site_admin(), primary-admin-only add/list/remove RPCs, shared admin checks across admin RPCs and RLS policies, and a boolean access-check RPC for frontend auto-unlock.
+- The primary admin can add/remove existing players by 15-digit Account ID. The server resolves the ID to auth.users UUID and records it in the private allowlist; the client never gets direct allowlist table access. Secondary admins cannot manage the allowlist.
+- Added per-browser Auto Panel Sign-In preference. With it enabled, page refresh checks the current authenticated identity against the database allowlist. With it disabled, the approved identity can manually unlock the panel.
+- SQL verification: primary administrator exists in the allowlist; anon cannot read private.site_admins or execute the access-check RPC; authenticated can execute the boolean access-check RPC. No player saves or profile data were changed by this feature.
+- Not yet browser-tested: adding/removing IDs, automatic unlock after refresh, toggle off/manual unlock, revocation behavior, secondary-admin permissions, and mobile layout.
