@@ -180,3 +180,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Kept the existing publish submission snapshot and admin review queue unchanged; no checkbox or schema change.
 - [ ] Test clipboard behavior in supported browsers and mobile.
 - [ ] Paste an actual creator game into review and verify its save adapter before declaring compatibility. Phase 0 browser persistence checks remain open.
+
+
+### Remove Game Creator feature — 2026-11-27
+
+- [x] Removed Game Creator and Game Testing navigation/pages.
+- [x] Removed admin Creator Requests UI and creator draft/submission frontend workflows.
+- [x] Preserved Games Library, Game Manager, player saves, account IDs and game access controls.
+- [x] Left Supabase creator tables/migrations and any records untouched; backend cleanup is intentionally not included.
+- [x] JavaScript and embedded JSON syntax validation passed after removal.
+- [ ] Browser/mobile visual regression and deployed-site verification remain pending.
