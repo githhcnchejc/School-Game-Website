@@ -175,3 +175,16 @@ As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridg
 - Browser end-to-end tests were **not run**. The available environment could not clone the repository because outbound DNS/network access to GitHub was unavailable, and no interactive local browser preview was available. Static source review is not a substitute for the required player-flow tests.
 - No test writes, resets, or other modifications to real player data were performed. No application code, Supabase schema, or permissions were changed. No merge or deployment was performed.
 - Next: resolve the direct-write bypass with explicit approval for the necessary live Supabase permission/function change, then run Phase 0 browser tests with disposable test identities and a local preview. Keep this phase open until the tests and security review pass.
+
+
+## Phase 0 security fix — 2026-11-27 (live Supabase change approved)
+
+- User explicitly approved the narrowly scoped Supabase security change after the direct-write bypass was identified.
+- Applied Supabase migration `route_player_game_saves_through_generation_guard` to project `pqlywqqkdawrpxabnfmt`.
+- Revoked table-level `INSERT` and `UPDATE` privileges on `public.player_game_data` from `authenticated`. Player reads remain available; existing delete access/policies were not changed.
+- Added a non-exposed `private` schema and `private.save_player_game_data_generation_guard(text,jsonb,bigint)`, a SECURITY DEFINER helper with an empty search_path and fully qualified object references. It validates `auth.uid()`, requires a non-null expected generation and JSON object, uses the existing advisory-lock protocol, checks the player's current generation, and only then writes the player's own row.
+- Kept the public RPC signature `public.save_player_game_data(text,jsonb,bigint)` and its SECURITY INVOKER mode; it delegates to the private helper. Authenticated users can execute the public RPC and the helper; anon cannot use the private schema or execute the helper.
+- Post-change catalog checks verified: authenticated INSERT=false, UPDATE=false, SELECT=true; authenticated can execute the public save RPC; anon cannot use schema `private` or execute the private helper. Supabase security advisors did not report the new helper; they still report the pre-existing `public.rls_auto_enable()` SECURITY DEFINER function as executable by anon/authenticated, plus existing anonymous-policy and Auth password-protection notices.
+- Safe integration testing was limited: a transaction-scoped call with a fabricated UUID failed because it is not present in `auth.users`; no synthetic auth user was created. Calling the RPC with the configured admin UUID also found no `player_profiles` row. Therefore the successful save path under an authenticated identity has **not** been end-to-end re-tested after this change. No player progress rows were inserted, updated, deleted, or reset during verification.
+- The Supabase migration is applied live with the user's approval. The matching migration file has not yet been added to the GitHub development branch; do that before treating schema history as fully synchronized.
+- Browser tests remain unrun. No app code was changed, no branch was merged, and no website deployment was made. Phase 0 remains open pending disposable-auth integration tests and the browser test matrix.
