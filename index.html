@@ -1672,8 +1672,8 @@
       }
     }
 
-    function buildSelfContainedSiteSource() {
-      const games = getAllGames();
+    function buildSelfContainedSiteSource(gameList = getAllGames()) {
+      const games = gameList;
       syncEmbeddedGamesData(games);
       syncEmbeddedConfigData(getAppConfig());
 
@@ -1717,15 +1717,23 @@
       return '<!DOCTYPE html>\n' + clone.outerHTML;
     }
 
-    window.copyFullSiteCode = function () {
-      const fullHtml = buildSelfContainedSiteSource();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullHtml).then(() => {
-          showToast('Site auto-saved and copied to clipboard!', 'success');
-        }).catch(() => fallbackCopyText(fullHtml));
-      } else {
-        fallbackCopyText(fullHtml);
-      }
+    window.copyFullSiteCode = async function () {
+      if(!canManageGames()){showToast('Admin sign-in is required to export game source.','error');return;}
+      try{
+        const fullGames=[];
+        for(const game of getAllGames()){
+          const result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:game.id,access_code:null},adminSession.token);
+          if(!result?.ok)throw new Error(result?.error||'Unable to export '+game.title);
+          fullGames.push({...game,code:result.code});
+        }
+        const fullHtml = buildSelfContainedSiteSource(fullGames);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(fullHtml);
+          showToast('Site source copied to clipboard.','success');
+        } else {
+          fallbackCopyText(fullHtml);
+        }
+      }catch(e){showToast('Export failed: '+e.message,'error');}
     };
 
     function fallbackCopyText(text) {
