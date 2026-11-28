@@ -239,3 +239,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Refresh the current listing immediately after save; other open library pages use the existing 15-second refresh interval.
 - [x] Apply migration `20261128042234_add_per_game_announcements` and commit matching SQL file; verify with rolled-back synthetic row test, function privilege checks, and JavaScript syntax validation.
 - [ ] Visually verify edit/save/listing behavior on mobile and desktop browsers.
+
+
+## 2026-11-28 — Settings and player nicknames
+
+- [x] Add Settings menu to the left of the top navigation, with a Profile screen.
+- [x] Allow a player to set/change their nickname once every 24 hours, enforced by the database timestamp.
+- [x] Add admin-only Settings → Other Profiles to search profiles and edit other players' nicknames.
+- [x] Enforce global case-insensitive uniqueness with a database unique index; collisions return a clear message.
+- [x] Apply migration `20261128130238_add_unique_player_nicknames`; verify RPC permissions, cooldown, unique index behavior, and JavaScript syntax. Rollback-only tests left real profile data unchanged.
+- [ ] Verify the settings menu and nickname editing flows visually on mobile and desktop browsers.
