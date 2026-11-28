@@ -1035,149 +1035,43 @@
       });
     }
 
-    function getDefaultStarterGames() {
-      return [
-        {
-          id: 'game_neon_dodge',
-          title: 'Neon Space Dodge',
-          imageUrl: '',
-          description: 'Dodge incoming asteroids and collect energy orbs in deep space.',
-          code: `<!DOCTYPE html><html><head><style>body{margin:0;background:#080810;color:#0ff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}canvas{border:2px solid #0ff;background:#030308}</style></head><body><canvas id="c" width="420" height="520"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d');let px=190,obs=[],sc=0,over=false,keys={};onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;c.onmousemove=e=>px=e.offsetX-20;function reset(){px=190;obs=[];sc=0;over=false}c.onclick=()=>{if(over)reset()};function loop(){x.fillStyle='#030308';x.fillRect(0,0,420,520);if(!over){if(keys.ArrowLeft||keys.a)px-=6;if(keys.ArrowRight||keys.d)px+=6;px=Math.max(0,Math.min(380,px));if(Math.random()<0.06)obs.push({x:Math.random()*390,y:-20,s:20+Math.random()*20,v:3+Math.random()*4});obs.forEach(o=>{o.y+=o.v;x.fillStyle='#f43f5e';x.fillRect(o.x,o.y,o.s,o.s);if(px<o.x+o.s&&px+40>o.x&&460<o.y+o.s&&480>o.y)over=true});obs=obs.filter(o=>o.y<540);sc++;}x.fillStyle='#38bdf8';x.fillRect(px,460,40,20);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('Score: '+Math.floor(sc/5),14,26);if(over){x.fillStyle='rgba(0,0,0,0.7)';x.fillRect(0,0,420,520);x.fillStyle='#f43f5e';x.font='28px sans-serif';x.fillText('GAME OVER',125,240);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('Click to Restart',150,275)}requestAnimationFrame(loop)}loop()<\/script></body></html>`
-        }
-      ];
-    }
-
-    function getLegacyGames() {
-      let embeddedGames = [];
-      try {
-        const dataTag = document.getElementById('embedded-games-data');
-        if (dataTag && dataTag.textContent.trim()) {
-          const parsed = JSON.parse(dataTag.textContent.trim());
-          if (Array.isArray(parsed)) embeddedGames = parsed;
-        }
-      } catch (e) {}
-
-      let localGames = [];
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY_GAMES);
-        if (stored !== null) {
-          localGames = JSON.parse(stored);
-        } else if (embeddedGames.length === 0) {
-          localGames = getDefaultStarterGames();
-          localStorage.setItem(STORAGE_KEY_GAMES, JSON.stringify(localGames));
-        }
-      } catch (e) {
-        localGames = getDefaultStarterGames();
-      }
-
-      if (!Array.isArray(localGames)) localGames = [];
-      const mergedMap = new Map();
-      embeddedGames.forEach(g => { if (g && g.id) mergedMap.set(g.id, g); });
-      localGames.forEach(g => { if (g && g.id) mergedMap.set(g.id, g); });
-      return Array.from(mergedMap.values());
-    }
-
     let sharedGames = [], gamesLoaded = false, gamesReading = false, gamesWriting = false, gamesRevision = 0;
-    const localRestores = new Map();
-    let draftGames = [], draftLoaded = false, publicationSchema = false, legacySyncAttempted = false;
+    let activeGame = null, adminUnlocked = false;
 
-    function getAllGames() {
-      return sharedGames;
-    }
-
+    function getAllGames() { return sharedGames; }
     function gameFromRow(row) {
-      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '', published: row.published !== false, creator_id: row.creator_id || null };
+      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '' };
     }
-
     function validGame(game) {
       return game && typeof game.id === 'string' && /^[A-Za-z0-9_-]+$/.test(game.id) &&
         typeof game.title === 'string' && game.title.trim();
     }
-
-    function gameToRow(game) {
-      return { id: game.id, title: game.title, image_url: game.imageUrl || '', description: game.description || '', code: game.code, ...(publicationSchema ? {published:game.published !== false} : {}) };
-    }
+    function canManageGames() { return adminUnlocked && adminSessionValid(); }
 
     async function readSharedGames(force = false) {
       if (gamesReading || (gamesWriting && !force)) return false;
       gamesReading = true;
       const revision = gamesRevision;
-      let shouldImport = false;
       try {
         let data;
-        const fields='id,title,image_url,description,published';
-        try{
-          data=await supabaseRequest('/rest/v1/games?select='+fields+'&published=eq.true&order=id.asc');
-          publicationSchema=true;
-        }catch(e){
-          if(e.status!==400)throw e;
-          publicationSchema=false;
-          data=await supabaseRequest('/rest/v1/games?select=id,title,image_url,description&order=id.asc');
+        try {
+          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,published&published=eq.true&order=id.asc');
+        } catch (e) {
+          if (e.status !== 400) throw e;
+          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description&order=id.asc');
         }
         if (!Array.isArray(data)) throw new Error('Invalid game library response');
         if (revision !== gamesRevision) return false;
-        const next=data.map(gameFromRow).filter(validGame);
-        let changed=!gamesLoaded||JSON.stringify(next)!==JSON.stringify(sharedGames);
-        sharedGames=next;gamesLoaded=true;
-        if(canManageGames()&&publicationSchema){
-          const token=adminSession.token;
-          const drafts=await supabaseRequest('/rest/v1/games?select='+fields+'&published=eq.false&order=id.asc','GET',undefined,token);
-          if(revision!==gamesRevision)return false;
-          if(canManageGames()&&adminSession.token===token){
-            const nextDrafts=[];
-            for(const row of drafts){
-              const draft=gameFromRow(row);
-              const source=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:draft.id,access_code:null},token);
-              if(!source?.ok)throw new Error(source?.error||'Unable to load a private game source.');
-              draft.code=source.code;
-              nextDrafts.push(draft);
-            }
-            changed=changed||!draftLoaded||JSON.stringify(draftGames)!==JSON.stringify(nextDrafts);
-            draftGames=nextDrafts;draftLoaded=true;
-            if(!legacySyncAttempted){legacySyncAttempted=true;shouldImport=true;}
-          }
-        }
-        if(changed)renderGamesGrid();
+        sharedGames = data.map(gameFromRow).filter(validGame);
+        gamesLoaded = true;
+        renderGamesGrid();
         return true;
       } catch (e) {
         console.error('Shared game library:', e.message);
+        gamesLoaded = false;
         renderGamesGrid();
         return false;
-      } finally {
-        gamesReading=false;
-        if(shouldImport&&canManageGames())importSavedGames(true);
-      }
-    }
-
-    function canManageGames() {
-      return adminUnlocked && adminSessionValid();
-    }
-
-    async function writeGame(game, editing = false) {
-      if (!canManageGames() || !validGame(game) || typeof game.code!=='string' || !game.code.trim()) throw new Error('Admin login and valid game source are required.');
-      if (!publicationSchema && game.published === false) throw new Error('Run the database upgrade before saving private drafts.');
-      const token=adminSession.token;
-      const path='/rest/v1/games'+(editing?'?id=eq.'+encodeURIComponent(game.id):'');
-      await supabaseRequest(path,editing?'PATCH':'POST',gameToRow(game),token,'return=minimal');
-      const check=await supabaseRequest('/rest/v1/games?select=id&id=eq.'+encodeURIComponent(game.id),'GET',undefined,token);
-      if(!Array.isArray(check)||check.length!==1)throw new Error('Game was not saved.');
-      const saved={...game};
-      sharedGames=sharedGames.filter(g=>g.id!==saved.id);
-      draftGames=draftGames.filter(g=>g.id!==saved.id);
-      if(saved.published)sharedGames.push(saved);
-      else if(canManageGames()&&adminSession.token===token)draftGames.push(saved);
-      return saved;
-    }
-    function importedGameIds(){
-      try{return new Set(JSON.parse(localStorage.getItem('devhub_imported_game_ids_v1')||'[]'));}catch{return new Set();}
-    }
-    function markGameImported(id){
-      try{const ids=importedGameIds();ids.add(id);localStorage.setItem('devhub_imported_game_ids_v1',JSON.stringify([...ids]));}catch{}
-    }
-    function unpublishedGames() {
-      const existing=new Set([...sharedGames,...draftGames].map(g=>g.id));
-      const imported=importedGameIds();
-      return [...draftGames,...getLegacyGames().filter(g=>validGame(g)&&!existing.has(g.id)&&!imported.has(g.id)).map(g=>({...g,published:false,localOnly:true}))];
+      } finally { gamesReading = false; }
     }
 
     function renderGameManager() {
@@ -1185,49 +1079,34 @@
       if (!list) return;
       if (!canManageGames()) { list.replaceChildren(); return; }
       if (!gamesLoaded) { list.textContent = 'Connecting to the shared game library…'; return; }
-      const draftsToShow = unpublishedGames();
-      function group(title, games, published) {
-        const section = document.createElement('section');
-        section.className = 'space-y-2';
-        const heading = document.createElement('h2');
-        heading.className = 'font-bold text-base';
-        heading.textContent = title + ' (' + games.length + ')';
-        section.appendChild(heading);
-        if (!games.length) {
-          const empty = document.createElement('p'); empty.className = 'text-xs text-neutral-400 p-3';
-          empty.textContent = published ? 'No published games yet.' : 'No unpublished games found on this device.';
-          section.appendChild(empty);
-        }
-        for (const game of games) {
-          const card = document.createElement('div');
-          card.className = 'bg-[#1e1e1e] border border-[#333] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3';
-          card.style.flexWrap = 'wrap';
-          const detail = document.createElement('div');
-          detail.style.minWidth = '0'; detail.style.flex = '1 1 140px';
-          const name = document.createElement('div'); name.className = 'text-sm font-semibold'; name.textContent = game.title;
-          const status = document.createElement('div'); status.className = published ? 'text-xs text-emerald-300' : 'text-xs text-amber-300';
-          status.textContent = published ? 'Published • visible to everyone' : game.localOnly ? 'Unpublished • local backup, not yet synced' : 'Unpublished • private cloud draft';
-          detail.append(name, status); card.appendChild(detail);
-          const actions = document.createElement('div'); actions.className = 'flex flex-wrap gap-2';
-          function button(label, action, color) {
-            const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-            b.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white ' + color;
-            b.onclick = action; actions.appendChild(b);
-          }
-          if (published) {
-            button('Access Code', () => manageGameAccessCode(game.id,game.title), 'bg-indigo-700');
-            button('Edit', () => editGameById(game.id), 'bg-[#374151]');
-            button('Unpublish', () => unpublishGame(game.id), 'bg-[#374151]');
-            button('Delete', () => deleteGameById(game.id), 'bg-rose-600');
-          } else {
-            button('Publish', () => publishSavedGame(game.id), 'bg-emerald-600');
-            if (!game.localOnly) { button('Edit', () => editGameById(game.id), 'bg-[#374151]'); button('Delete', () => deleteGameById(game.id), 'bg-rose-600'); }
-          }
-          card.appendChild(actions); section.appendChild(card);
-        }
-        return section;
+      if (!sharedGames.length) { list.textContent = 'No published games are available to manage.'; return; }
+      const section = document.createElement('section');
+      section.className = 'space-y-2';
+      const heading = document.createElement('h2');
+      heading.className = 'font-bold text-base';
+      heading.textContent = 'Published games (' + sharedGames.length + ')';
+      section.appendChild(heading);
+      for (const game of sharedGames) {
+        const card = document.createElement('div');
+        card.className = 'bg-[#1e1e1e] border border-[#333] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3';
+        const name = document.createElement('div');
+        name.className = 'text-sm font-semibold';
+        name.textContent = game.title;
+        const actions = document.createElement('div');
+        actions.className = 'flex flex-wrap gap-2';
+        const access = document.createElement('button');
+        access.type = 'button'; access.textContent = 'Access Code';
+        access.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-indigo-700';
+        access.onclick = () => manageGameAccessCode(game.id, game.title);
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.textContent = 'Delete';
+        remove.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-rose-600';
+        remove.onclick = () => deleteGameById(game.id);
+        actions.append(access, remove);
+        card.append(name, actions);
+        section.appendChild(card);
       }
-      list.replaceChildren(group('Published', sharedGames, true), group('Unpublished', draftsToShow, false));
+      list.replaceChildren(section);
     }
 
     window.manageGameAccessCode = async function(gameId, gameTitle) {
@@ -1253,41 +1132,6 @@
           showToast('Game access code enabled.','success');
         }
       } catch(e) { showToast('Could not update game access: '+e.message,'error'); }
-    };
-
-    window.publishSavedGame = async function (id) {
-      if(!canManageGames()||gamesWriting||!gamesLoaded)return;
-      const game=unpublishedGames().find(g=>g.id===id);if(!game)return;
-      gamesWriting=true;gamesRevision++;
-      try{await writeGame({...game,published:true},!game.localOnly);markGameImported(id);renderGamesGrid();showToast('Game published for everyone.','success');}
-      catch(e){showToast(e.message,'error');}
-      finally{gamesWriting=false;readSharedGames();}
-    };
-    window.unpublishGame = async function(id){
-      if(!canManageGames()||gamesWriting)return;
-      const game=sharedGames.find(g=>g.id===id);if(!game)return;
-      if(!confirm('Make this game private?'))return;
-      gamesWriting=true;gamesRevision++;
-      try{
-        let source=game.code;
-        if(!source){const loaded=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:id,access_code:null},adminSession.token);if(!loaded?.ok)throw new Error(loaded?.error||'Unable to load game source.');source=loaded.code;}
-        await writeGame({...game,code:source,published:false},true);markGameImported(id);renderGamesGrid();showToast('Game moved to private drafts.','success');
-      }catch(e){showToast(e.message,'error');}
-      finally{gamesWriting=false;readSharedGames();}
-    };
-    window.importSavedGames = async function (automatic=false) {
-      if(!canManageGames()||gamesWriting)return;
-      if(!publicationSchema||!draftLoaded){if(!automatic)showToast('Complete the database upgrade and refresh first.','error');return;}
-      gamesWriting=true;gamesRevision++;
-      let added=0,failed=0;
-      try{
-        for(const game of unpublishedGames().filter(g=>g.localOnly)){
-          try{await writeGame({...game,published:false});markGameImported(game.id);added++;}
-          catch(e){failed++;console.error('Draft import:',e.message);}
-        }
-        renderGamesGrid();
-        if(added||failed||!automatic)showToast(added+' private draft(s) synced'+(failed?'; '+failed+' failed. Local copies preserved.':'.'),failed?'error':'success');
-      }finally{gamesWriting=false;readSharedGames();}
     };
 
     function syncEmbeddedGamesData(list) {
@@ -1534,106 +1378,18 @@
     };
 
     /* =========================================================================
-       5. ADD / EDIT / DELETE GAMES
+       5. DELETE EXISTING PUBLISHED GAMES
        ========================================================================= */
-    let thumbnailPreviewUrl=null;
-    function clearThumbnailPreview(){
-      if(thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
-      thumbnailPreviewUrl=null;
-      document.getElementById('game-image-file').value='';
-      const preview=document.getElementById('game-image-preview');
-      preview.removeAttribute('src'); preview.hidden=true;
-      document.getElementById('game-image-status').textContent='Uploaded images are public to anyone with their link.';
-    }
-    function validThumbnailFile(file){
-      return file && ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size>0 && file.size<=2097152;
-    }
-    window.previewThumbnailFile=function(){
-      const input=document.getElementById('game-image-file'), file=input.files[0];
-      if(thumbnailPreviewUrl)URL.revokeObjectURL(thumbnailPreviewUrl);
-      thumbnailPreviewUrl=null;
-      const preview=document.getElementById('game-image-preview'), status=document.getElementById('game-image-status');
-      preview.hidden=true; preview.removeAttribute('src');
-      if(!file){status.textContent='No file selected.';return;}
-      if(!validThumbnailFile(file)){input.value='';status.textContent='Choose a JPG, PNG or WebP under 2 MB.';return;}
-      thumbnailPreviewUrl=URL.createObjectURL(file);
-      preview.src=thumbnailPreviewUrl;preview.hidden=false;
-      status.textContent='Image selected. It will upload when you save the game.';
-    };
-    async function uploadGameThumbnail(file){
-      if(!canManageGames()||!validThumbnailFile(file))throw new Error('Invalid image or admin session.');
-      const bitmap=await createImageBitmap(file);
-      const ratio=Math.min(1,960/Math.max(bitmap.width,bitmap.height));
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
-      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.85));
-      if(!blob||blob.type!=='image/webp'||blob.size>2097152)throw new Error('Unable to prepare thumbnail.');
-      if(!canManageGames())throw new Error('Admin session expired.');
-      const path=crypto.randomUUID()+'.webp';
-      const endpoint=SUPABASE_URL+'/storage/v1/object/game-thumbnails/'+path;
-      const response=await fetch(endpoint,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+adminSession.token,'Content-Type':blob.type,'x-upsert':'false'},body:blob});
-      if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.error||'Thumbnail upload failed ('+response.status+')');}
-      return SUPABASE_URL+'/storage/v1/object/public/game-thumbnails/'+path;
-    }
-    window.openAddGameModal = function (gameToEdit = null) {
-      if (!canManageGames()) return;
-      clearThumbnailPreview();
-      editingGameId = gameToEdit ? gameToEdit.id : null;
-      document.getElementById('game-modal-heading').innerHTML = gameToEdit
-        ? '<i class="fa-solid fa-pen text-[#3b82f6]"></i><span>Edit Game</span>'
-        : '<i class="fa-solid fa-code text-emerald-400"></i><span>Add Game</span>';
-
-      document.getElementById('game-title-input').value = gameToEdit ? gameToEdit.title : '';
-      document.getElementById('game-image-input').value = gameToEdit ? (gameToEdit.imageUrl || '') : '';
-      document.getElementById('game-desc-input').value = gameToEdit ? (gameToEdit.description || '') : '';
-      document.getElementById('game-code-textarea').value = gameToEdit ? gameToEdit.code : '';
-      document.getElementById('game-published-input').checked = gameToEdit ? gameToEdit.published !== false : !publicationSchema;
-
-      const modal = document.getElementById('add-game-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    window.closeAddGameModal = function () {
-      clearThumbnailPreview();
-      editingGameId = null;
-      const modal = document.getElementById('add-game-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
-
-    window.editGameById = async function (id) {
-      if(!canManageGames())return;
-      const game = [...getAllGames(),...draftGames].find(g => g.id === id);
-      if (!game) return;
-      try{
-        let source=game.code;
-        if(!source){
-          const result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:id,access_code:null},adminSession.token);
-          if(!result?.ok)throw new Error(result?.error||'Unable to load game source.');
-          source=result.code;
-        }
-        openAddGameModal({...game,code:source});
-      }catch(e){showToast('Could not load game source: '+e.message,'error');}
-    };
-
-    window.viewActiveGameSource = function () {
-      if (activeGame) openAddGameModal(activeGame);
-    };
-
     window.deleteGameById = async function (id) {
       if (!canManageGames() || gamesWriting) return false;
       if (!confirm('Remove this game for everyone?')) return false;
       gamesWriting = true;
       gamesRevision++;
       try {
-        await supabaseRequest('/rest/v1/games?id=eq.' + encodeURIComponent(id), 'DELETE', undefined, adminSession.token,'return=minimal');
-        const remaining=await supabaseRequest('/rest/v1/games?select=id&id=eq.'+encodeURIComponent(id),'GET',undefined,adminSession.token);
-        if(!Array.isArray(remaining)||remaining.length!==0)throw new Error('Game was not removed.');
+        await supabaseRequest('/rest/v1/games?id=eq.' + encodeURIComponent(id), 'DELETE', undefined, adminSession.token, 'return=minimal');
+        const remaining = await supabaseRequest('/rest/v1/games?select=id&id=eq.' + encodeURIComponent(id), 'GET', undefined, adminSession.token);
+        if (!Array.isArray(remaining) || remaining.length !== 0) throw new Error('Game was not removed.');
         sharedGames = sharedGames.filter(g => g.id !== id);
-        draftGames = draftGames.filter(g => g.id !== id);
-        markGameImported(id);
         if (activeGame?.id === id) closeGamePlayer();
         renderGamesGrid();
         showToast('Game removed for everyone.', 'success');
@@ -1644,87 +1400,6 @@
 
     window.deleteActiveGame = function () {
       if (activeGame) deleteGameById(activeGame.id);
-    };
-
-    window.handleHtmlFileUpload = function (event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        document.getElementById('game-code-textarea').value = e.target.result;
-        const titleInput = document.getElementById('game-title-input');
-        if (!titleInput.value.trim()) {
-          titleInput.value = file.name.replace(/\.[^/.]+$/, '');
-        }
-        showToast(`Loaded ${file.name}`, 'success');
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    };
-
-    window.insertBoilerplateGame = function () {
-      document.getElementById('game-code-textarea').value = `<!DOCTYPE html>
-<html>
-<head>
-<style>
-  body { margin: 0; background: #111; color: #0ff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
-  canvas { border: 2px solid #0ff; background: #05050a; }
-</style>
-</head>
-<body>
-  <canvas id="c" width="400" height="300"></canvas>
-  <script>
-    const c = document.getElementById('c'), ctx = c.getContext('2d');
-    let bx = 200, by = 150, vx = 3, vy = -3, px = 160;
-    c.onmousemove = e => px = e.offsetX - 40;
-    function loop() {
-      ctx.clearRect(0, 0, 400, 300);
-      bx += vx; by += vy;
-      if (bx < 8 || bx > 392) vx *= -1;
-      if (by < 8) vy *= -1;
-      if (by > 272 && bx > px && bx < px + 80) vy = -Math.abs(vy);
-      if (by > 300) { bx = 200; by = 150; }
-      ctx.fillStyle = '#0ff'; ctx.fillRect(px, 280, 80, 10);
-      ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
-      requestAnimationFrame(loop);
-    }
-    loop();
-  <\/script>
-</body>
-</html>`;
-    };
-
-    window.saveCustomHtmlGame = async function () {
-      if (!canManageGames() || gamesWriting) return;
-      const title = document.getElementById('game-title-input').value.trim();
-      let imageUrl = document.getElementById('game-image-input').value.trim();
-      const thumbnailFile = document.getElementById('game-image-file').files[0];
-      const description = document.getElementById('game-desc-input').value.trim();
-      const code = document.getElementById('game-code-textarea').value.trim();
-      if (!title || !code) { showToast('Game Title and Code are required.', 'error'); return; }
-      const isEdit = !!editingGameId;
-      const gameId = editingGameId || 'game_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      gamesWriting = true;
-      gamesRevision++;
-      try {
-        const published = document.getElementById('game-published-input').checked;
-        if(thumbnailFile){
-          document.getElementById('game-image-status').textContent='Uploading image…';
-          imageUrl=await uploadGameThumbnail(thumbnailFile);
-        }
-        const game = await writeGame({id: gameId, title, imageUrl, description, code,published}, isEdit);
-        markGameImported(gameId);
-        if (activeGame?.id === gameId) {
-          activeGame = game;
-          document.getElementById('playing-game-title').textContent = title;
-          document.getElementById('game-sandbox-iframe').srcdoc = code;
-        }
-        if (!game.published && activeGame?.id === gameId) closeGamePlayer();
-        closeAddGameModal();
-        renderGamesGrid();
-        showToast(game.published ? 'Game published for everyone!' : 'Private draft saved to Supabase!', 'success');
-      } catch (e) { showToast(e.message || 'Unable to save game.', 'error'); }
-      finally { gamesWriting = false; readSharedGames(); }
     };
 
     /* =========================================================================
