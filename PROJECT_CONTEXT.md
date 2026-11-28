@@ -497,3 +497,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - No schema migration was needed. Existing game IDs, game saves, lock settings, and player data were not changed.
 - Frontend commit: 21f703c8cce617a1f7280f232e7e2f93f9601df8.
 - Validation: all 2 executable inline JavaScript blocks passed syntax parsing before commit. Database schema, RLS policy and table grants were inspected read-only; no game row was inserted during implementation. Browser interaction and live deployment rendering have not been tested.
+
+
+## 2026-11-28 — Remove empty game placeholder and surface Add Game
+
+- Removed the public Games page's decorative “Empty Game Slot / Reserved for your next game” card, including the no-games state.
+- Moved **+ Add Game** from the dynamically rebuilt game-list content into the fixed Admin Panel header beside the Games tab. It is shown on the Games subtab and hidden on the other admin subtabs, so list refresh/rendering cannot erase it.
+- The existing authenticated Add Game creation handler remains unchanged.
+- Frontend commit: c6b3e60a1299efd20eee52a6e76f79fad7ff6eb1.
+- Validation: all 2 executable inline JavaScript blocks passed syntax parsing; source read-back and structural checks pending. No database or player data changed. Browser/live deployment verification not performed.
