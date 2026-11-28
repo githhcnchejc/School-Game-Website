@@ -315,3 +315,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Fixed a JavaScript ReferenceError in the save/restore flow: `localRestores` was referenced by game opening, cloud save-code restore, game-source editing, and admin reset paths but was never declared.
 - Added one page-lifetime `Map` alongside the active game state. It is initialized before those handlers execute; this preserves the intended temporary restored-snapshot behavior without changing cloud save records or player data.
 - Validation: both executable inline JavaScript blocks in `index.html` compile; read-back confirms the Map declaration and all six references. Browser interaction through opening the save menu, restoring, closing, and re-opening remains unverified. Commit: `ee6d5cfee35c2bb901c35a874dce82180df41145`.
+
+
+## Follow-up fix — local restore cache scope — 2026-11-27
+
+- The user reported that the Edit Code modal still displayed `Can't find variable: localRestores` when saving. The prior fix declared a lexical `const`, but the live error demonstrated that the editor save handler could not reliably resolve that binding in the served page.
+- Changed every local restore cache access to `window.localRestores` and initialize it as `window.localRestores = window.localRestores || new Map();` in the main application script. This gives the editor save handler and game restore/open flows one explicit shared page-level cache.
+- Commit: `9c7169fc4324a9caec51ae3cb684f3ce187243c9`.
+- Read-back verification: one initializer and all seven references use `window.localRestores`; all three inline JavaScript blocks passed syntax compilation. No database, published game source, metadata, or player save records were changed.
+- Still unverified: real Safari/mobile Edit Code save roundtrip and whether the currently served site has refreshed to this commit. Ask the user to reload the site before retesting; do not claim the browser flow is confirmed.
