@@ -340,12 +340,17 @@
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
         <button type="button" onclick="openAddGameModal()" class="px-3 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold">Add Game</button>
           <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Import Saved Drafts</button>
+        <button type="button" onclick="showCreatorRequests()" class="px-3 py-2 rounded-md bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-semibold">Creator Requests <span id="creator-requests-count" class="ml-1">0</span></button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
       </div>
     </div>
     <div id="manager-games-list" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height:0"></div>
+    <div id="creator-requests-panel" class="flex-1 overflow-y-auto p-4 space-y-4 hidden" style="min-height:0">
+      <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-base">Pending Creator Requests</h2><button type="button" onclick="showGameManagerList()" class="px-3 py-2 rounded bg-[#374151] text-xs">Back to Game Manager</button></div>
+      <div id="creator-requests-list" class="space-y-3"><p class="text-xs text-neutral-400">Open Creator Requests to load submissions.</p></div>
+    </div>
   </section>
 
   <section id="page-creator" class="page-view relative flex-col bg-[#121212]" style="min-height:0">
@@ -378,14 +383,14 @@
           </div>
           <label for="creator-code" class="block text-xs font-semibold text-neutral-300">Game code</label>
           <textarea id="creator-code" spellcheck="false" maxlength="200000" rows="16" placeholder="Paste your complete HTML game here. CSS and JavaScript can be included in the same file." class="w-full px-3 py-3 rounded bg-[#090909] border border-[#444] text-xs text-emerald-200 font-mono" style="min-height:320px;resize:vertical"></textarea>
-          <p class="text-[11px] text-neutral-500">Currently supported: one HTML file with embedded CSS and JavaScript, up to 200 KB. Other languages need a separate safe runtime and are not enabled yet.</p>
+          <p class="text-[11px] text-neutral-500">Currently supported: one HTML file with embedded CSS and JavaScript, up to 200 KB. Other languages need a separate safe runtime and are not enabled yet. Published games must use the DevHub cloud-save bridge for progress persistence; see templates/game-with-autosave.html.</p>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="creatorPreview()" class="px-3 py-2 rounded-md bg-[#2563eb] hover:bg-blue-500 text-white text-xs font-semibold">Preview Game</button>
             <button type="button" id="creator-save-btn" onclick="creatorSaveDraft()" class="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Save Draft</button>
             <button type="button" onclick="creatorNewDraft()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Clear</button>
           </div>
           <p id="creator-status" role="status" class="text-xs text-neutral-300">Loading your drafts…</p>
-          <button type="button" disabled class="w-full px-3 py-2 rounded-md bg-[#333] text-neutral-500 text-xs font-semibold cursor-not-allowed" title="Publishing review will be enabled when the moderation tools are ready">Request to Publish — Coming Soon</button>
+          <button type="button" id="creator-submit-btn" onclick="creatorSubmitCurrentDraft()" disabled class="w-full px-3 py-2 rounded-md bg-[#333] text-neutral-500 text-xs font-semibold cursor-not-allowed" title="Save a draft before requesting publication">Request to Publish</button>
         </div>
         <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-4">
           <div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-white">My Drafts</h2><span id="creator-draft-count" class="text-[11px] text-neutral-400">0</span></div>
@@ -747,8 +752,9 @@
     }
     function startVisitor() { ensureVisitor().catch(e=>{console.warn('Player sign-in:',e.message); if(!canManageGames()) showPlayerIdentity('Player ID unavailable — cloud saves require sign-in setup.');}); }
 
-    /* Creator drafts: private per-user HTML/CSS/JS source stored with RLS ownership. */
-    let creatorDrafts = [], creatorLoading = false, creatorSaving = false, creatorEditingId = null;
+    /* Creator drafts and moderation: source snapshots are immutable per submitted version. */
+    let creatorDrafts = [], creatorSubmissions = [], creatorLoading = false, creatorSaving = false, creatorEditingId = null;
+    let creatorRequestsLoading = false;
     function creatorStatus(message, error=false) {
       const el=document.getElementById('creator-status');
       if(el){el.textContent=message;el.className=error?'text-xs text-rose-300':'text-xs text-neutral-300';}
@@ -763,6 +769,7 @@
       document.getElementById('creator-editor-mode').textContent='New draft';
       document.getElementById('creator-preview-frame').srcdoc='';
       document.getElementById('creator-preview-status').textContent='Use Preview Game to run your current code.';
+      updateCreatorSubmitButton();
       creatorStatus('Ready for a new draft.');
     }
     function renderCreatorDrafts() {
@@ -775,15 +782,29 @@
         const empty=document.createElement('p');empty.className='text-xs text-neutral-400';empty.textContent='No drafts yet. Create your first game above.';list.appendChild(empty);return;
       }
       for(const draft of creatorDrafts){
-        const card=document.createElement('div');card.className='flex items-center justify-between gap-2 rounded-lg border border-[#333] bg-[#121212] p-3';
-        const details=document.createElement('div');details.className='min-w-0';
+        const latest=creatorSubmissions.filter(row=>row.draft_id===draft.id).sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at))[0];
+        const card=document.createElement('div');card.className='flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#333] bg-[#121212] p-3';
+        const details=document.createElement('div');details.className='min-w-0 flex-1';
         const title=document.createElement('p');title.className='text-sm font-semibold text-white break-words';title.textContent=draft.title;
-        const meta=document.createElement('p');meta.className='text-[10px] text-neutral-500';meta.textContent='Updated '+new Date(draft.updated_at||draft.created_at).toLocaleString();
+        const meta=document.createElement('p');meta.className='text-[10px] text-neutral-500';meta.textContent='Draft v'+draft.revision+' • Updated '+new Date(draft.updated_at||draft.created_at).toLocaleString();
         details.append(title,meta);
-        const actions=document.createElement('div');actions.className='flex shrink-0 gap-1.5';
+        if(latest){
+          const status=document.createElement('p');status.className='text-[11px] '+(latest.status==='approved'?'text-emerald-300':latest.status==='pending'?'text-amber-300':latest.status==='rejected'?'text-rose-300':'text-neutral-400');
+          status.textContent='Latest request: '+latest.status+' (v'+latest.version+')'+(latest.review_note?' — '+latest.review_note:'');
+          details.appendChild(status);
+        }
+        const actions=document.createElement('div');actions.className='flex flex-wrap shrink-0 gap-1.5';
         const edit=document.createElement('button');edit.type='button';edit.className='px-2.5 py-1.5 rounded bg-[#374151] text-xs text-white';edit.textContent='Edit';edit.addEventListener('click',()=>creatorEditDraft(draft.id));
+        actions.appendChild(edit);
+        if(latest?.status==='pending'){
+          const cancel=document.createElement('button');cancel.type='button';cancel.className='px-2.5 py-1.5 rounded bg-amber-900/60 text-xs text-amber-200';cancel.textContent='Cancel Request';cancel.addEventListener('click',()=>creatorCancelSubmission(latest.id));actions.appendChild(cancel);
+        }else if(!latest||Number(latest.version)<Number(draft.revision)){
+          const submit=document.createElement('button');submit.type='button';submit.className='px-2.5 py-1.5 rounded bg-indigo-700 text-xs text-white';submit.textContent='Request Publish';submit.addEventListener('click',()=>creatorSubmitDraft(draft.id));actions.appendChild(submit);
+        }else{
+          const resubmit=document.createElement('span');resubmit.className='px-2 py-1.5 text-[10px] text-neutral-500';resubmit.textContent='Save an edit to request again';actions.appendChild(resubmit);
+        }
         const remove=document.createElement('button');remove.type='button';remove.className='px-2.5 py-1.5 rounded bg-rose-900/60 text-xs text-rose-200';remove.textContent='Delete';remove.addEventListener('click',()=>creatorDeleteDraft(draft.id));
-        actions.append(edit,remove);card.append(details,actions);list.appendChild(card);
+        actions.append(remove);card.append(details,actions);list.appendChild(card);
       }
     }
     window.loadCreatorDrafts = async function() {
@@ -791,11 +812,17 @@
       creatorLoading=true;creatorStatus('Loading your drafts…');
       try{
         const session=await playerIdentity();
-        const rows=await supabaseRequest('/rest/v1/creator_game_drafts?select=id,creator_id,title,description,code,language,created_at,updated_at&order=updated_at.desc','GET',undefined,session.token);
-        if(!Array.isArray(rows))throw new Error('Invalid drafts response.');
+        const [rows,requests]=await Promise.all([
+          supabaseRequest('/rest/v1/creator_game_drafts?select=id,creator_id,game_id,revision,title,description,code,language,created_at,updated_at&order=updated_at.desc','GET',undefined,session.token),
+          supabaseRequest('/rest/v1/creator_game_submissions?select=id,draft_id,version,status,submitted_at,review_note&order=submitted_at.desc','GET',undefined,session.token)
+        ]);
+        if(!Array.isArray(rows)||!Array.isArray(requests))throw new Error('Invalid drafts response.');
         creatorDrafts=rows.filter(row=>row.creator_id===session.id);
+        const ownedIds=new Set(creatorDrafts.map(row=>row.id));
+        creatorSubmissions=requests.filter(row=>ownedIds.has(row.draft_id));
         renderCreatorDrafts();
-        creatorStatus('Your drafts are saved privately to your account.');
+        updateCreatorSubmitButton();
+        creatorStatus('Your drafts and publishing requests are saved privately to your account.');
       }catch(e){creatorStatus('Could not load drafts: '+e.message,true);}
       finally{creatorLoading=false;}
     };
@@ -811,6 +838,7 @@
       document.getElementById('creator-editor-mode').textContent='Editing saved draft';
       document.getElementById('creator-preview-frame').srcdoc='';
       document.getElementById('creator-preview-status').textContent='Preview the updated code before saving.';
+      updateCreatorSubmitButton();
       creatorStatus('Editing '+draft.title+'.');
     };
     window.creatorLoadFile = function(event) {
@@ -850,6 +878,7 @@
         creatorEditingId=rows[0].id;
         await loadCreatorDrafts();
         document.getElementById('creator-editor-mode').textContent='Editing saved draft';
+        updateCreatorSubmitButton();
         creatorStatus('Draft saved privately. You can return and edit it later.');
         showToast('Game draft saved.','success');
       }catch(e){creatorStatus('Save failed: '+e.message,true);}
@@ -865,6 +894,94 @@
         if(creatorEditingId===id)creatorNewDraft();
         await loadCreatorDrafts();showToast('Draft deleted.','success');
       }catch(e){creatorStatus('Delete failed: '+e.message,true);}
+    };
+    function updateCreatorSubmitButton() {
+      const button=document.getElementById('creator-submit-btn');
+      if(!button)return;
+      const draft=creatorDrafts.find(row=>row.id===creatorEditingId);
+      const latest=creatorSubmissions.filter(row=>row.draft_id===creatorEditingId).sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at))[0];
+      const enabled=!!draft&&(!latest||latest.status!=='pending')&&(!latest||Number(latest.version)<Number(draft.revision));
+      button.disabled=!enabled;
+      button.className='w-full px-3 py-2 rounded-md text-xs font-semibold '+(enabled?'bg-indigo-700 hover:bg-indigo-600 text-white':'bg-[#333] text-neutral-500 cursor-not-allowed');
+      button.title=enabled?'Send this saved version to the admin review queue':latest?.status==='pending'?'This version is already waiting for review':'Save an edit before requesting another review';
+    }
+    window.creatorSubmitCurrentDraft=function(){if(creatorEditingId)creatorSubmitDraft(creatorEditingId);};
+    window.creatorSubmitDraft=async function(id){
+      const draft=creatorDrafts.find(row=>row.id===id);if(!draft)return;
+      const latest=creatorSubmissions.filter(row=>row.draft_id===id).sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at))[0];
+      if(latest?.status==='pending'){creatorStatus('This version is already waiting for admin review.',true);return;}
+      if(latest&&Number(latest.version)>=Number(draft.revision)){creatorStatus('Save an edit to create a new version before submitting again.',true);return;}
+      if(!draft.code.includes('devhub:load')||!draft.code.includes('devhub:save')){creatorStatus('Before publishing, add the DevHub cloud-save bridge from templates/game-with-autosave.html.',true);return;}
+      if(!confirm('Send "'+draft.title+'" to the admin review queue? The submitted version will stay unchanged while it is reviewed.'))return;
+      try{
+        const session=await playerIdentity();
+        await supabaseRequest('/rest/v1/rpc/submit_creator_game','POST',{target_draft_id:id},session.token);
+        await loadCreatorDrafts();updateCreatorSubmitButton();showToast('Publishing request submitted.','success');
+      }catch(e){creatorStatus('Could not submit: '+e.message,true);}
+    };
+    window.creatorCancelSubmission=async function(id){
+      if(!confirm('Cancel this publishing request?'))return;
+      try{
+        const session=await playerIdentity();
+        const rows=await supabaseRequest('/rest/v1/creator_game_submissions?id=eq.'+encodeURIComponent(id)+'&creator_id=eq.'+encodeURIComponent(session.id),'PATCH',{status:'cancelled',review_note:'Cancelled by creator'},session.token);
+        if(!Array.isArray(rows)||rows.length!==1)throw new Error('Request was not cancelled. It may already have been reviewed.');
+        await loadCreatorDrafts();showToast('Publishing request cancelled.','success');
+      }catch(e){creatorStatus('Could not cancel request: '+e.message,true);}
+    };
+
+    window.showGameManagerList=function(){
+      if(!canManageGames())return;
+      document.getElementById('creator-requests-panel')?.classList.add('hidden');
+      document.getElementById('manager-games-list')?.classList.remove('hidden');
+    };
+    window.showCreatorRequests=async function(){
+      if(!canManageGames())return;
+      document.getElementById('manager-games-list')?.classList.add('hidden');
+      document.getElementById('creator-requests-panel')?.classList.remove('hidden');
+      await loadCreatorRequests();
+    };
+    window.loadCreatorRequests=async function(){
+      if(!canManageGames()||creatorRequestsLoading)return;
+      creatorRequestsLoading=true;
+      const list=document.getElementById('creator-requests-list');if(!list)return;
+      list.textContent='Loading pending requests…';
+      try{
+        const token=adminSession.token;
+        const rows=await supabaseRequest('/rest/v1/creator_game_submissions?select=id,draft_id,creator_id,game_id,version,title,description,code,language,submitted_at&status=eq.pending&order=submitted_at.asc','GET',undefined,token);
+        if(!Array.isArray(rows))throw new Error('Invalid review queue response.');
+        const count=document.getElementById('creator-requests-count');if(count)count.textContent=String(rows.length);
+        list.replaceChildren();
+        if(!rows.length){const empty=document.createElement('p');empty.className='text-xs text-neutral-400';empty.textContent='No pending creator requests.';list.appendChild(empty);return;}
+        const ids=[...new Set(rows.map(row=>row.creator_id))];
+        const profiles=await supabaseRequest('/rest/v1/player_profiles?select=user_id,public_id&user_id=in.('+ids.join(',')+')','GET',undefined,token);
+        const publicIds=new Map((profiles||[]).map(row=>[row.user_id,String(row.public_id)]));
+        for(const request of rows){
+          const card=document.createElement('article');card.className='rounded-xl border border-[#444] bg-[#1e1e1e] p-4 space-y-3';
+          const heading=document.createElement('div');heading.className='flex flex-wrap items-start justify-between gap-2';
+          const title=document.createElement('h3');title.className='font-bold text-white';title.textContent=request.title;
+          const meta=document.createElement('p');meta.className='text-[11px] text-neutral-400';meta.textContent='Creator ID: '+(publicIds.get(request.creator_id)||'unavailable')+' • Version '+request.version+' • Submitted '+new Date(request.submitted_at).toLocaleString();
+          heading.append(title,meta);
+          const description=document.createElement('p');description.className='text-xs text-neutral-300';description.textContent=request.description||'No description provided.';
+          const preview=document.createElement('iframe');preview.title='Review preview: '+request.title;preview.setAttribute('sandbox','allow-scripts');preview.className='w-full rounded border border-[#444] bg-white';preview.style.height='220px';preview.srcdoc=request.code;
+          const reviewNote=document.createElement('textarea');reviewNote.rows=2;reviewNote.maxLength=500;reviewNote.placeholder='Required if declining: explain what needs to change';reviewNote.className='w-full rounded bg-[#121212] border border-[#444] p-2 text-xs text-white';
+          const actions=document.createElement('div');actions.className='flex flex-wrap gap-2';
+          const accept=document.createElement('button');accept.type='button';accept.className='px-3 py-2 rounded bg-emerald-700 text-white text-xs font-semibold';accept.textContent='Accept & Publish';accept.addEventListener('click',()=>moderateCreatorSubmission(request.id,'approve',''));
+          const decline=document.createElement('button');decline.type='button';decline.className='px-3 py-2 rounded bg-rose-800 text-white text-xs font-semibold';decline.textContent='Decline';decline.addEventListener('click',()=>moderateCreatorSubmission(request.id,'reject',reviewNote.value));
+          actions.append(accept,decline);card.append(heading,description,preview,reviewNote,actions);list.appendChild(card);
+        }
+      }catch(e){list.textContent='Unable to load requests: '+e.message;}
+      finally{creatorRequestsLoading=false;}
+    };
+    window.moderateCreatorSubmission=async function(id,decision,note){
+      if(!canManageGames())return;
+      if(decision==='approve'&&!confirm('Approve and publish this exact submitted version?'))return;
+      if(decision==='reject'&&!String(note||'').trim()){showToast('Add a rejection reason before declining.','error');return;}
+      try{
+        const result=await supabaseRequest('/rest/v1/rpc/moderate_creator_submission','POST',{target_submission_id:id,decision,review_note:note||''},adminSession.token);
+        await loadCreatorRequests();
+        if(result==='approved'){await readSharedGames(true);showToast('Game approved and published.','success');}
+        else showToast('Request declined. The creator can see your reason.','success');
+      }catch(e){showToast('Review failed: '+e.message,'error');}
     };
 
     window.closeUserDataPanel = function () {
