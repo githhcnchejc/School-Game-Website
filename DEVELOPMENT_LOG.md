@@ -343,3 +343,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - SQL verification: primary administrator exists in the allowlist; anon cannot read private.site_admins or execute the access-check RPC; authenticated can execute the boolean access-check RPC. No player saves or profile data were changed by this feature.
 - Not yet browser-tested: adding/removing IDs, automatic unlock after refresh, toggle off/manual unlock, revocation behavior, secondary-admin permissions, and mobile layout.
 - Follow-up: persisted the admin Auth refresh session only when Auto Panel Sign-In is enabled, restore/refresh it on page load, and clear it when the toggle is disabled. This keeps the admin login separate from the player's save identity.
+
+
+## 2026-11-28 — Public Information page and Admin Panel editor
+
+- Added a public Information tab/page with persistent text content loaded from Supabase. The display uses `textContent` and preserves newlines; content is not interpreted as HTML.
+- Added Admin Panel → Information with a 20,000-character editor, character counter, publish action, and reload-saved-version action. Public content refreshes every 15 seconds.
+- Added Information Tab to Manage Locks with lock/unlock, timed lock, global disable, visitor overlay and countdown. Seeded the new shared lock row as unlocked; existing URL Runner and Games lock values were not changed.
+- Applied Supabase migration `add_site_information`: RLS enabled; anon/authenticated SELECT only; direct INSERT/UPDATE revoked; authenticated-only `admin_set_site_information(text)` checks `private.is_site_admin()` inside the server-side function.
+- SQL verification: all three lock rows exist; information row is empty; anon and authenticated can SELECT; anon/authenticated cannot INSERT; authenticated cannot UPDATE directly; anon cannot execute the admin RPC; authenticated can execute it. A simulated non-admin write was rejected. A primary-admin write/read test passed inside a transaction and was rolled back, leaving the production content empty.
+- Static verification: both inline JavaScript blocks compiled successfully in V8; all required nav/page/editor/lock hooks are present; no duplicate HTML IDs were found.
+- Not yet browser-tested: public and admin page visual layout, publishing from an actual admin session, refresh across already-open browsers, lock/timer flows, mobile responsiveness, or served GitHub Pages deployment. No player profiles, game saves, or announcement rows were modified.
