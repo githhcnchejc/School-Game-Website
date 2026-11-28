@@ -357,3 +357,7 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - The placeholder is not a database game and does not change game counts, IDs, save data, or lock settings.
 - Commit on main: 2a967d549d776d7cb2d4f00ef68c1289e4e3915f.
 - Browser/mobile appearance remains unverified.
+
+
+## Completed — 2026-11-28
+- [x] Add Game button and creation flow in Admin Panel → Games; creates a published starter record and opens the admin editor. Frontend commit: 21f703c8cce617a1f7280f232e7e2f93f9601df8. Browser testing remains pending.
