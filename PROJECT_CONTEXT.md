@@ -20,7 +20,7 @@ The application is a single-page HTML application titled **DevHub**, implemented
 
 - URL Runner with an embedded browser.
 - Games Library and HTML game player.
-- Game Access admin panel for managing published-game access codes, per-game editing codes, and removal; each game's unique editing code lets code holders update only that game's source.
+- Game Manager admin panel for managing per-game editing codes and removal; each game's unique editing code lets code holders update only that game's source.
 - Admin authentication and controls.
 - Shared tab locks and timed restrictions.
 - Player identities and game-save functionality.
@@ -421,3 +421,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Security caveat: numeric passwords are guessable, especially at the 5-digit minimum. Use 12–15 digits where possible. There is no password recovery flow.
 
 - Follow-up: owner nickname changes also rename the shared account username through an owner-only RPC. Admin resets of a shared member now reset the shared owner’s saves while preserving the member’s separate personal saves.
+
+
+## Game editing-code flow — 2026-11-28
+
+- Removed the separate per-game **Access Code** feature from the admin manager and player launch flow. Playing a published game no longer asks for an access code.
+- Retained **Set Edit Code** as the only per-game code control. A player can use the **Edit Code** button on a game card, enter that game's editing code, and edit its source.
+- Restored a distinct administrator **Edit** button on game cards while the Admin Panel is unlocked. It loads the source directly through an administrator-only RPC and saves through a separate administrator-only RPC; both verify the designated admin UUID server-side.
+- Existing game access-code records, if any, are now ignored by game launch. The old private access-code tables/functions were left in place but are no longer used by the frontend or game-source read path. No player save rows were changed.
+- Verification: Supabase migration applied; catalog/function definitions inspected. Frontend static checks and Pages build status are pending. No real browser edit/play test has been performed.
