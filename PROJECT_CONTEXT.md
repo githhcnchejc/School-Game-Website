@@ -364,3 +364,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Applied Supabase migration `20261128130238_add_unique_player_nicknames`; matching idempotent migration file: `supabase/migrations/20261128130238_add_unique_player_nicknames.sql` (commit `61ea3f2d7e423ed18c1b29f03a524edc80963314`; old provisional filename removed in commit `15ef7e0f3653be8b20244313ee58c2c12cf46ba4`). Frontend commits: settings/profile screens `72fd1bcbce0584fe6a6cb61b8c98cc9ade1ed308`; profile logic `1caaffc55408f4ac640a04dc14c7d8bf7b606e3b`.
 - Verification: all three inline scripts compile; authenticated can execute nickname RPCs while anon cannot; public nickname listing is SECURITY INVOKER and its private helper is restricted; rollback-only admin RPC test confirmed first nickname change succeeds and immediate second change is blocked for 24 hours; transaction rolled back and no profile was left with a nickname. Case-insensitive uniqueness index was tested with a temporary table and duplicate insertion was rejected. Security advisor no longer flags the nickname-list RPC as exposed SECURITY DEFINER.
 - Mobile/desktop visual interaction testing remains pending.
+
+
+## Gunfire Slayers — 2026-11-28
+
+- Added published game `game_gunfire_slayers` titled **GUNFIRE SLAYERS** to `public.games`.
+- Source backup: `games/gunfire-slayers.html` on `main`; live game source is stored in the existing `public.games.code` field.
+- Original neon-arena arcade shooter with computer-controlled training bots, timed survival matches, rounds, shield, elimination streaks, keyboard/mouse controls and mobile touch controls. It uses fictional energy projectiles and stylized bots.
+- Added career stats persisted through the existing `devhub:load` / `devhub:save` host bridge and `player_game_data`: total eliminations, match outcomes, defeats, accuracy inputs, playtime, best streak and best round.
+- Settings board: horizontal and vertical pointer sensitivity (moderate 1.0x default), smart aim assist toggle (OFF default). Settings persist in the player's game snapshot.
+- Game ID is stable and unique. Published immediately. No new schema, policies, RPCs, or player data resets were required.
+- Validation: JavaScript inline script parsed with `new Function`; database readback confirmed the published game row and source length. Desktop/mobile browser playthrough, cloud-save roundtrip, touch controls and live deployment are not yet visually verified. This is a single-player bot game, not online multiplayer.
