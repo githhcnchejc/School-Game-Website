@@ -678,7 +678,7 @@
 
     function startAnnouncementFallback(session) {
       if (announcementFallbackTimer) return;
-      announcementFallbackTimer = setInterval(() => refreshSiteAnnouncement(session), 5000);
+      announcementFallbackTimer = setInterval(() => refreshSiteAnnouncement(visitorSession || session), 5000);
     }
 
     async function startSiteAnnouncementRealtime(session) {
