@@ -308,3 +308,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Keep per-game Set Edit Code / Edit Code as the single code-gated source-editing flow for players.
 - [x] Restore the administrator Edit button while Admin Panel is unlocked, using administrator-verified source read/update RPCs.
 - [ ] Browser-test player code entry/edit/save, admin direct edit/save, and normal game launch without an access-code prompt.
+
+
+## User Data status and live presence (2026-11-28)
+- [x] Show Signed in / Signed out next to each player ID using shared-account membership or a non-anonymous Auth identity.
+- [x] Show the number of linked Auth identities sharing each shared save owner.
+- [x] Track active website viewing with authenticated 30-second heartbeats and a 90-second freshness window; refresh User Data every 15 seconds while open.
+- [ ] Browser-test presence across multiple devices, inactive/closed tabs, and mobile layout.
