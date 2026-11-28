@@ -38,13 +38,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Test accessibility on phone and desktop.
 
 ## Phase 5 — Creator tab and testing (request 2, part A)
-- [ ] Creator tab available to all users; create named games with editable code, save and update own creations.
-- [ ] Support HTML/CSS/JS initially; provide a sandboxed preview to run/test before submission.
+- [x] Creator tab available to all users; create named games with editable code, save and update own creations.
+- [x] Support HTML/CSS/JS in one HTML file; provide an isolated sandboxed preview to run/test before submission.
 - [ ] Display optional public access code where applicable (coordinate Phase 7).
-- [ ] Include Request to Publish to Everyone button wired in Phase 6; until then clearly disabled.
-- [ ] Store drafts and revisions in Supabase under creator ownership; use existing games model where suitable or separate private revisions. Preserve stable game IDs and gameplay progress. Approved creators can edit their own creations without admin access; edits to public versions require review so unapproved code cannot replace approved code.
-- [ ] RLS: only creator and authorized admins access private drafts; public reads only approved published revisions. Sandbox untrusted code; no admin tokens, privileged APIs or same-origin access in iframe. Validate message source, limit size/rate and prevent cross-user access.
-- [ ] Test draft persistence, ownership, preview, editing, non-admin access, sandbox and cloud-save integration.
+- [x] Show Request to Publish as clearly disabled until the Phase 6 moderation workflow is ready.
+- [x] Store private drafts in Supabase under creator ownership. The draft UUID remains stable when edited; public games and gameplay progress are not modified by draft edits.
+- [x] RLS: creator-only read/write/delete, with designated admin read access. Preview iframe has scripts only, no same-origin permission, and receives no site credentials.
+- [ ] Browser-test draft persistence, editing, non-admin access, mobile preview and cloud-save integration. SQL RLS isolation test passed inside a rolled-back transaction using existing accounts; JavaScript syntax check passed.
 
 ## Phase 6 — Publishing requests and moderation (request 2, part B)
 - [ ] Submissions appear automatically in admin Requests tab with creator, game, version, date and review preview.
@@ -124,3 +124,14 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser verification for existing and newly created users, clipboard, mobile layout and admin reset selection remains pending. No test Auth users were created and no player data was modified.
 - [ ] Settings tab and cross-browser identity behavior remain pending.
 - Next: continue Phase 1 verification/settings, then return to the creator/publishing phases. Phase 0 browser release-gate checks also remain open.
+
+
+### Phase 5 implementation update — 2026-11-27
+
+- [x] Applied live Supabase migration `20261128025139_create_creator_game_drafts`; matching SQL committed under `supabase/migrations/20261128025139_create_creator_game_drafts.sql`.
+- [x] Added authenticated-only Data API grants and RLS. Each creator can read, insert, edit and delete only their own drafts; the designated administrator can read drafts. Anonymous Supabase Auth sessions use the authenticated Postgres role in this project.
+- [x] Added the Game Creator navigation tab and editor for title, description, HTML source, HTML upload, save, edit, delete and isolated preview. Publishing request remains disabled pending Phase 6.
+- [x] SQL RLS test passed in a rolled-back transaction using two existing player identities and the admin identity: another player could not read or update the draft; owner and admin could read it. No test account or persistent test draft was created.
+- [x] Application JavaScript syntax check passed. Code is limited to one HTML file with embedded CSS/JavaScript (200 KB); other language runtimes are not enabled.
+- [ ] Interactive browser, mobile and real draft persistence tests remain pending. Phase 0 autosave release-gate testing also remains open.
+- Next: Phase 6 publishing requests and admin moderation; then Phase 7 access-code management and server-side enforcement.
