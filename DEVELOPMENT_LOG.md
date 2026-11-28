@@ -356,3 +356,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Not yet browser-tested: public and admin page visual layout, publishing from an actual admin session, refresh across already-open browsers, lock/timer flows, mobile responsiveness, or served GitHub Pages deployment. No player profiles, game saves, or announcement rows were modified.
 
 - Follow-up security hardening: the public Information RPC is SECURITY INVOKER and delegates to a non-exposed private SECURITY DEFINER helper with explicit authenticated-user and site-admin checks. Supabase Advisor no longer reports the Information RPC as a public-schema SECURITY DEFINER function; remaining notices are for pre-existing project functions.
+
+
+## 2026-11-28 — Add one empty game slot
+
+- Branch: main.
+- User explicitly approved the change being made directly on main, with awareness that the website may publish automatically.
+- Added one dashed-border **Empty Game Slot** placeholder card at the end of the Games grid. It is also rendered when there are no published games.
+- The placeholder is UI-only. No database game row, game ID, player save, existing game, or lock setting was created or modified.
+- Commit: 2a967d549d776d7cb2d4f00ef68c1289e4e3915f.
+- Validation: implementation committed; source read-back and syntax checks to be completed. No interactive browser or mobile test was available.
