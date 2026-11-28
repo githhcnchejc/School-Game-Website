@@ -227,3 +227,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The creator editor currently displays only the signed-in creator's drafts, even though the database permits the designated admin to read all drafts for moderation.
 - Verification: a rolled-back SQL transaction impersonating two existing user identities and the admin confirmed owner visibility, admin visibility, and denial of another user's read/update. Application inline JavaScript syntax passed. No user accounts, real drafts, game rows or player save data were created, modified or deleted for tests.
 - Browser, mobile, real Data API round-trip and gameplay-save integration tests remain pending. Existing app identity remains anonymous Supabase Auth persisted per browser; it is not a recoverable cross-device email/password account.
+
+
+## Creator publishing and game access — 2026-11-27
+
+- Publishing migration: `20261128025336_add_creator_game_publishing_review`. Adds immutable submission snapshots and revision tracking, creator/admin read RLS, creator-only submit/cancel, one pending request per draft, and an admin-only moderation RPC. Approval upserts the exact snapshot into `public.games` with `creator_id`; rejection requires a reason.
+- Access migration: `20261128025510_add_secure_game_passcodes`. Adds private `game_access_settings` and `game_access_attempts` tables with RLS and no client table grants. Passcodes are stored as bcrypt hashes using pgcrypto; no raw code or hash is returned to clients. Admin-only RPC sets/replaces/disables; verification RPC is authenticated, rate-limited to five failures per user/game per 15 minutes, and exempts the publisher/admin server-side.
+- Frontend: creator can submit a saved draft, see pending/approved/rejected status and review note, and cancel pending requests. Admin Game Manager includes Creator Requests review queue with sandboxed preview, creator public ID, version/date, Accept & Publish, and Decline with required note. Each game card has a Code button; Admin Game Manager has per-game Access Code controls.
+- Published source changes only after a new submitted snapshot is approved. The creator can continue editing their draft; submitted snapshots remain unchanged.
+- Test results: rolled-back SQL transaction passed for submission visibility isolation, admin queue visibility, snapshot approval, wrong/correct passcode, publisher bypass and disabled-code behavior. No persistent test data created. Application JavaScript syntax check passed for executable inline scripts.
+- Pending: browser/mobile UI and real Data API round-trip tests; Phase 0 cloud-save release gate. There is no in-app user code-request/distribution queue yet. Other languages beyond one HTML file with embedded CSS/JS are not supported.
+- Account identity remains Supabase anonymous sign-in stored per browser profile. The 15-digit public ID is unique, but is not yet a recoverable email/password account or cross-device login.
