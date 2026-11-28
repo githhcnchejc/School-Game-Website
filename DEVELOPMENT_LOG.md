@@ -138,3 +138,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Existing publishing behavior is unchanged: saved draft source remains part of the immutable submission snapshot and is available in Admin Creator Requests. No checkbox, save flag or database migration was introduced.
 - Read-back verification: button and handler present; publish submission and code snapshot references remain present. Browser clipboard behavior and actual game save compatibility are not yet tested.
 - Next: paste the copied source into ChatGPT for review against the required DevHub autosave template; complete browser clipboard and Phase 0 cloud-save round-trip tests when browser access is available.
+
+
+## 2026-11-27 — Remove Game Creator and Game Testing
+
+- At the user's request, removed the Game Creator and Game Testing tabs/pages, admin Creator Requests panel, and Creator draft/submission client-side workflows from `index.html`.
+- Kept the existing Games Library and admin Game Manager, including published game management, access-code controls, player identity and cloud-save host bridge. The legacy admin Import Saved Drafts path for pre-existing locally stored games was left intact; it is separate from the removed Creator workflow.
+- No Supabase migrations were applied and no database rows or player data were deleted. Creator draft/submission tables and policies remain in the database but are no longer used by this frontend.
+- Commit: 206f2b9e2753da846287295b83c0ae5678636762.
+- Validation: all remaining executable inline JavaScript and embedded JSON blocks parse; Game Creator, Game Testing, Creator Requests and creator draft/submission client identifiers are absent from the frontend. Browser/mobile visual regression and deployment status are unverified.
