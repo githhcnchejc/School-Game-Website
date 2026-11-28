@@ -298,3 +298,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Caveats: 5–15 digit numeric passwords are weaker than normal passwords; use 12–15 digits. Failed attempts are throttled per username for 15 minutes after five failures. No password recovery exists. Browser testing is still required.
 
 - Follow-up migrations added owner-only shared-account rename and refined admin reset: resetting a joined member resets the shared owner’s save data but preserves that member’s own pre-existing personal save rows. This avoids deleting their separate saves when they leave later.
+
+
+## 2026-11-28 — Remove game Access Code and restore admin Edit
+- Removed the **Access Code** control from the admin manager and removed the access-code prompt from game launch. Published games now open without an access code; the prior access-code records are retained but ignored.
+- Kept **Set Edit Code** as the sole per-game code setting. Players continue to enter that code through the game's **Edit Code** button to retrieve and update source.
+- Restored an administrator **Edit** button on each game card while the Admin Panel is unlocked. Added `public.admin_get_game_source(text)` and `public.admin_update_game_content(text,text,text)`; both are restricted to authenticated callers and verify the designated admin UUID inside the server-side private helper before reading/updating source.
+- Updated `private.get_game_source(text,text)` to return published source without checking legacy game access-code records. No game IDs, publication metadata, or player save rows were changed.
+- Supabase migration `remove_game_access_codes_and_restore_admin_editor` applied successfully. Frontend commits: `295201fbd894c787048cea9d260088cd3c718ad0` and cleanup `996351f90b8c165dc14eff77172e3d3855afe810`.
+- Not yet verified: real browser launch without prompt, player edit-code unlock/save, admin direct edit/save, or live Pages rendering. Static source checks and deployment status are pending.
