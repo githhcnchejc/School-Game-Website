@@ -264,3 +264,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Changed failure behavior to keep Play enabled in local-only mode, prevent cloud writes until a valid load/generation exists, and stop automatic load retries after local play starts so a late response cannot overwrite in-session stats.
 - Commit `adfb2652f01f5cf443a1bb72a11f83c31a97abec`. Inline JavaScript syntax validation passed. Published Supabase row readback: `published=true`, source length 20,903 characters.
 - Not yet verified on a real browser/device. This hotfix does not establish that every control works or that cloud saves work; local-only progress is session-only.
+
+
+## 2026-11-28 — Additional game language modes
+
+- Added language selection to the existing per-game editing-code screen: legacy HTML/CSS/JavaScript, JavaScript, TypeScript, Python, and experimental Lua.
+- JavaScript, TypeScript and Python source is wrapped into a sandboxed HTML game document; TypeScript transpiles in the game iframe, Python runs with Pyodide, and Lua uses Fengari Web. Original language/source is embedded as editor metadata so reopening the editor restores the selected language and source.
+- Preserved the existing per-game edit-code RPC, game ID, published-game update path, iframe sandbox, and host-managed save bridge. No database migration or player-save changes.
+- Existing 200,000-character RPC/source limit remains. The Supabase project is on the Free plan and has a 50 MB per-file upload cap; the requested 1 GB per-game package support is not enabled. A proper package upload/storage redesign and plan upgrade are still needed.
+- Commits: `d2437bfd4b4673b7739f1f28436896a6526ace12`, `f4ec178ab67dc3aaf72c2aa1a646886c7c59edc8`, `fa89a44740a372b4f79871675292905585ac6252`, `d9908eaeb6ec648b327413a73bfa6da25d0e664b`.
+- Validation performed: generated source/metadata round-trip checks for all four new language formats; generated inline JavaScript syntax checks passed for JavaScript, TypeScript and Python wrappers; current index inline-script syntax scan found no errors. Lua runtime execution, CDN availability, full browser gameplay, autosave roundtrip and live deployment/cache refresh were not tested.
