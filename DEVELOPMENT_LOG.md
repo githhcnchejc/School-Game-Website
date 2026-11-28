@@ -111,3 +111,15 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Verified final counts: no creator drafts/submissions/passcode settings/access-attempt rows were left by tests; original game count (1) and player save count (1) remained unchanged.
 - Confirmed game source column is not selectable by anon/authenticated; metadata remains selectable and authenticated source access is gated through public SECURITY INVOKER RPC wrappers backed by private SECURITY DEFINER functions.
 - Browser/mobile and live Data API round-trip tests remain pending. No test accounts or persistent test records were created.
+
+## 2026-11-27 — Final Creator/Publishing/Passcode verification
+
+- Re-audited the current main-branch frontend and live schema/migrations.
+- Fixed a source-integrity flaw in the player launch path: cached local game content can no longer override the source returned by the gated get_game_source RPC. Commit: a0ef7bac9bab578a5dbb44b0d67ccc0a725aa021.
+- Validation: all executable inline JavaScript blocks parsed; embedded JSON blocks parsed; required Creator/review/player/account UI IDs were present.
+- Rollback-only SQL integration test passed: creator draft submit, edit after submission, cancellation, resubmission, admin queue visibility and approval, missing/wrong/correct passcode, publisher bypass and disabled-code access. The transaction rolled back.
+- Live audit: 4 profiles with 4 distinct 15-digit IDs; anon/authenticated cannot select game source; anon cannot execute the gated source RPC. Existing data counts remained 1 game and 1 player save; no creator submissions or passcode attempt/settings rows were left behind.
+- Browser/mobile UI and actual browser Data API round-trips remain unverified because no interactive browser was available. No test accounts were created, and no player data was changed.
+- Next: browser/mobile regression pass when an interactive browser is available; keep Phase 0 cloud-save release-gate checks open.
+- Approval: user authorized main-branch commits and the live database migrations for this feature. Deployment completion was not independently confirmed.
+
