@@ -29,3 +29,16 @@ Approval / release status:
 
 ## Documentation consolidated on main
 Roadmap, rules, log and standalone template copied to main for easier discovery. Untested host changes remain on gameplay-persistence-standard. No application merge or deployment requested.
+
+
+## 2026-11-27 — Approved Phase 0 Supabase security fix
+
+- User approved the narrowly scoped live Supabase security change.
+- Applied migration `route_player_game_saves_through_generation_guard` to project `pqlywqqkdawrpxabnfmt`.
+- Revoked authenticated INSERT and UPDATE on `public.player_game_data`; retained SELECT and the public save RPC.
+- Added non-exposed `private.save_player_game_data_generation_guard(text,jsonb,bigint)` as a SECURITY DEFINER helper with an empty search_path and fully qualified references. It enforces authenticated identity, JSON-object input, expected-generation validation, and the existing advisory-lock protocol before writing.
+- Kept `public.save_player_game_data(text,jsonb,bigint)` SECURITY INVOKER and preserved its signature by delegating to the private helper. The private schema is not usable by anon; helper EXECUTE is granted only to authenticated.
+- Verification: catalog checks confirmed authenticated direct INSERT/UPDATE are false, SELECT is true, authenticated can execute the public RPC, and anon cannot use private schema or execute the helper. Security advisors did not flag the new helper. Existing unrelated advisor warnings remain.
+- Integration test limitation: a transaction-scoped synthetic UUID could not be used because it did not exist in `auth.users`; no synthetic auth user was created. The configured admin UUID had no player profile. Successful save-path verification after this change is therefore pending. No player progress data was changed.
+- Browser tests were not run. No app code was changed, no branch was merged, and no website was deployed.
+- Follow-up: add matching migration SQL to `gameplay-persistence-standard`, test save/stale/reset with disposable authenticated test identities, then complete the Phase 0 browser matrix. Keep Phase 0 open.
