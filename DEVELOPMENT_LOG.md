@@ -62,10 +62,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 ## 2026-11-27 — 15-digit public account IDs
 
 - Branch: `main`; live website deployment may be triggered automatically by the repository's deployment configuration. User explicitly approved committing the requested feature to main.
-- Database: applied migration `20261128030000_add_unique_15_digit_player_ids` to Supabase project `pqlywqqkdawrpxabnfmt`. Added `player_profiles.public_id` as a generated 15-digit identity with unique and range constraints. Added a private Auth signup trigger to ensure future Auth users receive a profile; its function is not executable by anon or authenticated clients.
+- Database: applied migration `20261128024629_add_unique_15_digit_player_ids` to Supabase project `pqlywqqkdawrpxabnfmt`. Added `player_profiles.public_id` as a generated 15-digit identity with unique and range constraints. Added a private Auth signup trigger to ensure future Auth users receive a profile; its function is not executable by anon or authenticated clients.
 - Existing profile backfill verification: 4 profiles, 4 distinct IDs, all exactly 15 digits. Existing Supabase UUIDs remain unchanged and continue to back all authentication, ownership and save relationships.
 - Frontend: Games header displays the 15-digit public ID with Copy ID action. Admin player list displays public IDs and selected-user reset resolves the public ID to the internal UUID before calling the existing reset RPC.
-- Repository migration SQL added at `supabase/migrations/20261128030000_add_unique_15_digit_player_ids.sql`.
+- Repository migration SQL added at `supabase/migrations/20261128024629_add_unique_15_digit_player_ids.sql`.
 - Validation: application inline JavaScript parsed successfully with a JavaScript syntax check. Read-back verification confirmed the ID display, copy handler, admin lookup and reset conversion.
 - Not tested: real signup trigger execution, browser UI, clipboard permissions, mobile layout and admin reset from a browser. No test Auth users were created; no player data, games, Auth UUIDs or save generations were changed.
 - Important limitation: existing player identity is Supabase anonymous sign-in stored in browser storage. This gives a stable account within that browser profile but is not yet a recoverable email/password account or cross-device login.
