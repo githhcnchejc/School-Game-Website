@@ -1830,29 +1830,31 @@
         return;
       }
 
-      const games = getAllGames();
-      const game = games.find(g => g.id === gameId);
+      const game = getAllGames().find(g => g.id === gameId);
       if (!game) return;
       try {
         const session = await playerIdentity();
-        const enabled = await supabaseRequest('/rest/v1/rpc/get_game_access_enabled','POST',{target_game_id:gameId},session.token);
-        if (requestCode && enabled !== true) {
-          showToast('No access code is enabled for this game.','success');
-          return;
+        let result;
+        if(requestCode){
+          const supplied=window.prompt('Enter the access code for "'+game.title+'". Leave blank if no code is required.');
+          if(supplied===null)return;
+          result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
+        }else{
+          result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
+          if(result?.requires_code){
+            const supplied=window.prompt('Enter the access code for "'+game.title+'".');
+            if(supplied===null)return;
+            result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
+          }
         }
-        const isPublisherOrAdmin = game.creator_id === session.id || session.id === ADMIN_UID;
-        if (enabled === true && !isPublisherOrAdmin) {
-          const supplied = window.prompt('Enter the access code for "' + game.title + '".');
-          if (supplied === null) return;
-          const allowed = await supabaseRequest('/rest/v1/rpc/verify_game_access_code','POST',{target_game_id:gameId,supplied_passcode:supplied},session.token);
-          if (allowed !== true) { showToast('Incorrect code or too many attempts. Try again in 15 minutes.','error'); return; }
-        }
+        if(!result?.ok){showToast(result?.error||'This game could not be opened.','error');return;}
+        const restored=localRestores.get(gameId);
+        activeGame = restored ? {...game,...restored,code:restored.code} : {...game,code:result.code};
       } catch(e) {
-        showToast('Could not verify game access: '+e.message,'error');
+        showToast('Could not open game: '+e.message,'error');
         return;
       }
 
-      activeGame = localRestores.get(gameId) || game;
       document.getElementById('playing-game-title').textContent = activeGame.title;
       finishManualSave(lastProgressSave.has(activeGame.id)?'Last saved '+lastProgressSave.get(activeGame.id):'Not saved yet');
 
