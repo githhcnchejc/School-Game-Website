@@ -114,7 +114,7 @@ The Supabase project also contains platform-managed schemas such as `auth`, `sto
 
 ## Known bugs and unfinished tasks
 
-1. **Live browser test remains:** The database save path and reset behavior passed transaction-scoped tests, and the embedded game code passed JavaScript syntax validation. The game has not yet been launched in a real browser/player session in this work session. The current GTA save-row count is zero because all integration test writes were rolled back. Open GTA PLAYGROUND, make a progress change, wait at least 5 seconds, then confirm a row appears in `player_game_data` for that player's UUID and game ID. Also test reload and admin reset while open.
+1. **Historical test status (superseded by the latest handoff below):** The database save path and reset behavior passed transaction-scoped tests, and the embedded game code passed JavaScript syntax validation. The game has not yet been launched in a real browser/player session in this work session. The current GTA save-row count is zero because all integration test writes were rolled back. Open GTA PLAYGROUND, make a progress change, wait at least 5 seconds, then confirm a row appears in `player_game_data` for that player's UUID and game ID. Also test reload and admin reset while open.
 2. **Existing security advisor finding:** Supabase reports `public.rls_auto_enable()` as a SECURITY DEFINER function executable by anon and authenticated. This function predates this repair and was not modified. Review its purpose and access before changing it: https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable
 3. **Existing Auth security setting:** Leaked-password protection is disabled; consider enabling it in Supabase Auth settings if password-based authentication is used.
 4. **Existing Supabase advisor findings:** Pre-existing `rls_auto_enable()` SECURITY DEFINER access, disabled leaked-password protection, anonymous-auth RLS policy notices, and duplicate/row-wise RLS policy performance notices remain. These were not changed as part of the GTA persistence task.
@@ -133,6 +133,33 @@ The Supabase project also contains platform-managed schemas such as `auth`, `sto
 - Distinguish verified facts from assumptions; mark unknown deployment details as unverified.
 - Never record real player personal data in this file.
 
-## Where we left off
+## Previous stopping point (historical)
 
 As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridge are implemented in Supabase and GitHub. SQL-level save, stale-generation, per-player reset, and all-player reset tests passed inside transactions and were rolled back. No real player data was changed. Next step: launch the live website, play GTA PLAYGROUND, wait for a changed-progress autosave, verify the row in `player_game_data`, reload to confirm restore, and test admin reset while the game is open.
+
+## Gameplay persistence standard — 2026-11-27
+
+### Required workflow
+
+- All current and future games must implement automatic cloud gameplay persistence using the existing Supabase player identity and `player_game_data` table (one row per user ID and game ID).
+- Start from `templates/game-with-autosave.html`. Adapt snapshot, restore and reset to include all meaningful game-specific progress (money, inventory, location, scores, levels, achievements, collectibles, etc.). Never save credentials.
+- Load using `devhub:load` before gameplay begins; restore the returned snapshot and generation. Do not overwrite cloud data if loading fails. Same-origin browser tabs share the existing player session; clearing browser storage or using another browser may create a new anonymous identity.
+- Every 5 seconds, send changed JSON-object progress via `devhub:save` with requestId and the loaded generation. Use `save_player_game_data` through the host; never write directly or omit generation. Keep Force Save support (`devhub:force-save`, forceId) and report errors; acknowledge success only after the host confirms.
+- Handle `devhub:reset` and stale-generation save replies by restoring game defaults and adopting the new generation. Ignore pending replies from older generations. Never retry an old snapshot after reset.
+- Preserve the iframe sandbox; never send Supabase credentials into a game. Host validates message source and derives user/game ID itself. RLS must isolate players; admin reset privileges must remain restricted.
+- Store game source in Supabase for both published and unpublished games; publication must not determine whether progress is saved. Preserve game IDs across edits and publication changes.
+- Preserve existing gameplay and design. Before completing a game, test two distinct users, changed/unchanged autosave, reopen in a second tab, force save, private draft persistence, admin reset while open, and stale-generation rejection. Record actual results and blockers in PROJECT_CONTEXT.md.
+- Never deploy, merge into a deployment branch, or change live game code/schema without explicit authorization. Use a separate development branch and obtain approval before deployment.
+
+### Current verification and branch status
+
+- GTA Playground already has a five-second changed-progress autosave, restore, and force-save adapter in Supabase. Four successful save requests and a persisted gameplay row were observed at 8:07 PM EST.
+- Force Save toolbar was committed previously to main. On the separate `gameplay-persistence-standard` branch, the host now requires a loaded generation, removes generation-less fallback writes, and polls for administrator resets every five seconds while a game is open.
+- The new branch has not been deployed. End-to-end browser restoration, isolation and open-session reset must still be verified before release. Earlier transaction tests described above are historical, not proof of the new branch's behavior.
+
+### Latest handoff for Hunter's ChatGPT
+
+- Work on `gameplay-persistence-standard` for further persistence development. Main contains the existing Force Save implementation; the new generation enforcement, reset polling, AGENTS.md and reusable template are on the development branch only.
+- Force Save host commit: `aa5b3b39411e7120b7dde895d9c5fac069b17dbf`. Development host commit: `cfd7a67721ce1660299e4fe314189d35cebb29eb`. Template and rules are committed on the development branch.
+- Do not merge or deploy without the user's permission. Do not reset real player data during tests. The next step is to test the development branch in a local preview, including two-player isolation, cross-tab restore, changed-state autosaves and reset of a disposable test player. Investigate any failure before release.
+- Main documentation only is being updated for handoff; no application code is being merged by this update.
