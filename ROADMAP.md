@@ -301,3 +301,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test account creation, correct/incorrect join passwords, two-device shared progress, leaving, nickname changes, owner password changes, admin reset and mobile layout. Do not mark browser testing complete until actually run.
 
 - [x] Keep the shared account name synchronized with the owner’s nickname and preserve a member’s separate personal saves when an admin resets the shared account.
+
+
+## Game editing controls correction (2026-11-28)
+- [x] Remove the separate game Access Code feature; game launch should not request a code.
+- [x] Keep per-game Set Edit Code / Edit Code as the single code-gated source-editing flow for players.
+- [x] Restore the administrator Edit button while Admin Panel is unlocked, using administrator-verified source read/update RPCs.
+- [ ] Browser-test player code entry/edit/save, admin direct edit/save, and normal game launch without an access-code prompt.
