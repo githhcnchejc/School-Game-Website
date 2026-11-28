@@ -208,3 +208,9 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Initialize the missing `localRestores` Map used by game open, save-code restore, source edit and reset flows.
 - [x] Validate both executable inline JavaScript blocks after the fix.
 - [ ] Verify in a browser: open Game Save Code, close with Done/X, restore from a code, re-open the game, and confirm no restore-cache ReferenceError. Check mobile layout too.
+
+
+### Local restore cache follow-up — 2026-11-27
+
+- [x] Replaced the editor/game restore cache's lexical binding with the explicit shared `window.localRestores` property after the user reproduced `Can't find variable: localRestores` in the Edit Code save screen. Read-back verified one initializer, seven references, and successful syntax compilation of all inline scripts. Commit: `9c7169fc4324a9caec51ae3cb684f3ce187243c9`.
+- [ ] Verify the actual served Safari/mobile Edit Code save flow after the site refreshes. Deployment/served revision remains unverified.
