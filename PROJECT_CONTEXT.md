@@ -487,3 +487,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The card is intended as a visual placeholder for a future game.
 - GitHub commit: 2a967d549d776d7cb2d4f00ef68c1289e4e3915f.
 - Validation: exact source read-back and structural checks pending; no browser/mobile visual test performed.
+
+
+## 2026-11-28 — Add Game action in Admin Panel
+
+- Added an **Add Game** button to Admin Panel → Games, including when the published-games list is empty.
+- The action asks for a title, creates a published starter game row using the existing games table and authenticated admin session, refreshes the library, and opens the admin source editor so the administrator can customize it.
+- Added an Edit action to each managed game card so newly created and existing published games can be opened in the administrator source editor.
+- No schema migration was needed. Existing game IDs, game saves, lock settings, and player data were not changed.
+- Frontend commit: 21f703c8cce617a1f7280f232e7e2f93f9601df8.
+- Validation: all 2 executable inline JavaScript blocks passed syntax parsing before commit. Database schema, RLS policy and table grants were inspected read-only; no game row was inserted during implementation. Browser interaction and live deployment rendering have not been tested.
