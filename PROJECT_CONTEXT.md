@@ -58,8 +58,9 @@ The application is a single-page HTML application titled **DevHub**, implemented
 
 - `user_id` — uuid, primary key, references `auth.users(id)` with cascade delete
 - `created_at` — timestamptz, non-null, defaults to `now()`
+- `save_generation` — bigint, non-null, defaults to `0`; incremented whenever the admin resets a player's save data.
 - RLS enabled.
-- Authenticated players can insert and read their own profile. The designated administrator can read all profiles and register the admin profile.
+- Authenticated players can insert and read their own profile. The designated administrator can read all profiles, register the admin profile, and update save generations.
 - Used by player registration and admin player listing in `index.html`.
 
 #### `public.player_game_data` — added 2026-11-27
@@ -73,12 +74,19 @@ The application is a single-page HTML application titled **DevHub**, implemented
 - RLS enabled. Authenticated players can select/insert/update only their own save rows. Only the designated administrator can delete save rows.
 - Used by the game's `devhub:load` and save-message handlers in `index.html`.
 
-#### `public.reset_player_game_data(target_user_id uuid)` — added 2026-11-27
+#### `public.save_player_game_data(target_game_id text, target_progress jsonb, expected_generation bigint)` — added 2026-11-27
 
-- Returns an integer count of deleted save records.
+- Returns boolean: true when the save is accepted; false when its generation is stale because the player was reset.
+- Uses `SECURITY INVOKER`, requires an authenticated player and a JSON object, and is executable by `authenticated` only (not `anon`).
+- Uses transaction-scoped advisory locks so saves and resets for the same player cannot race; an all-player reset takes an exclusive global lock.
+- Writes through the existing per-player RLS policies in `player_game_data`.
+
+#### `public.reset_player_game_data(target_user_id uuid)` — added 2026-11-27; extended 2026-11-27
+
+- Returns a bigint count of deleted records across `game_save_codes` and `player_game_data`.
 - Passing a player UUID resets that player's saves; passing null resets all players' saves.
-- Uses `SECURITY INVOKER`, checks `auth.uid()` against the existing designated administrator UUID, and is executable by `authenticated` only (not `anon`).
-- The function's delete is additionally protected by the RLS delete policy on `player_game_data`.
+- Increments `player_profiles.save_generation` before deleting saved data, invalidating stale open-game clients.
+- Uses `SECURITY INVOKER`, checks the existing designated administrator identity, and is executable by `authenticated` only (not `anon`).
 
 The existing RLS policy results for `games` and `tab_locks` showed public read access, with game-management and lock-update operations restricted to the designated admin account. Re-check live policies before relying on this summary for a security-sensitive change.
 
@@ -91,17 +99,25 @@ The Supabase project also contains platform-managed schemas such as `auth`, `sto
 - Created this `PROJECT_CONTEXT.md` file to maintain project handoff notes.
 - Added `public.player_profiles` and its RLS policies to support player registration and admin player listing.
 - Added `public.player_game_data`, per-player RLS policies, and a supporting `game_id` index to support cloud save/load.
-- Added `public.reset_player_game_data(uuid)` with an administrator-only check, invoker security, and integer deleted-row count to match the frontend RPC call.
-- Verified the new tables' columns, RLS enabled state, policy definitions, reset function signature/return type/security mode/grants, and supporting index.
-- No existing player save data was deleted; no test reset was executed.
-- No changes were made to `index.html` in this repair.
+- Added `public.reset_player_game_data(uuid)` with administrator-only checks and invoker security; it deletes both saved game versions and player progress.
+- Updated the `GTA PLAYGROUND` row (`games.id = game_neon_dodge`) directly in Supabase. The embedded game now loads progress on startup and checks for changes every 5 seconds.
+- GTA progress includes cash, reputation, nitro, stamina, player mode and world coordinates, vehicle, collected flamingos, waypoint, race checkpoint, and job progress.
+- Updated `index.html` to return each player's save generation on load, call the generation-aware save RPC, reject stale saves, and notify an open local iframe after an admin reset. Remote open games receive a stale-generation rejection on their next changed-progress autosave and reset to defaults instead of recreating deleted data.
+- Added `player_profiles.save_generation` and `public.save_player_game_data(text,jsonb,bigint)`. Both save and reset functions use transaction-scoped advisory locks to avoid save/reset races.
+- Re-notified PostgREST to reload its schema cache.
+- Verified the GTA embedded JavaScript parses successfully. Verified the changed host-page JavaScript parses; its embedded JSON script block was checked as JSON.
+- Ran a transaction-scoped save test as an authenticated player: the RPC returned true and the inserted row was visible to that player in `player_game_data`; the transaction was rolled back afterward.
+- Ran transaction-scoped reset tests for one player and all players: saves were deleted and generations advanced as expected; both test transactions were rolled back.
+- Tested a stale generation: the save RPC returned false and did not create a row.
+- Confirmed no temporary integration-test markers remain. No live player save rows were created or deleted by testing.
+- GitHub `index.html` host-bridge change committed on `main` (commit `ae69c59d320b29fe91d659d89fa2b11ab62a577c`).
 
 ## Known bugs and unfinished tasks
 
-1. **End-to-end runtime testing remains:** Verify a real player can register, appear in the admin player list, save/load game progress, and that the administrator can reset one player's saves and all saves. These flows were not executed with live player/admin sessions.
+1. **Live browser test remains:** The database save path and reset behavior passed transaction-scoped tests, and the embedded game code passed JavaScript syntax validation. The game has not yet been launched in a real browser/player session in this work session. The current GTA save-row count is zero because all integration test writes were rolled back. Open GTA PLAYGROUND, make a progress change, wait at least 5 seconds, then confirm a row appears in `player_game_data` for that player's UUID and game ID. Also test reload and admin reset while open.
 2. **Existing security advisor finding:** Supabase reports `public.rls_auto_enable()` as a SECURITY DEFINER function executable by anon and authenticated. This function predates this repair and was not modified. Review its purpose and access before changing it: https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable
 3. **Existing Auth security setting:** Leaked-password protection is disabled; consider enabling it in Supabase Auth settings if password-based authentication is used.
-4. **Existing performance advisor findings:** Existing policies on `games` and `tab_locks` could benefit from wrapping `auth.uid()` in a scalar subquery; the games table also has multiple permissive SELECT policies. These were not modified.
+4. **Existing Supabase advisor findings:** Pre-existing `rls_auto_enable()` SECURITY DEFINER access, disabled leaked-password protection, anonymous-auth RLS policy notices, and duplicate/row-wise RLS policy performance notices remain. These were not changed as part of the GTA persistence task.
 5. Verify the actual production website URL and deployment configuration; `https://tungtung.beauty` is mentioned in the README but its deployment relationship is not confirmed.
 
 ## Important development rules
@@ -119,4 +135,4 @@ The Supabase project also contains platform-managed schemas such as `auth`, `sto
 
 ## Where we left off
 
-As of 2026-11-27, the missing backend objects identified during the initial inspection have been added and structurally verified. The website code still needs end-to-end testing against the live Supabase project using a player session and the designated administrator session. No live player data was changed or reset. Next step: test registration, player listing, cloud save/load, and admin reset in the running website, then address any runtime issues discovered.
+As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridge are implemented in Supabase and GitHub. SQL-level save, stale-generation, per-player reset, and all-player reset tests passed inside transactions and were rolled back. No real player data was changed. Next step: launch the live website, play GTA PLAYGROUND, wait for a changed-progress autosave, verify the row in `player_game_data`, reload to confirm restore, and test admin reset while the game is open.
