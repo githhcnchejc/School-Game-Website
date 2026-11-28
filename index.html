@@ -1858,7 +1858,7 @@
             result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
           }
         }
-        if(!result?.ok){showToast(result?.error||'This game could not be opened.','error');return;}
+        if(!result?.ok){showToast(result?.requires_code?'An access code is required.':(result?.error||'This game could not be opened.'),'error');return;}
         const restored=localRestores.get(gameId);
         activeGame = restored ? {...game,...restored,code:restored.code} : {...game,code:result.code};
       } catch(e) {
