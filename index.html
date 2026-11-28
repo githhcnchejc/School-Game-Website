@@ -297,6 +297,8 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button type="button" id="force-progress-save" onclick="forceProgressSave()" class="px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-floppy-disk"></i> Force Save</button>
+          <span id="progress-save-status" role="status" class="text-xs text-gray-300 max-w-48 break-words">Not saved yet</span>
           <button type="button" onclick="openGameSaveModal()" class="px-3 py-1.5 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white border border-[#444] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
             <i class="fa-solid fa-key text-amber-400"></i>
             <span class="hidden sm:inline">Game Save Code</span>
@@ -1470,6 +1472,7 @@
 
       activeGame = localRestores.get(gameId) || game;
       document.getElementById('playing-game-title').textContent = activeGame.title;
+      finishManualSave(lastProgressSave.has(activeGame.id)?'Last saved '+lastProgressSave.get(activeGame.id):'Not saved yet');
 
       const libView = document.getElementById('games-library-view');
       const playerView = document.getElementById('games-player-view');
@@ -1486,6 +1489,7 @@
     };
 
     window.closeGamePlayer = function () {
+      finishManualSave('Not saved yet');
       activeGame = null;
       const iframe = document.getElementById('game-sandbox-iframe');
       if (iframe) iframe.srcdoc = '';
@@ -1772,15 +1776,50 @@
 
     // Optional game progress API: games send devhub:load or devhub:save messages
     // to parent, with a requestId and JSON data for saves. No auth tokens enter the iframe.
-    let progressPending=false;
+    let progressPending=false, manualSave=null;
+    const lastProgressSave=new Map();
+    function progressStatus(text){document.getElementById('progress-save-status').textContent=text;}
+    function finishManualSave(text){
+      if(manualSave){clearTimeout(manualSave.timer);manualSave=null;}
+      document.getElementById('force-progress-save').disabled=false;
+      progressStatus(text);
+    }
+    window.forceProgressSave=function(){
+      if(!activeGame||manualSave)return;
+      const frame=document.getElementById('game-sandbox-iframe');
+      const id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+      manualSave={id,game:activeGame,timer:setTimeout(()=>finishManualSave('Save not confirmed: game did not respond or does not support saving.'),20000)};
+      document.getElementById('force-progress-save').disabled=true;
+      progressStatus('Saving…');
+      frame.contentWindow.postMessage({type:'devhub:force-save',forceId:id},'*');
+    };
     window.addEventListener('message',async event=>{
       const iframe=document.getElementById('game-sandbox-iframe'),message=event.data;
-      if(!iframe||event.source!==iframe.contentWindow||!activeGame||!message||!['devhub:load','devhub:save'].includes(message.type))return;
-      if(typeof message.requestId!=='string'||message.requestId.length>100||progressPending)return;
+      if(!iframe||event.source!==iframe.contentWindow||!activeGame||!message||!['devhub:load','devhub:save','devhub:save-error'].includes(message.type))return;
+      if(message.type==='devhub:save-error'){
+        if(manualSave&&manualSave.game===activeGame&&manualSave.id===message.forceId)finishManualSave('Save failed: '+String(message.error||'Unknown error').slice(0,200));
+        return;
+      }
+      if(typeof message.requestId!=='string'||message.requestId.length>100)return;
+      if(progressPending){
+        event.source.postMessage({type:'devhub:result',requestId:message.requestId,ok:false,error:'Another save or load is in progress. Try again.'},'*');
+        return;
+      }
       if(effectiveLock('games').locked&&!canManageGames())return;
       const game=activeGame,source=event.source;
       progressPending=true;
-      const reply=(result)=>{if(activeGame===game&&iframe.contentWindow===source)source.postMessage({type:'devhub:result',requestId:message.requestId,...result},'*');};
+      const reply=(result)=>{
+        if(activeGame!==game||iframe.contentWindow!==source)return;
+        source.postMessage({type:'devhub:result',requestId:message.requestId,...result},'*');
+        if(message.type==='devhub:save'){
+          if(result.ok){
+            const stamp=new Date().toLocaleTimeString();
+            lastProgressSave.set(game.id,stamp);
+            if(!manualSave)progressStatus('Last saved '+stamp);
+          }
+          if(manualSave&&manualSave.game===game&&manualSave.id===message.forceId)finishManualSave(result.ok?'Last saved '+lastProgressSave.get(game.id):'Save failed: '+(result.error||'Progress was reset'));
+        }
+      };
       try{
         const session=await playerIdentity();
         if(activeGame!==game)return;
