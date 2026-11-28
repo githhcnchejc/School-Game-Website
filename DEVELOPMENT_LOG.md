@@ -315,3 +315,11 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Migration add_user_presence_and_admin_account_status applied successfully. SQL status RPC executed under the admin identity and returned six existing profiles with expected fields. Verified anon EXECUTE is false for both RPCs and authenticated EXECUTE is true; admin-list RPC performs its own UUID check. No player profiles or game-save rows were modified.
 - Supabase Security Advisor flagged the new private presence table as RLS-enabled with no policies (expected because access is through the restricted RPC only), and flagged authenticated SECURITY DEFINER RPC wrappers (expected; the list RPC checks the admin UUID and heartbeat derives identity from auth.uid()). Other existing advisor findings remain outside this change.
 - Not yet browser-tested: multi-device connection counts, heartbeat freshness after closing/sleeping a tab, live list refresh, and mobile layout.
+
+
+## 2026-11-28 — Show player names in User Data
+
+- Updated public.admin_list_player_status() to return a display_name in addition to sign-in, connection-count and presence fields. Shared-account members use the shared account username; other signed-in users use their profile nickname when available.
+- Updated Game Manager → User Data to display “Signed in as [name]” and the shared-account connection count when applicable. Signed-out identities remain labeled Signed out.
+- Applied Supabase migration add_player_name_to_admin_status. Verified the live schema exposes the nickname column and shared-account username source; the new function preserves its server-side administrator UUID check. No profile, membership or save rows were changed.
+- Not yet browser-tested: visual rendering, two devices joined to one shared account, and live refresh.
