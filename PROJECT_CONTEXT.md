@@ -200,3 +200,6 @@ As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridg
 
 ## Thumbnail upload — 2026-11-27
 Implemented on `thumbnail-upload` branch (index.html commit 02089c73348eb3cde2ab2930f3b0c6f5be0cc26f). Admin game editor supports JPG/PNG/WebP selection, local preview, resize and upload on game save; URL input remains. Storage setup and tests are in THUMBNAIL_UPLOAD_SETUP.md on that branch. Public artwork only, including draft thumbnails. No live bucket or policy created, browser tests pending; do not merge or deploy until approved. Integrate with other approved branch changes without overwriting them.
+
+## Thumbnail upload follow-up
+Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719c). Supabase game-thumbnails bucket created: public artwork, WebP only, 2 MB limit, designated admin-only INSERT policy. Browser upload still requires verification. Existing thumbnail URL option retained. User prefers main rather than new branches; no unrelated gameplay changes merged. GitHub Pages may automatically publish main; actual deployment status not verified.
