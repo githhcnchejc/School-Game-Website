@@ -962,33 +962,24 @@
 
     function applyAdminVisibility() {
       showPlayerIdentity();
-      if (!adminUnlocked) { draftGames = []; draftLoaded = false; legacySyncAttempted = false; closeUserDataPanel(); closeAddGameModal(); }
+      if (!adminUnlocked) closeUserDataPanel();
       const managerTab = document.getElementById('manager-tab-wrap');
       const managerButton = document.getElementById('open-manager-btn');
       if (managerTab) { managerTab.hidden = !adminUnlocked; managerTab.style.display = adminUnlocked ? '' : 'none'; }
       if (managerButton) managerButton.classList.toggle('hidden', !adminUnlocked);
       if (!adminUnlocked && document.getElementById('page-manager')?.classList.contains('active')) switchPage('games');
       if (!adminUnlocked) { const list = document.getElementById('manager-games-list'); if (list) list.replaceChildren(); }
-      const addBtn = document.getElementById('admin-add-game-btn');
-      const importBtn = document.getElementById('admin-import-games-btn');
-      if (importBtn) { importBtn.classList.toggle('hidden', !adminUnlocked); importBtn.classList.toggle('flex', adminUnlocked); }
       const locksBtn = document.getElementById('admin-locks-btn');
       const toggleBtn = document.getElementById('admin-toggle-btn');
       const toggleLabel = document.getElementById('admin-toggle-label');
-      const playerEditBtn = document.getElementById('player-edit-source-btn');
       const playerDeleteBtn = document.getElementById('player-delete-game-btn');
-
       if (adminUnlocked) {
-        if (addBtn) { addBtn.classList.remove('hidden'); addBtn.classList.add('flex'); }
         if (locksBtn) { locksBtn.classList.remove('hidden'); locksBtn.classList.add('flex'); }
-        if (playerEditBtn) { playerEditBtn.classList.remove('hidden'); playerEditBtn.classList.add('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
         if (toggleLabel) toggleLabel.textContent = 'Lock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       } else {
-        if (addBtn) { addBtn.classList.add('hidden'); addBtn.classList.remove('flex'); }
         if (locksBtn) { locksBtn.classList.add('hidden'); locksBtn.classList.remove('flex'); }
-        if (playerEditBtn) { playerEditBtn.classList.add('hidden'); playerEditBtn.classList.remove('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.add('hidden'); playerDeleteBtn.classList.remove('flex'); }
         if (toggleLabel) toggleLabel.textContent = 'Admin Panel';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
@@ -1152,10 +1143,6 @@
       if (cloneManagerTab) { cloneManagerTab.hidden = true; cloneManagerTab.style.display = 'none'; }
       const cloneManagerList = clone.querySelector('#manager-games-list');
       if (cloneManagerList) cloneManagerList.replaceChildren();
-      const cloneImportBtn = clone.querySelector('#admin-import-games-btn');
-      if (cloneImportBtn) { cloneImportBtn.classList.add('hidden'); cloneImportBtn.classList.remove('flex'); }
-      const cloneAdminBtn = clone.querySelector('#admin-add-game-btn');
-      if (cloneAdminBtn) { cloneAdminBtn.classList.add('hidden'); cloneAdminBtn.classList.remove('flex'); }
       const cloneLocksBtn = clone.querySelector('#admin-locks-btn');
       if (cloneLocksBtn) { cloneLocksBtn.classList.add('hidden'); cloneLocksBtn.classList.remove('flex'); }
       const cloneToggleLabel = clone.querySelector('#admin-toggle-label');
@@ -1164,12 +1151,10 @@
       if (cloneToggleBtn) {
         cloneToggleBtn.className = 'px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       }
-      const clonePlayerEdit = clone.querySelector('#player-edit-source-btn');
-      if (clonePlayerEdit) { clonePlayerEdit.classList.add('hidden'); clonePlayerEdit.classList.remove('flex'); }
       const clonePlayerDelete = clone.querySelector('#player-delete-game-btn');
       if (clonePlayerDelete) { clonePlayerDelete.classList.add('hidden'); clonePlayerDelete.classList.remove('flex'); }
 
-      ['#tab-locks-modal', '#game-save-modal', '#admin-auth-modal', '#add-game-modal'].forEach(sel => {
+      ['#tab-locks-modal', '#game-save-modal', '#admin-auth-modal'].forEach(sel => {
         const m = clone.querySelector(sel);
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       });
@@ -1247,8 +1232,7 @@
           <div class="col-span-full flex flex-col items-center justify-center py-16 text-center bg-[#181818] border border-dashed border-[#333] rounded-xl p-6">
             <i class="fa-solid fa-gamepad text-3xl text-[#3b82f6] mb-3"></i>
             <h3 class="text-base font-bold text-white">No Games Added Yet</h3>
-            <p class="text-xs text-[#a3a3a3] max-w-md mt-1">Sign in to add games or publish previously saved games.</p>
-            ${adminUnlocked ? '<button type="button" onclick="switchPage(&quot;manager&quot;)" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Open Game Manager</button>' : '<button type="button" onclick="openAdminAuthModal()" class="px-4 py-2 rounded-lg bg-[#3b82f6] text-white text-sm font-semibold mt-3">Admin Sign In</button>'}
+            <p class="text-xs text-[#a3a3a3] max-w-md mt-1">There are no published games available right now.</p>
           </div>
         `;
         return;
@@ -1257,9 +1241,6 @@
       grid.innerHTML = games.map(game => {
         const adminControls = adminUnlocked ? `
           <div class="flex items-center gap-1.5 pt-2 border-t border-[#2a2a2a]">
-            <button type="button" onclick="editGameById('${game.id}')" class="flex-1 py-1.5 rounded bg-[#2a2a2a] hover:bg-[#374151] text-neutral-200 text-xs font-semibold transition cursor-pointer">
-              <i class="fa-solid fa-pen mr-1"></i>Edit
-            </button>
             <button type="button" onclick="deleteGameById('${game.id}')" class="px-2.5 py-1.5 rounded bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-trash"></i>
             </button>
