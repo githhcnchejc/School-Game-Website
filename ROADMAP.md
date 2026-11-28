@@ -361,3 +361,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 ## Completed — 2026-11-28
 - [x] Add Game button and creation flow in Admin Panel → Games; creates a published starter record and opens the admin editor. Frontend commit: 21f703c8cce617a1f7280f232e7e2f93f9601df8. Browser testing remains pending.
+
+
+## 2026-11-28 — Remove empty game placeholder and surface Add Game
+
+- Removed the public Games page's decorative “Empty Game Slot / Reserved for your next game” card, including the no-games state.
+- Moved **+ Add Game** from the dynamically rebuilt game-list content into the fixed Admin Panel header beside the Games tab. It is shown on the Games subtab and hidden on the other admin subtabs, so list refresh/rendering cannot erase it.
+- The existing authenticated Add Game creation handler remains unchanged.
+- Frontend commit: c6b3e60a1299efd20eee52a6e76f79fad7ff6eb1.
+- Validation: all 2 executable inline JavaScript blocks passed syntax parsing; source read-back and structural checks pending. No database or player data changed. Browser/live deployment verification not performed.
