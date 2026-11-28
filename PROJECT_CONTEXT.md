@@ -343,3 +343,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Added visible library-load error text and a Try Again button instead of leaving users on an indefinite connecting message. Admin manager now also shows the load error.
 - Commits: migration file `269d85d7d6513791a9fa09d05bb8400bf7f9cfb5`; frontend `f0e0ccd5c8344ee559b5066b2803d27f132013f1`.
 - Verification: `has_table_privilege` now returns true for SELECT for both roles; migration appears in Supabase history; all three inline JS blocks compile. Live mobile/browser fetch and visual behavior are not yet independently verified.
+
+
+## Per-game announcements — 2026-11-27
+
+- Added `public.games.game_announcement` (`text`, default empty, maximum 500 characters) for optional announcements stored separately per game.
+- The per-game Edit Code screen now loads and edits the announcement alongside that game's source. Saving uses the authenticated `update_game_content_with_owner_code` RPC, which verifies the same per-game editing code and updates only that game's `code` and `game_announcement` in one transaction. Existing game IDs, publication metadata and player save rows are unchanged.
+- The Games Library displays a non-empty announcement above its game's thumbnail. Empty announcements are hidden. After save, the current page updates its card immediately; other open library pages refresh through the existing 15-second shared-library polling.
+- Supabase migration `20261128042234_add_per_game_announcements` applied; matching migration SQL committed at `supabase/migrations/20261128042234_add_per_game_announcements.sql` (commit `18da4bc53c674cadfa2cc6fed88d300db8521471`). Frontend commit `8151bc4fc76c8a772c31f7945023f824fa8ecc12`.
+- Verification: inline scripts compile; the migration adds the announcement length constraint; transaction-scoped synthetic-row write/read test passed and rolled back. Confirmed authenticated can execute the public update RPC, anon cannot, and authenticated can execute its private helper. No real game/player save data was changed.
+- Browser/mobile editing and cross-device refresh still need visual verification.
