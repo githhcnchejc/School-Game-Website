@@ -323,3 +323,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Updated Game Manager → User Data to display “Signed in as [name]” and the shared-account connection count when applicable. Signed-out identities remain labeled Signed out.
 - Applied Supabase migration add_player_name_to_admin_status. Verified the live schema exposes the nickname column and shared-account username source; the new function preserves its server-side administrator UUID check. No profile, membership or save rows were changed.
 - Not yet browser-tested: visual rendering, two devices joined to one shared account, and live refresh.
+
+
+## 2026-11-28 — Site-wide live announcements
+
+- Added the Admin Panel → Game Manager → Announcements tab with a 500-character composer, Send to Everyone, and Clear Announcement actions.
+- Added a large persistent banner below the site header. All open pages subscribe to Supabase Realtime Postgres Changes; the current announcement is fetched on startup, and a 5-second REST polling fallback is used if Realtime cannot stay connected.
+- Applied migration add_live_site_announcements: public.site_announcements is RLS-enabled, readable by anon/authenticated, direct writes are revoked, and the table is included in supabase_realtime publication. public.admin_set_site_announcement(text) checks the designated admin UUID and is not executable by anon.
+- SQL verification confirmed table/publication presence, read-only table grants, anon RPC denial, and authenticated RPC execution grant. A simulated non-admin RPC call was rejected. The active announcement table was empty after verification; no player profiles or game saves were modified.
+- Not yet browser-tested: real-time delivery across multiple open browsers, initial display, clearing/replacing announcements, reconnect/fallback, and mobile layout.
