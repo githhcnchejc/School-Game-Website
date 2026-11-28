@@ -115,7 +115,7 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 ### Phase 1 account ID progress — 2026-11-27
 
-- [x] Applied live migration `20261128030000_add_unique_15_digit_player_ids` to project `pqlywqqkdawrpxabnfmt`.
+- [x] Applied live migration `20261128024629_add_unique_15_digit_player_ids` to project `pqlywqqkdawrpxabnfmt`.
 - [x] Added a database-generated 15-digit public ID to `player_profiles`, with a unique constraint and a 15-digit range check. Existing Supabase UUIDs, profile ownership, player save rows and game rows were not rewritten.
 - [x] Added a private, non-client-executable Auth signup trigger that creates a player profile for future Auth accounts.
 - [x] Updated the Games header to display the public account ID and provide a Copy ID button. Admin User Data list and selected-user reset now use the 15-digit public ID; the UI resolves it to the internal UUID before invoking the existing reset RPC.
