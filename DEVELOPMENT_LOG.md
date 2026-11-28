@@ -342,3 +342,4 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Added per-browser Auto Panel Sign-In preference. With it enabled, page refresh checks the current authenticated identity against the database allowlist. With it disabled, the approved identity can manually unlock the panel.
 - SQL verification: primary administrator exists in the allowlist; anon cannot read private.site_admins or execute the access-check RPC; authenticated can execute the boolean access-check RPC. No player saves or profile data were changed by this feature.
 - Not yet browser-tested: adding/removing IDs, automatic unlock after refresh, toggle off/manual unlock, revocation behavior, secondary-admin permissions, and mobile layout.
+- Follow-up: persisted the admin Auth refresh session only when Auto Panel Sign-In is enabled, restore/refresh it on page load, and clear it when the toggle is disabled. This keeps the admin login separate from the player's save identity.
