@@ -281,3 +281,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Prevent late cloud-load retries from overwriting stats after local play begins.
 - [ ] Diagnose why the cloud-save load handshake is failing, if still reproducible.
 - [ ] Browser/iPhone test every menu, match, touch control and save flow.
+
+
+## New request — durable player accounts (2026-11-28)
+
+- [ ] Replace the nickname-only player experience with account creation and Sign In / Sign Out.
+- [ ] Username: 3–15 characters, case-insensitive uniqueness. Passcode: 5–15 digits (warn that longer passcodes are safer).
+- [ ] Upgrade an existing anonymous Auth user in place so its UUID and all saved game data are preserved.
+- [ ] Deploy the server-side account-claim function before enabling the frontend flow. Source is committed in `supabase/functions/claim-player-account/index.ts`, but deployment was blocked and the function is not active.
+- [ ] Test existing-account claim, username collision, invalid passcodes, sign-out, sign-in on another device/browser, and unchanged player save rows. Do not use or reset real player save data for testing.
