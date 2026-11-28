@@ -203,3 +203,15 @@ Implemented on `thumbnail-upload` branch (index.html commit 02089c73348eb3cde2ab
 
 ## Thumbnail upload follow-up
 Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719c). Supabase game-thumbnails bucket created: public artwork, WebP only, 2 MB limit, designated admin-only INSERT policy. Browser upload still requires verification. Existing thumbnail URL option retained. User prefers main rather than new branches; no unrelated gameplay changes merged. GitHub Pages may automatically publish main; actual deployment status not verified.
+
+
+## 15-digit public account IDs — 2026-11-27
+
+- Live migration: `20261128030000_add_unique_15_digit_player_ids` on Supabase project `pqlywqqkdawrpxabnfmt`; matching SQL is committed at `supabase/migrations/20261128030000_add_unique_15_digit_player_ids.sql`.
+- `public.player_profiles.public_id` is a database-generated `bigint` identity constrained to the inclusive 15-digit range 100000000000000–999999999999999 and protected by a unique constraint.
+- Existing Supabase Auth UUIDs remain the actual authentication and foreign-key identities. The public 15-digit ID is a stable display/reference ID only; it is not a password or login credential.
+- Existing four player profiles were backfilled automatically by the identity column. Verification returned 4 profiles, 4 distinct IDs and 4 IDs with exactly 15 digits.
+- A private SECURITY DEFINER trigger function with an empty search_path creates a profile for every future `auth.users` insert. Direct EXECUTE is revoked from PUBLIC, anon and authenticated; privilege checks confirmed anon/authenticated cannot execute it.
+- The Games header now displays the current player's 15-digit ID with a Copy ID action. Admin User Data displays public IDs and resolves the selected public ID to its internal UUID before calling the existing reset RPC.
+- No Auth users were created for testing. No player progress, game rows, existing Auth UUIDs or save generations were changed. Browser, clipboard, mobile and real signup-trigger execution tests remain pending.
+- The project still uses Supabase anonymous sign-in persisted in the browser; it does not yet provide email/password account registration or cross-device account recovery. Clearing browser storage or using another browser may create a different anonymous Auth identity.
