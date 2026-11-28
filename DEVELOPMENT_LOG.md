@@ -222,3 +222,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Tests: all inline scripts compiled; function privilege checks passed (authenticated only); rollback-only admin call showed first update succeeds and immediate second update is denied by cooldown; transaction rolled back; case-insensitive duplicate was rejected by a temporary unique-index probe. Verified admin profile remained unchanged and no profiles currently have nicknames. No player save records were touched.
 - Security advisor no longer reports the public nickname listing as an exposed SECURITY DEFINER function. Existing unrelated advisor findings remain unchanged.
 - Browser/mobile visual testing is still pending.
+
+
+## 2026-11-28 — Gunfire Slayers game added
+
+- Added `games/gunfire-slayers.html` to `main`; source commit `c88590d46be1cc12d917b40267cd9118d085f1e6`, gameplay/stat fixes `deefd6942289ef8d7b16d884d0b117e1eb3c80c7` and `191d6ce9f31306e603f2b2f2d5ef8911087e034f`.
+- Inserted published game `game_gunfire_slayers` into Supabase project `pqlywqqkdawrpxabnfmt`. Follow-up source synchronization applied the stat and sensitivity fixes. Final database readback confirmed published=true and code length 20,476 characters.
+- Gameplay: stylized neon arena, fictional energy bolts, training bots, 3-minute survival matches, rounds, shields, kill streaks, desktop controls and mobile touch controls.
+- Settings: horizontal and vertical pointer sensitivity (0.5x–2.0x, moderate 1.0x default); smart aim assist optional and OFF by default.
+- Cloud persistence uses existing host messaging (`devhub:load`, `devhub:save`, `devhub:reset`, `devhub:force-save`) and existing per-player save table. Career eliminations are accumulated during play; playtime is accumulated in the same live snapshot. No schema migration or player-data deletion was performed.
+- Validation performed: inline game JavaScript syntax check passed; database row/source readback passed. No real player save data was modified by tests.
+- Not verified: actual desktop/mobile browser gameplay, bot balance, touch UX, autosave roundtrip, separate-user isolation, force save, admin reset while running, or website deployment/cache refresh. No multiplayer functionality is included.
