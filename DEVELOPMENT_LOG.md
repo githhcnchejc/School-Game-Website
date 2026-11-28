@@ -69,4 +69,19 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Validation: application inline JavaScript parsed successfully with a JavaScript syntax check. Read-back verification confirmed the ID display, copy handler, admin lookup and reset conversion.
 - Not tested: real signup trigger execution, browser UI, clipboard permissions, mobile layout and admin reset from a browser. No test Auth users were created; no player data, games, Auth UUIDs or save generations were changed.
 - Important limitation: existing player identity is Supabase anonymous sign-in stored in browser storage. This gives a stable account within that browser profile but is not yet a recoverable email/password account or cross-device login.
-- Remaining: Phase 0 browser release-gate tests; Phase 1 Settings tab and browser verification; Creator tab, submissions/moderation and passcode management remain unimplemented and must be built in their roadmap phases. No claims that publishing is complete.
+- Remaining: Phase 0 browser release-gate tests; Phase 1 Settings tab and browser verification; browser verification for Creator, moderation and passcode UI. Creator publishing and access-code backend/frontend are now implemented; see the 2026-11-27 update below.
+
+
+## 2026-11-27 — Creator publishing moderation and game access codes
+
+- User asked to move faster and authorized the feature work and live Supabase migrations.
+- Live migrations applied and matching SQL committed on `main`:
+  - `20261128025336_add_creator_game_publishing_review`: creator submissions are immutable snapshots of a saved draft revision; one pending submission per draft; creators can cancel pending requests; admin-only SECURITY DEFINER moderation RPC approves/publishes or rejects with a required note.
+  - `20261128025510_add_secure_game_passcodes`: per-game access settings with bcrypt hashes; private settings and failed-attempt tables; admin-only set/replace/disable RPC; verification RPC with five failed attempts per 15-minute window; server-side publisher/admin exemption.
+- Frontend: Creator submission button, status/review note, cancel pending; Admin Creator Requests panel with creator 15-digit ID, title/version/date, sandboxed preview, Accept & Publish and Decline with reason; Code button beside every game; Access Code controls for each published game in Admin Game Manager.
+- The published version changes only on admin approval of the exact submitted snapshot. Later draft edits do not alter a pending or already approved snapshot. The publisher exemption is checked server-side against `games.creator_id`.
+- Test: rolled-back SQL transaction using existing Auth identities verified creator submit, draft edit after submit, admin queue visibility, approval status, denial of another player's submission read, wrong passcode rejection, correct passcode acceptance, publisher bypass and disabled-code access. No test records persisted.
+- A first passcode test found a PL/pgSQL variable-name collision (`current_user`); function was corrected to `v_user_id`, migration file synchronized, and the full SQL test then passed.
+- JavaScript syntax passed for all executable inline scripts (JSON data script excluded). Browser/mobile UI and actual Data API round-trips remain unverified.
+- Limitation: code requests/approval distribution is not a workflow in the app; users need to receive the passcode from the game owner/admin outside the app. HTML/CSS/JS in a single HTML document is supported; additional languages need a separate runtime.
+- Live Supabase schema changes and `main` commits were authorized by the user. GitHub Pages deployment may trigger automatically; deployment status has not been checked.
