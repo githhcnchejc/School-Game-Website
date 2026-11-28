@@ -290,3 +290,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Upgrade an existing anonymous Auth user in place so its UUID and all saved game data are preserved.
 - [ ] Deploy the server-side account-claim function before enabling the frontend flow. Source is committed in `supabase/functions/claim-player-account/index.ts`, but deployment was blocked and the function is not active.
 - [ ] Test existing-account claim, username collision, invalid passcodes, sign-out, sign-in on another device/browser, and unchanged player save rows. Do not use or reset real player save data for testing.
+
+
+## Phase 1 — Player account continuity (shared account option)
+- [x] Add server-side shared account records with private bcrypt password hashes and per-username failed-attempt throttling.
+- [x] Add Profile controls to create a shared account, join an existing account with its password, and leave a shared account.
+- [x] Route cloud game progress loading, generation checks and saving through the shared account owner so joined devices share progress.
+- [x] Preserve original anonymous identities and saves when a member leaves; do not delete or migrate player save rows.
+- [x] Make admin reset resolve a selected member to the shared save owner.
+- [ ] Browser-test account creation, correct/incorrect join passwords, two-device shared progress, leaving, nickname changes, owner password changes, admin reset and mobile layout. Do not mark browser testing complete until actually run.
