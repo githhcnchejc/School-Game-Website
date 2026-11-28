@@ -202,3 +202,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Applied `GRANT SELECT ON public.games TO anon, authenticated` via migration `20261128041830_grant_public_read_access_to_games`; committed migration SQL as `269d85d7d6513791a9fa09d05bb8400bf7f9cfb5`. Existing RLS remains the row-level restriction for public published-game reads.
 - Added a visible load-error state and Try Again button; admin manager now displays its load error too. Frontend commit `f0e0ccd5c8344ee559b5066b2803d27f132013f1`.
 - Verification: both `has_table_privilege` checks returned true; migration history lists the grant migration; all three inline JavaScript blocks passed syntax compilation. Actual mobile/browser fetch and visual verification remain pending.
+
+
+## 2026-11-27 — Per-game announcements
+
+- Added optional `games.game_announcement` text (maximum 500 characters, empty by default). Edit Code screen loads and saves the announcement with the game's source using `update_game_content_with_owner_code`; same per-game editing-code verification is applied. Both values update atomically, without changing game ID, publication metadata, or player saves.
+- Games Library shows the announcement above its game's thumbnail and hides the box when empty. Current page rerenders immediately after save; other open pages receive it on the existing 15-second shared-library refresh.
+- Applied Supabase migration `20261128042234_add_per_game_announcements`; committed migration SQL in `supabase/migrations/20261128042234_add_per_game_announcements.sql` (commit `18da4bc53c674cadfa2cc6fed88d300db8521471`). Frontend commit `8151bc4fc76c8a772c31f7945023f824fa8ecc12`.
+- Tests: transaction-scoped synthetic announcement write/read succeeded and rolled back; authenticated/anon RPC privileges verified (auth allowed, anon denied); all three inline JS blocks compile. No real game or player save records changed.
+- Browser/mobile visual testing remains pending.
