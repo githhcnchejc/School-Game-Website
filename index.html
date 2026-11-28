@@ -803,7 +803,7 @@
         }else{
           const resubmit=document.createElement('span');resubmit.className='px-2 py-1.5 text-[10px] text-neutral-500';resubmit.textContent='Save an edit to request again';actions.appendChild(resubmit);
         }
-        const remove=document.createElement('button');remove.type='button';remove.className='px-2.5 py-1.5 rounded bg-rose-900/60 text-xs text-rose-200';remove.textContent='Delete';remove.addEventListener('click',()=>creatorDeleteDraft(draft.id));
+        const remove=document.createElement('button');remove.type='button';remove.className='px-2.5 py-1.5 rounded bg-rose-900/60 text-xs text-rose-200';remove.textContent='Delete';remove.disabled=latest?.status==='pending';remove.title=remove.disabled?'Cancel the pending request before deleting this draft':'';remove.addEventListener('click',()=>creatorDeleteDraft(draft.id));
         actions.append(remove);card.append(details,actions);list.appendChild(card);
       }
     }
@@ -886,6 +886,8 @@
     };
     window.creatorDeleteDraft = async function(id) {
       const draft=creatorDrafts.find(row=>row.id===id);
+      const latest=creatorSubmissions.filter(row=>row.draft_id===id).sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at))[0];
+      if(latest?.status==='pending'){creatorStatus('Cancel the pending publishing request before deleting this draft.',true);return;}
       if(!draft||!confirm('Delete your draft "'+draft.title.replace(/[\r\n]/g,' ')+'"?'))return;
       try{
         const session=await playerIdentity();
