@@ -95,3 +95,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Frontend reads metadata without source, uses the gated source RPC to play, edit or unpublish games, and uses the new access-state/set-code RPC signatures. Creator is exempt server-side; public clients cannot retrieve protected source from the REST games table.
 - Test: rolled-back transaction approved a creator submission, set a code, verified another user was told a code was required, missing/wrong code did not return source, correct code returned source, and publisher loaded source without a code. Confirmed no SELECT privilege on the `games.code` column for anon or authenticated.
 - Remaining: browser/mobile UI and full autosave regression tests. No live game rows or player progress changed.
+
+
+## 2026-11-27 — Move privileged game workflows into private schema
+
+- Applied migration `20261128030004_move_privileged_game_workflows_to_private` and committed the matching SQL file. Sensitive SECURITY DEFINER implementations for game source, access-state, passcode management and moderation now live in the non-exposed `private` schema. Authenticated clients use narrow SECURITY INVOKER public RPC wrappers.
+- Re-tested after the migration: rolled-back SQL transaction successfully submitted and approved a creator draft, enabled access code, confirmed code-required state, confirmed correct code returns source, confirmed publisher bypass, and confirmed non-admin cannot change access settings.
+- No persistent test rows, game rows or player save data were created or modified.
