@@ -240,3 +240,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - User screenshot showed match ending at 00:05 with zero eliminations. Updated the live published game source and backup `games/gunfire-slayers.html` in commit `208a7e3ac1740536fc90bcfd4de11f09e6135d95`.
 - Opening match now spawns two bots instead of five; additional bots arrive less frequently; bots move more slowly; their attacks wait for the first five seconds, have longer intervals, slower projectiles and lower damage. Mobile FIRE supports hold-to-repeat.
 - Validation: inline JavaScript syntax passed; Supabase readback confirmed the published row and updated source. Actual device gameplay and difficulty balance remain unverified.
+
+
+## 2026-11-28 — Gunfire Slayers nonresponsive overlay fix
+
+- Investigated user screenshot showing result panel stuck with nonresponsive buttons. Root cause: `.overlay { display:grid }` overrode browser's default hidden-attribute styling, leaving every supposedly hidden overlay visible and stacked; the later result overlay covered the earlier menu and controls.
+- Added `.overlay[hidden]{display:none!important}` to `games/gunfire-slayers.html`, committed as `251b7cf0f6adb9669e161bcd58e15c74da24a6eb`, and synchronized the published Supabase game source. JavaScript syntax passed and DB readback confirmed published row.
+- Browser/mobile button tap verification remains pending.
