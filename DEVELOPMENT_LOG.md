@@ -147,3 +147,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - No Supabase migrations were applied and no database rows or player data were deleted. Creator draft/submission tables and policies remain in the database but are no longer used by this frontend.
 - Commit: 206f2b9e2753da846287295b83c0ae5678636762.
 - Validation: all remaining executable inline JavaScript and embedded JSON blocks parse; Game Creator, Game Testing, Creator Requests and creator draft/submission client identifiers are absent from the frontend. Browser/mobile visual regression and deployment status are unverified.
+
+
+## 2026-11-27 — Shared Owner Code editing
+
+- Fixed the Games Library Code button: it now opens a dedicated **Edit Code** editor instead of calling `playGame(gameId, true)`, which previously launched unprotected games.
+- Added **Change Owner Code** in the admin Game Access panel. The administrator can set or rotate the global code; no default secret is seeded. Anyone with the code can edit the source of any published game.
+- Added a responsive source-editor modal with password entry, gated source loading, 200 KB limit, and save action. Saving updates only `public.games.code` for the existing game ID, leaving publication metadata and player cloud saves intact. Existing per-game Access Code and player Game Save Code behavior remain separate.
+- Applied live migration `20261128035813_add_global_game_owner_code` and added matching SQL at `supabase/migrations/20261128035813_add_global_game_owner_code.sql`. The shared code is bcrypt-hashed in private storage; client table access is revoked. Authenticated RPC calls are gated by the code, and failed attempts are rate-limited to five per 15 minutes per user with a 15-minute block.
+- SQL verification ran inside a transaction and rolled back: admin set a temporary code; wrong code was rejected; correct code loaded the existing game source; the update RPC accepted the unchanged source. Privilege checks confirmed anon cannot execute the new RPCs and clients cannot read the hash table.
+- Frontend verification: all three executable inline scripts compile. No real game source, game metadata, or player save rows were changed during testing. Browser/mobile UI, actual signed-in player round-trips, and deployment are not yet verified.
