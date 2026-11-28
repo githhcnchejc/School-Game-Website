@@ -274,3 +274,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Final row counts: 1 existing game, 1 existing player save, 4 profiles, and 0 creator drafts, submissions, passcode settings or failed-attempt rows. Existing game and player-save counts remained unchanged.
 - Browser/mobile UI and real browser Data API round-trips remain unverified because no interactive browser was available. No claim of end-to-end browser verification or deployment completion is made.
 
+## Creator testing separation — 2026-11-27
+
+- Added a dedicated Game Testing page and navigation tab for private creator-draft testing. The Creator editor no longer embeds the game preview beside the existing Games Library workflow; Preview Game opens the isolated testing page instead.
+- Saved creator drafts appear in the private testing picker and each draft has a Test action. Unsaved editor code can also be tested without saving or publishing it.
+- The public Games Library renderer remains based on the existing shared games collection and does not read creator draft records. Draft test builds are not inserted into the public game grid.
+- Frontend validation: all inline JavaScript and embedded JSON blocks parse; the new page/controls have unique IDs. Existing pre-existing duplicate id "c" remains unchanged.
+- Browser/mobile visual regression testing is still outstanding.
