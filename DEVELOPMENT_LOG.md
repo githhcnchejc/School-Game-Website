@@ -247,3 +247,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Investigated user screenshot showing result panel stuck with nonresponsive buttons. Root cause: `.overlay { display:grid }` overrode browser's default hidden-attribute styling, leaving every supposedly hidden overlay visible and stacked; the later result overlay covered the earlier menu and controls.
 - Added `.overlay[hidden]{display:none!important}` to `games/gunfire-slayers.html`, committed as `251b7cf0f6adb9669e161bcd58e15c74da24a6eb`, and synchronized the published Supabase game source. JavaScript syntax passed and DB readback confirmed published row.
 - Browser/mobile button tap verification remains pending.
+
+
+## 2026-11-28 — Gunfire Slayers first-person rebuild
+
+- User requested first-person gameplay and a substantially higher-quality visual presentation. Rebuilt `games/gunfire-slayers.html` as a ray-cast first-person sci-fi arena with perspective walls/floor, depth-tested bot sprites, first-person energy-pulse device model, crosshair, HUD and firing effects.
+- Desktop controls: WASD/arrows, pointer-lock mouse look, click/Space fire. Mobile controls: movement stick, look stick and hold-to-fire PULSE button.
+- Preserved stable game ID, cloud-save host message protocol, career-stat data shape, sensitivity and aim-assist settings. No migration or player-data modification.
+- Fictional sci-fi energy equipment only; not a real-world firearm replica.
+- Commit `4b9239690353684c32c2c6f546505368c325394b`. Inline JS syntax check passed. Supabase readback confirmed `game_gunfire_slayers` remains published with 20,617-character source.
+- No real browser or device playtest has been performed. Pointer lock, touch controls, visual fidelity, performance, save roundtrip and live deployment/cache behavior remain to be checked.
