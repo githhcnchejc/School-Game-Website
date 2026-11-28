@@ -315,3 +315,9 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Show the number of linked Auth identities sharing each shared save owner.
 - [x] Track active website viewing with authenticated 30-second heartbeats and a 90-second freshness window; refresh User Data every 15 seconds while open.
 - [ ] Browser-test presence across multiple devices, inactive/closed tabs, and mobile layout.
+
+
+### User Data display-name follow-up — 2026-11-28
+- [x] Include the signed-in player's display name in User Data: shared-account username for shared members, otherwise profile nickname when available.
+- [x] Show shared-account connection count only when a shared account is linked, alongside the name and viewing status.
+- [ ] Browser-test signed-in names, members sharing one account, signed-out users, and live status refresh.
