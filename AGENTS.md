@@ -14,3 +14,6 @@
 Read PROJECT_CONTEXT.md, ROADMAP.md and DEVELOPMENT_LOG.md before changes. Resume first unfinished task; one phase at a time, branch from latest approved integration base. Record actual tests, blockers, commits and next step; update all three documents after work. Never merge/deploy without explicit permission. Treat feature requirements as plans, not completed implementation.
 
 Read documentation on main by default; Phase 0 website changes are on gameplay-persistence-standard. Keep main documentation current; do not merge application code or deploy without permission.
+
+## Updated branch workflow
+Hunter prefers working on main. Do not create new development branches unless explicitly requested. Before changing application code on main, check automatic deployment implications and obtain permission if deployment would result. Keep main documentation current.
