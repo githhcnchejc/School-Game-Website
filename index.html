@@ -694,7 +694,7 @@
         if(typeof count!=='number'&&typeof count!=='string')throw new Error('Unexpected reset response.');
         status.textContent='Reset complete: '+count+' saved record(s) deleted.';
         if(all||targetUserId===ADMIN_UID||targetUserId===visitorSession?.id){
-          localRestores.clear();closeGameSaveModal();
+          window.localRestores.clear();closeGameSaveModal();
           const playerId=ADMIN_UID;
           if(all||targetUserId===playerId){
             const profiles=await supabaseRequest('/rest/v1/player_profiles?select=save_generation&user_id=eq.'+playerId,'GET',undefined,adminSession.token);
@@ -964,7 +964,7 @@
 
     let activeGame = null;
     // Holds locally restored game snapshots while the current page is open.
-    const localRestores = new Map();
+    window.localRestores = window.localRestores || new Map();
     let adminUnlocked = false;
 
     window.toggleAdminMode = function () {
@@ -1199,7 +1199,7 @@
           {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: source}, session.token);
         if (!result?.ok) throw new Error(result?.error || 'Game source was not updated.');
         const gameId = ownerCodeEditor.gameId;
-        localRestores.delete(gameId);
+        window.localRestores.delete(gameId);
         if (activeGame?.id === gameId) {
           activeGame = {...activeGame, code: source};
           document.getElementById('game-sandbox-iframe').srcdoc = source;
@@ -1426,7 +1426,7 @@
           result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
         }
         if(!result?.ok){showToast(result?.requires_code?'An access code is required.':(result?.error||'This game could not be opened.'),'error');return;}
-        const restored=localRestores.get(gameId);
+        const restored=window.localRestores.get(gameId);
         activeGame = restored ? {...game,...restored,code:result.code} : {...game,code:result.code};
       } catch(e) {
         showToast('Could not open game: '+e.message,'error');
@@ -1614,9 +1614,9 @@
         if(!record)throw new Error('Save code not found for this player ID.');
         const published=getAllGames().find(g=>g.id===record.game_id);
         if(!published)throw new Error('This game is no longer in the published library.');
-        localRestores.set(record.game_id,{...published,title:record.title,code:record.code});
+        window.localRestores.set(record.game_id,{...published,title:record.title,code:record.code});
         if(activeGame?.id===record.game_id){
-          activeGame=localRestores.get(record.game_id);
+          activeGame=window.localRestores.get(record.game_id);
           document.getElementById('playing-game-title').textContent=activeGame.title;
           document.getElementById('game-sandbox-iframe').srcdoc=activeGame.code;
         }
