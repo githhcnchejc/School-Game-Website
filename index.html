@@ -1829,7 +1829,11 @@
       try {
         const session = await playerIdentity();
         const enabled = await supabaseRequest('/rest/v1/rpc/get_game_access_enabled','POST',{target_game_id:gameId},session.token);
-        if (enabled === true || requestCode) {
+        if (requestCode && enabled !== true) {
+          showToast('No access code is enabled for this game.','success');
+          return;
+        }
+        if (enabled === true) {
           const supplied = window.prompt('Enter the access code for "' + game.title + '".');
           if (supplied === null) return;
           const allowed = await supabaseRequest('/rest/v1/rpc/verify_game_access_code','POST',{target_game_id:gameId,supplied_passcode:supplied},session.token);
