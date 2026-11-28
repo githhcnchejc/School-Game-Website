@@ -330,3 +330,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Deliver changes to already-open pages through Supabase Realtime without a page refresh, with a 5-second REST fallback if Realtime is unavailable.
 - [x] Restrict announcement writes to an admin-verified RPC and allow visitors read-only access under RLS.
 - [ ] Browser-test delivery across multiple already-open sessions, clear/replace, reconnect/fallback, and mobile layout.
+
+
+## Admin Panel and administrator allowlist (2026-11-28)
+- [x] Rename the unlocked Game Access tab to Admin Panel.
+- [x] Move Manage Locks and Lock Admin controls into Admin Panel.
+- [x] Add an Admin Panel sub-tab for managing approved administrators by 15-digit Account ID.
+- [x] Resolve public Account IDs to Auth UUIDs server-side; keep the allowlist private and editable only by the primary administrator.
+- [x] Extend administrator-only RPC checks and RLS policies to recognize approved secondary admins.
+- [x] Add per-browser Auto Panel Sign-In toggle; on refresh, check the signed-in identity against the server-side allowlist before unlocking.
+- [ ] Browser-test adding/removing admins, refresh with auto sign-in enabled/disabled, non-admin rejection, and secondary-admin permissions on desktop/mobile.
