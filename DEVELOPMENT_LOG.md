@@ -102,3 +102,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Applied migration `20261128030004_move_privileged_game_workflows_to_private` and committed the matching SQL file. Sensitive SECURITY DEFINER implementations for game source, access-state, passcode management and moderation now live in the non-exposed `private` schema. Authenticated clients use narrow SECURITY INVOKER public RPC wrappers.
 - Re-tested after the migration: rolled-back SQL transaction successfully submitted and approved a creator draft, enabled access code, confirmed code-required state, confirmed correct code returns source, confirmed publisher bypass, and confirmed non-admin cannot change access settings.
 - No persistent test rows, game rows or player save data were created or modified.
+
+
+## 2026-11-27 — Final creator/publishing/access validation
+
+- Applied and committed `20261128030158_index_creator_and_game_access_foreign_keys`. Consolidated creator draft SELECT RLS and added supporting indexes for new foreign keys.
+- Performance advisor no longer flags unindexed foreign keys for the new creator, submission, game-owner or private access tables. Remaining performance warnings relate to pre-existing tables/policies; unused-index INFO findings are expected while new tables are empty.
+- Verified final counts: no creator drafts/submissions/passcode settings/access-attempt rows were left by tests; original game count (1) and player save count (1) remained unchanged.
+- Confirmed game source column is not selectable by anon/authenticated; metadata remains selectable and authenticated source access is gated through public SECURITY INVOKER RPC wrappers backed by private SECURITY DEFINER functions.
+- Browser/mobile and live Data API round-trip tests remain pending. No test accounts or persistent test records were created.
