@@ -262,3 +262,6 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 - [x] Rebalance opening match after mobile screenshot: two initial bots, slower movement, slower/less frequent enemy fire, reduced incoming damage and mobile hold-to-fire.
 - [ ] Verify that the opening match remains fair and that mobile aim/fire controls work correctly on a real device.
+
+- [x] Fix Gunfire Slayers overlay stacking so hidden screens no longer intercept taps.
+- [ ] Verify mobile Play Again, Main Menu, Settings and Career Stats buttons in-browser.
