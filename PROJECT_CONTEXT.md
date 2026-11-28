@@ -380,3 +380,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Fix commit `208a7e3ac1740536fc90bcfd4de11f09e6135d95`; JavaScript syntax and published database source readback passed. Real-device playtesting remains pending.
 
 - Gunfire Slayers overlay bug fix: `.overlay[hidden]{display:none!important}` ensures hidden menu/settings/stats/result overlays are removed from layout and cannot stack over visible screens. Fix committed `251b7cf0f6adb9669e161bcd58e15c74da24a6eb`; published game source updated in Supabase; JS syntax passed. Browser tap verification pending.
+
+
+## Gunfire Slayers — first-person rebuild (2026-11-28)
+
+- Replaced the top-down arena with a first-person ray-cast 3D-style sci-fi arena. The scene includes perspective walls/floor, depth-tested training-bot billboards, a first-person energy-pulse device model, crosshair, HUD and firing feedback.
+- Controls: desktop WASD/arrow movement, pointer-lock mouse look, click/Space firing; mobile movement stick, look stick and hold-to-fire PULSE button.
+- Kept the stable game ID `game_gunfire_slayers`, existing player cloud-save bridge (`devhub:load/save/reset/force-save`), career-stat schema and sensitivity/aim-assist preferences. No DB schema or player data was changed.
+- Weapons remain fictional sci-fi energy equipment rather than real-world firearm replicas.
+- Source commit `4b9239690353684c32c2c6f546505368c325394b`; published Supabase row readback confirmed `published=true` and updated source length 20,617 bytes. Inline JavaScript syntax check passed.
+- Not yet verified: real browser playthrough, pointer-lock behavior, iOS touch feel, visual quality at multiple screen sizes, cloud save roundtrip and deployment/cache refresh. This remains a single-player bot game.
