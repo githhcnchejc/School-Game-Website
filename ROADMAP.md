@@ -148,3 +148,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser/mobile UI tests and real Data API round-trips remain pending. Phase 0 save release gate remains open. Current frontend calls authenticated public RPC wrappers for private-schema functions; it does not call the retired public access-code functions.
 - [ ] A user-facing code-request/approval queue is not implemented; code distribution is currently handled outside the app.
 - Note: only HTML/CSS/JS in one HTML file is supported; other language runtimes are not enabled.
+
+
+### Final database/index validation — 2026-11-27
+
+- [x] Applied migration `20261128030158_index_creator_and_game_access_foreign_keys` and committed its SQL. Consolidated creator-draft SELECT into one owner/admin policy and added indexes for creator/reviewer/game-owner/access-settings/access-attempt foreign keys.
+- [x] Performance advisor no longer reports unindexed foreign keys for the new creator/publishing/passcode tables. Remaining warnings are on pre-existing tables/policies; unused-index INFO entries are expected while new tables are empty.
+- [x] Final DB counts: 0 drafts, 0 submissions, 0 passcode settings, 0 access-attempt rows; existing games=1 and player saves=1 unchanged.
+- [x] Confirmed anon/authenticated cannot SELECT `public.games.code`; authenticated can read game metadata and execute only the gated source RPC. Public RPC wrappers are SECURITY INVOKER; privileged implementations live in private schema.
