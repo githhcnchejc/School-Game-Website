@@ -157,3 +157,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Applied live migration `20261128035813_add_global_game_owner_code` and added matching SQL at `supabase/migrations/20261128035813_add_global_game_owner_code.sql`. The shared code is bcrypt-hashed in private storage; client table access is revoked. Authenticated RPC calls are gated by the code, and failed attempts are rate-limited to five per 15 minutes per user with a 15-minute block.
 - SQL verification ran inside a transaction and rolled back: admin set a temporary code; wrong code was rejected; correct code loaded the existing game source; the update RPC accepted the unchanged source. Privilege checks confirmed anon cannot execute the new RPCs and clients cannot read the hash table.
 - Frontend verification: all three executable inline scripts compile. No real game source, game metadata, or player save rows were changed during testing. Browser/mobile UI, actual signed-in player round-trips, and deployment are not yet verified.
+
+
+## Per-game game-editing codes — 2026-11-27
+
+- Replaced the global Owner Code with a unique editing code for each published game. In Game Access, the administrator can set, replace, or disable the code beside each game. The backend rejects a code value already assigned to a different game.
+- The Games Library **Edit Code** prompt now asks for that game's code. Correct codes load and update only the matching game's HTML source. Source updates preserve the game's ID, metadata, publication state, and player save rows. Player Access Codes and Game Save Codes remain independent.
+- Added migrations `20261128040502_add_per_game_owner_edit_codes` and `20261128040605_remove_shared_global_owner_code`. The private schema stores bcrypt hashes only, with per-user/per-game attempt tracking and a five-failures/15-minute lockout. The old global code functions and hash tables were removed.
+- Rollback-only SQL verification used three temporary game rows: two distinct codes were accepted; a duplicate code assignment was rejected; code A retrieved only game A; code A was rejected for game B; code B retrieved game B; code B could not update game A; code A could update game A. The transaction was rolled back. No real game rows or player saves were changed.
+- Commits: application UI `dba5938023c7fb31a193bd3fe2aa756ef0534fe6`; migration files `258ef45243b5c13a796913d9aef8acc0f055bf6b` and `9f1b30d86a38a7482f2c5a8d51c153a3ef0a5193`.
+- Pending: run full inline JavaScript syntax checks and browser/mobile interaction tests, verify admin setup and player edit/save through the UI, and confirm production deployment behavior. No deployment was independently verified.
