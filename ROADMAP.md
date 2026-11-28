@@ -156,3 +156,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Performance advisor no longer reports unindexed foreign keys for the new creator/publishing/passcode tables. Remaining warnings are on pre-existing tables/policies; unused-index INFO entries are expected while new tables are empty.
 - [x] Final DB counts: 0 drafts, 0 submissions, 0 passcode settings, 0 access-attempt rows; existing games=1 and player saves=1 unchanged.
 - [x] Confirmed anon/authenticated cannot SELECT `public.games.code`; authenticated can read game metadata and execute only the gated source RPC. Public RPC wrappers are SECURITY INVOKER; privileged implementations live in private schema.
+
+### Final Creator/Publishing/Passcode verification — 2026-11-27
+
+- [x] Re-audited the player launch path and fixed cached-source precedence: after the gated source RPC succeeds, the returned source is now authoritative even when legacy local game metadata exists (commit a0ef7bac9bab578a5dbb44b0d67ccc0a725aa021).
+- [x] Re-ran application validation: executable inline JavaScript and embedded JSON blocks parse; required Creator, moderation, player and account-ID elements are present.
+- [x] Rollback-only database integration test passed for creator submit/edit/cancel/resubmit, admin queue/approval, passcode challenge/wrong/correct, publisher exemption and disabled access. No test records persisted.
+- [x] Verified 4 unique 15-digit player IDs and source confidentiality grants. Existing counts unchanged: 1 game and 1 player save.
+- [ ] Browser/mobile UI and real Data API round-trip tests remain pending; no interactive browser was available.
+
