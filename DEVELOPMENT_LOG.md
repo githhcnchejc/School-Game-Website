@@ -167,3 +167,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Rollback-only SQL verification used three temporary game rows: two distinct codes were accepted; a duplicate code assignment was rejected; code A retrieved only game A; code A was rejected for game B; code B retrieved game B; code B could not update game A; code A could update game A. The transaction was rolled back. No real game rows or player saves were changed.
 - Commits: application UI `53a6a5c15f185313adb16178c6a88e931ebadcb8`; migration files `258ef45243b5c13a796913d9aef8acc0f055bf6b` and `9f1b30d86a38a7482f2c5a8d51c153a3ef0a5193`.
 - Pending: run full inline JavaScript syntax checks and browser/mobile interaction tests, verify admin setup and player edit/save through the UI, and confirm production deployment behavior. No deployment was independently verified.
+
+
+## Game Save menu restore-cache fix — 2026-11-27
+
+- Fixed the reported “couldn't find local restore variable” failure. The frontend referenced `localRestores` in several handlers without declaring it; added a page-lifetime `Map` beside `activeGame` so the Game Save Code restore and close/reopen flows can access the cache.
+- No Supabase schema, live game source, game metadata, cloud save rows, or player data were changed.
+- Validation: fetched the committed `index.html`; both executable inline scripts compile successfully; confirmed one declaration and six references to `localRestores`.
+- Commit: `ee6d5cfee35c2bb901c35a874dce82180df41145`.
+- Pending: real browser/mobile interaction test of opening and closing the Game Save Code menu, restoring a 25-digit code, and reopening the game. Deployment status is not independently verified.
