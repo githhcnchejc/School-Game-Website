@@ -48,3 +48,14 @@ Hunter prefers working on main. Do not create new development branches unless ex
 - Announcement updates use Supabase Realtime Postgres Changes on public.site_announcements. The page loads the current announcement on startup and uses a 5-second REST polling fallback only if Realtime is unavailable.
 - Keep public announcement reads limited to the message row. Direct table writes are revoked; public.admin_set_site_announcement(text) must verify the designated administrator UUID server-side. Never expose service-role credentials.
 - Browser-test live delivery to already-open tabs, initial load, clear/replace, reconnect/fallback, and mobile layout before claiming end-to-end validation.
+
+
+## Site administrator allowlist
+
+- The unlocked navigation tab is named Admin Panel. Its Games and Announcements sections remain available, and its Admin Panel section manages additional administrators.
+- The primary administrator can add/remove existing players by their 15-digit public Account ID. The database resolves that ID to the associated Auth UUID; never trust a client-supplied UUID or treat entering an ID alone as authorization.
+- Administrator membership is stored privately in private.site_admins. The table has RLS enabled and no direct client grants. public.admin_add_site_admin, public.admin_remove_site_admin, and public.admin_list_site_admins are restricted to the primary administrator.
+- private.is_site_admin() is the shared server-side authorization check used by administrator-only RPCs and RLS policies. Preserve the primary administrator as the root authority; secondary admins must not be able to add/remove other admins.
+- The Auto Panel Sign-In toggle is a per-browser preference. When enabled, the frontend checks the current authenticated player's ID against the server allowlist on page load; it never grants privileges from localStorage alone. When disabled, an approved admin can manually unlock from the current signed-in identity.
+- Manage Locks and Lock Admin controls live inside Admin Panel. Do not leave duplicate unlocked-state controls on the Games page.
+- Test admin grant/revoke, refresh with auto enabled/disabled, non-admin rejection, and secondary-admin server permissions before claiming browser validation.
