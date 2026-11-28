@@ -334,3 +334,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Validation: read-back confirmed frontend timestamp mapping, both REST select paths, and label rendering. All three inline JavaScript blocks passed syntax compilation. A synthetic game row was inserted, its source updated, the trigger's timestamp advancement asserted, and the synthetic row deleted; no real game or player save data was changed.
 - Existing games receive a baseline timestamp when the column is introduced; historical edit times were not previously stored, so that baseline is not a recoverable historical edit date. Future source edits are tracked accurately.
 - Browser/mobile visual verification and live-site deployment status remain unverified.
+
+
+## Shared game library connection fix — 2026-11-27
+
+- The user reported the Games Library remained on “Connecting to the shared game library…”. Inspection found `public.games` had an RLS policy allowing published-game reads but neither `anon` nor `authenticated` had the required SQL `SELECT` table privilege. RLS policies do not grant table privileges, so the frontend GET could be denied and the UI only logged the failure, leaving the connecting message visible.
+- Applied migration `20261128041830_grant_public_read_access_to_games`: `GRANT SELECT ON public.games TO anon, authenticated`. Existing RLS still limits non-admin reads to rows where `published = true`; admin management policy remains separate.
+- Added visible library-load error text and a Try Again button instead of leaving users on an indefinite connecting message. Admin manager now also shows the load error.
+- Commits: migration file `269d85d7d6513791a9fa09d05bb8400bf7f9cfb5`; frontend `f0e0ccd5c8344ee559b5066b2803d27f132013f1`.
+- Verification: `has_table_privilege` now returns true for SELECT for both roles; migration appears in Supabase history; all three inline JS blocks compile. Live mobile/browser fetch and visual behavior are not yet independently verified.
