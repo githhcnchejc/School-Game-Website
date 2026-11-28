@@ -270,7 +270,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
-          <button type="button" id="open-manager-btn" onclick="switchPage('manager')" class="px-3 py-2 rounded-md bg-[#2a2a2a] text-white text-xs font-semibold hidden">Game Manager</button>
+          <button type="button" id="open-manager-btn" onclick="switchPage('manager')" class="px-3 py-2 rounded-md bg-[#2a2a2a] text-white text-xs font-semibold hidden">Admin Panel</button>
           
           <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()" class="px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-key"></i>
@@ -1433,11 +1433,13 @@
       const otherProfilesButton = document.getElementById('settings-other-profiles');
       if (otherProfilesButton) otherProfilesButton.classList.toggle('hidden', !adminUnlocked);
       if (adminUnlocked) {
+        if (toggleBtn) toggleBtn.classList.add('hidden');
         if (locksBtn) { locksBtn.classList.remove('hidden'); locksBtn.classList.add('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
         if (toggleLabel) toggleLabel.textContent = 'Lock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       } else {
+        if (toggleBtn) toggleBtn.classList.remove('hidden');
         if (locksBtn) { locksBtn.classList.add('hidden'); locksBtn.classList.remove('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.add('hidden'); playerDeleteBtn.classList.remove('flex'); }
         if (toggleLabel) toggleLabel.textContent = 'Unlock Admin';
