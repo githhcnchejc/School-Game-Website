@@ -188,3 +188,12 @@ As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridg
 - Safe integration testing was limited: a transaction-scoped call with a fabricated UUID failed because it is not present in `auth.users`; no synthetic auth user was created. Calling the RPC with the configured admin UUID also found no `player_profiles` row. Therefore the successful save path under an authenticated identity has **not** been end-to-end re-tested after this change. No player progress rows were inserted, updated, deleted, or reset during verification.
 - The Supabase migration is applied live with the user's approval. The matching migration file has not yet been added to the GitHub development branch; do that before treating schema history as fully synchronized.
 - Browser tests remain unrun. No app code was changed, no branch was merged, and no website deployment was made. Phase 0 remains open pending disposable-auth integration tests and the browser test matrix.
+
+
+## Phase 0 migration file synchronization — 2026-11-27
+
+- Added the exact SQL migration already applied with user approval to the existing `gameplay-persistence-standard` branch at `supabase/migrations/20261128013628_route_player_game_saves_through_generation_guard.sql`.
+- Branch commit: `fb563dbd5d2accac248cfe65d796ff67c310c127`. Read the committed file back from GitHub and confirmed its contents match the applied migration SQL recorded above.
+- The repository had no existing `supabase/` migration directory, so this establishes the migration path without changing application code. No Supabase change was applied in this session.
+- No integration/browser tests were run. A disposable authenticated identity is still needed to safely verify a successful save, stale-generation rejection, and reset race after the live permission change. Do not create test identities or modify live data without separate approval.
+- No real player data was touched. No merge or deployment was performed. Phase 0 remains open.
