@@ -349,3 +349,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Add Information Tab to Manage Locks, including timed lock and global unlock controls; seed the shared lock row as unlocked.
 - [x] Verify database RLS/grants, admin RPC permissions, non-admin rejection, rollback-only admin write, lock row presence, inline JavaScript syntax, and unique HTML IDs.
 - [ ] Browser-test editing/publishing, public refresh on open pages, lock/unlock/timer behavior, and responsive mobile/desktop layout.
+
+
+## 2026-11-28 — Small Games page update
+
+- [x] Add one visual empty-game placeholder after the published game cards, including the no-games state.
+- The placeholder is not a database game and does not change game counts, IDs, save data, or lock settings.
+- Commit on main: 2a967d549d776d7cb2d4f00ef68c1289e4e3915f.
+- Browser/mobile appearance remains unverified.
