@@ -1358,6 +1358,7 @@
       document.getElementById('owner-code-editor-title').textContent = 'Edit Code: ' + game.title;
       document.getElementById('owner-code-entry').value = '';
       document.getElementById('owner-game-source').value = '';
+      document.getElementById('owner-game-language').value = 'html';
       document.getElementById('owner-game-announcement').value = '';
       document.getElementById('owner-code-entry-panel').classList.remove('hidden');
       document.getElementById('owner-code-source-panel').classList.add('hidden');
@@ -1375,16 +1376,17 @@
       if (language === 'html') return source;
       const scriptEnd = '<' + '/script>';
       const metadata = JSON.stringify({version:1, language, source}).replace(/</g, '\\u003c');
+      const readSource = 'JSON.parse(document.getElementById("' + GAME_LANGUAGE_SOURCE_MARKER + '").textContent).source';
       const escapedMeta = '<script id="' + GAME_LANGUAGE_SOURCE_MARKER + '" type="application/json">' + metadata + scriptEnd;
       const common = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:#fff;font-family:system-ui}#devhub-runtime-error{position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:35vh;overflow:auto;padding:10px;background:#35151b;color:#ffd8dd;border:1px solid #a33;border-radius:8px;font:12px monospace;white-space:pre-wrap}</style></head><body>' + escapedMeta;
       const showError = 'function devhubShowError(e){var n=document.getElementById("devhub-runtime-error")||document.createElement("pre");n.id="devhub-runtime-error";n.textContent="Game runtime error: "+(e&&e.stack||e);document.body.appendChild(n)}window.addEventListener("error",function(e){devhubShowError(e.error||e.message)});window.addEventListener("unhandledrejection",function(e){devhubShowError(e.reason)});';
       let runtime = '';
       if (language === 'javascript') {
-        runtime = '<script>' + showError + '(async function(){try{var run=Object.getPrototypeOf(async function(){}).constructor;await new run(' + JSON.stringify(source) + ')()}catch(e){devhubShowError(e)}})();' + scriptEnd;
+        runtime = '<script>' + showError + '(async function(){try{var run=Object.getPrototypeOf(async function(){}).constructor;await new run(' + ' + readSource + ')()}catch(e){devhubShowError(e)}})();' + scriptEnd;
       } else if (language === 'typescript') {
-        runtime = '<script src="https://cdn.jsdelivr.net/npm/typescript@5.7.3/lib/typescript.js">' + scriptEnd + '<script>' + showError + '(async function(){try{if(!window.ts)throw new Error("TypeScript compiler did not load");var src=' + JSON.stringify(source) + ';var out=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.None}}).outputText;var run=Object.getPrototypeOf(async function(){}).constructor;await new run(out)()}catch(e){devhubShowError(e)}})();' + scriptEnd;
+        runtime = '<script src="https://cdn.jsdelivr.net/npm/typescript@5.7.3/lib/typescript.js">' + scriptEnd + '<script>' + showError + '(async function(){try{if(!window.ts)throw new Error("TypeScript compiler did not load");var src=' + readSource + ';var out=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.None}}).outputText;var run=Object.getPrototypeOf(async function(){}).constructor;await new run(out)()}catch(e){devhubShowError(e)}})();' + scriptEnd;
       } else if (language === 'python') {
-        runtime = '<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js">' + scriptEnd + '<script>' + showError + '(async function(){try{if(!window.loadPyodide)throw new Error("Python runtime did not load");var py=await loadPyodide();await py.runPythonAsync(' + JSON.stringify(source) + ')}catch(e){devhubShowError(e)}})();' + scriptEnd;
+        runtime = '<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js">' + scriptEnd + '<script>' + showError + '(async function(){try{if(!window.loadPyodide)throw new Error("Python runtime did not load");var py=await loadPyodide();await py.runPythonAsync(' + readSource + ')}catch(e){devhubShowError(e)}})();' + scriptEnd;
       } else if (language === 'lua') {
         runtime = '<script src="https://unpkg.com/fengari-web@0.1.4/dist/fengari-web.js">' + scriptEnd + '<script type="application/lua">' + source.replace(/<\/script/gi, '<\\/script') + scriptEnd;
       } else {
