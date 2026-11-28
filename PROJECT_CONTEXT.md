@@ -163,3 +163,15 @@ As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridg
 - Force Save host commit: `aa5b3b39411e7120b7dde895d9c5fac069b17dbf`. Development host commit: `cfd7a67721ce1660299e4fe314189d35cebb29eb`. Template and rules are committed on the development branch.
 - Do not merge or deploy without the user's permission. Do not reset real player data during tests. The next step is to test the development branch in a local preview, including two-player isolation, cross-tab restore, changed-state autosaves and reset of a disposable test player. Investigate any failure before release.
 - Main documentation only is being updated for handoff; no application code is being merged by this update.
+
+
+## Phase 0 review session — 2026-11-27
+
+- Re-read all four required handoff files from `main`. Resumed Phase 0 on the existing `gameplay-persistence-standard` branch; its inspected head was `cadba4df48afcc7a40c1ca7bf1bdec640d28e20b`. No new branch was needed.
+- Re-inspected the branch host bridge and `templates/game-with-autosave.html`. The game iframe retains its sandbox (scripts/forms/modals/popups/pointer-lock only); the host validates the message source and keeps Supabase session credentials outside the iframe.
+- Supabase project `pqlywqqkdawrpxabnfmt` was `ACTIVE_HEALTHY`. Existing public tables include `games`, `tab_locks`, `player_profiles`, `player_game_data`, and `game_save_codes`; all five have RLS enabled. No table was created.
+- Read-only policy/function/grant audit confirmed `save_player_game_data` and `reset_player_game_data` are SECURITY INVOKER and executable by `authenticated` but not `anon`. Their advisory-lock scheme serializes RPC saves with per-player resets and all-player resets.
+- **Phase 0 security blocker found:** `authenticated` currently has direct INSERT and UPDATE table privileges on `public.player_game_data`, and permissive own-row RLS policies allow those operations. A client can therefore write its own row without calling `save_player_game_data` or presenting `expected_generation`. Such a direct write bypasses the generation check and does not participate in the advisory-lock protocol, so stale data could be recreated after a reset. This is an audit finding, not a change made. A safe fix needs a reviewed database permission/function design that preserves RLS and authenticated saves; no live schema or permission changes were made.
+- Browser end-to-end tests were **not run**. The available environment could not clone the repository because outbound DNS/network access to GitHub was unavailable, and no interactive local browser preview was available. Static source review is not a substitute for the required player-flow tests.
+- No test writes, resets, or other modifications to real player data were performed. No application code, Supabase schema, or permissions were changed. No merge or deployment was performed.
+- Next: resolve the direct-write bypass with explicit approval for the necessary live Supabase permission/function change, then run Phase 0 browser tests with disposable test identities and a local preview. Keep this phase open until the tests and security review pass.
