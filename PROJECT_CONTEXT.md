@@ -378,3 +378,5 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 
 - Balance fix after mobile screenshot: opening match now starts with two slower bots, additional bot spawns are delayed, enemy shots have a five-second opening grace period, longer firing intervals, slower projectiles and reduced damage. Mobile FIRE button repeats while held.
 - Fix commit `208a7e3ac1740536fc90bcfd4de11f09e6135d95`; JavaScript syntax and published database source readback passed. Real-device playtesting remains pending.
+
+- Gunfire Slayers overlay bug fix: `.overlay[hidden]{display:none!important}` ensures hidden menu/settings/stats/result overlays are removed from layout and cannot stack over visible screens. Fix committed `251b7cf0f6adb9669e161bcd58e15c74da24a6eb`; published game source updated in Supabase; JS syntax passed. Browser tap verification pending.
