@@ -478,3 +478,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Not yet browser-tested: visual layout, admin editing/publishing in a real session, cross-browser content refresh, Information lock/unlock and timer behavior, and mobile layout. The Information tab lock starts unlocked.
 - Rollback anchor: the pre-feature `main` revision was `d9946bc080058fd62c40ce0b5e299422a6cbfe3e`. Reverting the feature would restore the prior `index.html` and remove the Information lock row and Information database objects; preserve any content entered by an admin before dropping the content table.
 
+
+
+## 2026-11-28 — Reserved empty game slot
+
+- Added one non-interactive **Empty Game Slot** card to the public Games grid. It appears after the published games and also appears when the library has no published games.
+- The slot is presentation-only: it does not create a public.games row, affect the published-game badge, reserve a game ID, or change any existing game or player save.
+- The card is intended as a visual placeholder for a future game.
+- GitHub commit: 2a967d549d776d7cb2d4f00ef68c1289e4e3915f.
+- Validation: exact source read-back and structural checks pending; no browser/mobile visual test performed.
