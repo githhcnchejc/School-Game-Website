@@ -756,7 +756,7 @@
       if (copy) copy.disabled = !/^\d{15}$/.test(String(publicId || ''));
     }
     window.copyPlayerId = async function () {
-      const publicId = canManageGames() ? adminPublicId : visitorPublicId;
+      const publicId = canManageGames() ? (adminPublicId || visitorPublicId) : visitorPublicId;
       if (!/^\d{15}$/.test(String(publicId || ''))) return;
       try { await navigator.clipboard.writeText(String(publicId)); showToast('Account ID copied.', 'success'); }
       catch { showToast('Clipboard unavailable. Select and copy the ID manually.', 'error'); }
@@ -1506,7 +1506,7 @@
         if(status)status.textContent='Administrator IDs are linked to existing player accounts.';
       }catch(e){if(status)status.textContent=e.message;}
     };
-    window.addSiteAdmin=async function(){const input=document.getElementById('site-admin-id-input'),status=document.getElementById('site-admin-status'),id=String(input?.value||'').trim();if(!/^\\d{15}$/.test(id)){if(status)status.textContent='Enter a valid 15-digit Account ID.';return;}try{await supabaseRequest('/rest/v1/rpc/admin_add_site_admin','POST',{target_public_id:Number(id)},adminSession.token);input.value='';if(status)status.textContent='Administrator added.';loadSiteAdminSettings();}catch(e){if(status)status.textContent=e.message;}};
+    window.addSiteAdmin=async function(){const input=document.getElementById('site-admin-id-input'),status=document.getElementById('site-admin-status'),id=String(input?.value||'').trim();if(!/^\d{15}$/.test(id)){if(status)status.textContent='Enter a valid 15-digit Account ID.';return;}try{await supabaseRequest('/rest/v1/rpc/admin_add_site_admin','POST',{target_public_id:Number(id)},adminSession.token);input.value='';if(status)status.textContent='Administrator added.';loadSiteAdminSettings();}catch(e){if(status)status.textContent=e.message;}};
     window.removeSiteAdmin=async function(id){const status=document.getElementById('site-admin-status');try{await supabaseRequest('/rest/v1/rpc/admin_remove_site_admin','POST',{target_public_id:Number(id)},adminSession.token);if(status)status.textContent='Administrator removed.';loadSiteAdminSettings();}catch(e){if(status)status.textContent=e.message;}};
 
 
