@@ -130,3 +130,11 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Commit: 142ce4cfd8983290d24f65d3df146555557d74a0.
 - Validation: all executable inline JavaScript and embedded JSON blocks parse; required testing and existing game page IDs are unique. The only duplicate ID detected ("c") predates this change and was left untouched.
 - Browser/mobile visual regression testing remains outstanding.
+
+
+## 2026-11-27 — Creator code copy for save review
+
+- Added **Copy Code for Save Review** beside Preview Game in Creator. The handler copies the full current source, checks the existing 200 KB limit, uses Clipboard API where available, and falls back to a temporary selected textarea; failure is surfaced in Creator status.
+- Existing publishing behavior is unchanged: saved draft source remains part of the immutable submission snapshot and is available in Admin Creator Requests. No checkbox, save flag or database migration was introduced.
+- Read-back verification: button and handler present; publish submission and code snapshot references remain present. Browser clipboard behavior and actual game save compatibility are not yet tested.
+- Next: paste the copied source into ChatGPT for review against the required DevHub autosave template; complete browser clipboard and Phase 0 cloud-save round-trip tests when browser access is available.
