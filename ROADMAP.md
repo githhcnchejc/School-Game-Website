@@ -230,3 +230,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Add a visible library-load error and Try Again action rather than an indefinite connecting message; frontend commit `f0e0ccd5c8344ee559b5066b2803d27f132013f1`.
 - [x] Verify both roles have SELECT privilege and all inline scripts compile.
 - [ ] Confirm actual mobile/desktop browser load and deployed site revision.
+
+
+## 2026-11-27 — Per-game announcements
+
+- [x] Add optional 500-character announcement per game, editable in the per-game Edit Code screen and displayed above that game's picture in Games Library.
+- [x] Save source and announcement together through an authenticated RPC guarded by that game's existing editing code; preserve game ID and player save data.
+- [x] Refresh the current listing immediately after save; other open library pages use the existing 15-second refresh interval.
+- [x] Apply migration `20261128042234_add_per_game_announcements` and commit matching SQL file; verify with rolled-back synthetic row test, function privilege checks, and JavaScript syntax validation.
+- [ ] Visually verify edit/save/listing behavior on mobile and desktop browsers.
