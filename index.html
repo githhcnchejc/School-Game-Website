@@ -327,6 +327,7 @@
         <p class="text-xs text-neutral-400">Manage access codes and remove existing published games.</p>
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
+        <button type="button" onclick="manageGlobalOwnerCode()" class="px-3 py-2 rounded-md bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Change Owner Code</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
@@ -473,6 +474,36 @@
         <button type="button" onclick="closeGameSaveModal()" class="px-4 py-2 rounded bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold cursor-pointer">
           Done
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: SHARED OWNER-CODE GAME SOURCE EDITOR
+       ===================================================================== -->
+  <div id="owner-code-editor-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#1e1e1e] border border-[#444] rounded-xl w-full max-w-4xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 border-b border-[#333] flex items-center justify-between gap-3">
+        <div><h2 id="owner-code-editor-title" class="font-bold text-base text-white">Edit Game Code</h2><p class="text-[11px] text-neutral-400">Changes update the existing published game for everyone.</p></div>
+        <button type="button" onclick="closeOwnerCodeEditor()" class="text-neutral-400 hover:text-white text-xl" aria-label="Close editor"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+        <div id="owner-code-entry-panel" class="space-y-3">
+          <p class="text-sm text-neutral-300">Enter the shared Owner Code set by the administrator. Anyone with this code can edit any game's source.</p>
+          <label for="owner-code-entry" class="block text-xs font-semibold text-neutral-300">Owner Code</label>
+          <input id="owner-code-entry" type="password" autocomplete="off" maxlength="64" placeholder="Enter Owner Code" class="w-full px-3 py-2.5 rounded bg-[#101010] border border-[#444] text-white text-sm">
+          <button type="button" onclick="loadOwnerCodeSource()" class="px-4 py-2.5 rounded bg-violet-700 hover:bg-violet-600 text-white text-sm font-semibold">Unlock Editor</button>
+        </div>
+        <div id="owner-code-source-panel" class="hidden space-y-3">
+          <p id="owner-code-editor-description" class="text-xs text-neutral-400"></p>
+          <textarea id="owner-game-source" maxlength="200000" spellcheck="false" rows="18" class="w-full min-h-[55vh] px-3 py-3 rounded bg-[#090909] border border-[#444] text-emerald-200 font-mono text-xs" style="resize:vertical"></textarea>
+          <p class="text-[11px] text-neutral-500">HTML, CSS and JavaScript in one file. Maximum 200 KB. Saving replaces the published source for this game; the game ID and player save records stay the same.</p>
+        </div>
+        <p id="owner-code-editor-status" role="status" class="text-xs text-neutral-300"></p>
+      </div>
+      <div class="px-4 sm:px-5 py-3 bg-[#181818] border-t border-[#333] flex justify-end gap-2">
+        <button type="button" onclick="closeOwnerCodeEditor()" class="px-4 py-2 rounded bg-[#374151] text-white text-xs font-semibold">Cancel</button>
+        <button type="button" id="owner-code-save-btn" onclick="saveOwnerCodeEdits()" class="hidden px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">Save Game Changes</button>
       </div>
     </div>
   </div>
@@ -1097,6 +1128,90 @@
       list.replaceChildren(section);
     }
 
+    let ownerCodeEditor = null;
+    window.manageGlobalOwnerCode = async function() {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      const code = window.prompt('Set or replace the shared Owner Code (8–64 characters). Anyone with this code can edit the source of any published game.');
+      if (code === null) return;
+      if (code.length < 8 || code.length > 64) { showToast('Owner Codes must be 8 to 64 characters.', 'error'); return; }
+      try {
+        await supabaseRequest('/rest/v1/rpc/set_game_owner_code', 'POST', {new_code: code}, adminSession.token);
+        showToast('Shared Owner Code updated.', 'success');
+      } catch (e) { showToast('Could not update Owner Code: ' + e.message, 'error'); }
+    };
+
+    window.openOwnerCodeEditor = function(gameId) {
+      const game = getAllGames().find(item => item.id === gameId);
+      if (!game) { showToast('Game not found.', 'error'); return; }
+      ownerCodeEditor = {gameId, title: game.title, ownerCode: null};
+      document.getElementById('owner-code-editor-title').textContent = 'Edit Code: ' + game.title;
+      document.getElementById('owner-code-entry').value = '';
+      document.getElementById('owner-game-source').value = '';
+      document.getElementById('owner-code-entry-panel').classList.remove('hidden');
+      document.getElementById('owner-code-source-panel').classList.add('hidden');
+      document.getElementById('owner-code-save-btn').classList.add('hidden');
+      document.getElementById('owner-code-editor-status').textContent = '';
+      const modal = document.getElementById('owner-code-editor-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => document.getElementById('owner-code-entry').focus(), 30);
+    };
+
+    window.loadOwnerCodeSource = async function() {
+      if (!ownerCodeEditor) return;
+      const code = document.getElementById('owner-code-entry').value;
+      if (!code) { showToast('Enter the Owner Code.', 'error'); return; }
+      const status = document.getElementById('owner-code-editor-status');
+      status.textContent = 'Checking code and loading game source…';
+      try {
+        const session = await playerIdentity();
+        const result = await supabaseRequest('/rest/v1/rpc/get_game_source_for_owner_edit', 'POST',
+          {target_game_id: ownerCodeEditor.gameId, owner_code: code}, session.token);
+        if (!result?.ok) throw new Error(result?.error || 'Could not unlock the editor.');
+        ownerCodeEditor.ownerCode = code;
+        document.getElementById('owner-game-source').value = result.code || '';
+        document.getElementById('owner-code-editor-description').textContent = 'Editing ' + ownerCodeEditor.title + '. Save to replace the currently published source.';
+        document.getElementById('owner-code-entry-panel').classList.add('hidden');
+        document.getElementById('owner-code-source-panel').classList.remove('hidden');
+        document.getElementById('owner-code-save-btn').classList.remove('hidden');
+        document.getElementById('owner-code-entry').value = '';
+        status.textContent = 'Source loaded. Your changes are not live until you save.';
+      } catch (e) { status.textContent = e.message; }
+    };
+
+    window.saveOwnerCodeEdits = async function() {
+      if (!ownerCodeEditor?.ownerCode) return;
+      const source = document.getElementById('owner-game-source').value;
+      if (!source.trim()) { showToast('Game source cannot be empty.', 'error'); return; }
+      if (source.length > 200000) { showToast('Game source must be 200,000 characters or less.', 'error'); return; }
+      const button = document.getElementById('owner-code-save-btn');
+      const status = document.getElementById('owner-code-editor-status');
+      button.disabled = true; status.textContent = 'Saving updated game source…';
+      try {
+        const session = await playerIdentity();
+        const result = await supabaseRequest('/rest/v1/rpc/update_game_source_with_owner_code', 'POST',
+          {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: source}, session.token);
+        if (!result?.ok) throw new Error(result?.error || 'Game source was not updated.');
+        const gameId = ownerCodeEditor.gameId;
+        localRestores.delete(gameId);
+        if (activeGame?.id === gameId) {
+          activeGame = {...activeGame, code: source};
+          document.getElementById('game-sandbox-iframe').srcdoc = source;
+        }
+        status.textContent = 'Saved. The updated source is now live for everyone.';
+        showToast('Game updated successfully.', 'success');
+        window.closeOwnerCodeEditor();
+      } catch (e) { status.textContent = e.message; showToast('Could not save game: ' + e.message, 'error'); }
+      finally { button.disabled = false; }
+    };
+
+    window.closeOwnerCodeEditor = function() {
+      const modal = document.getElementById('owner-code-editor-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      document.getElementById('owner-code-entry').value = '';
+      document.getElementById('owner-game-source').value = '';
+      ownerCodeEditor = null;
+    };
+
     window.manageGameAccessCode = async function(gameId, gameTitle) {
       if(!canManageGames())return;
       const session=adminSession;
@@ -1267,10 +1382,10 @@
                 </button>
                 <button
                   type="button"
-                  onclick="playGame('${game.id}', true)"
-                  class="px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold transition cursor-pointer"
-                  title="Enter this game's access code"
-                ><i class="fa-solid fa-key mr-1"></i>Code</button>
+                  onclick="openOwnerCodeEditor('${game.id}')"
+                  class="px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold transition cursor-pointer"
+                  title="Enter the Owner Code to edit this game's source"
+                ><i class="fa-solid fa-code mr-1"></i>Edit Code</button>
               </div>
               ${adminControls}
             </div>
