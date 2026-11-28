@@ -1266,10 +1266,15 @@
       const clonePlayerDelete = clone.querySelector('#player-delete-game-btn');
       if (clonePlayerDelete) { clonePlayerDelete.classList.add('hidden'); clonePlayerDelete.classList.remove('flex'); }
 
-      ['#tab-locks-modal', '#game-save-modal', '#admin-auth-modal'].forEach(sel => {
+      ['#tab-locks-modal', '#game-save-modal', '#owner-code-editor-modal', '#admin-auth-modal'].forEach(sel => {
         const m = clone.querySelector(sel);
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       });
+
+      const cloneOwnerCode = clone.querySelector('#owner-code-entry');
+      if (cloneOwnerCode) cloneOwnerCode.value = '';
+      const cloneOwnerSource = clone.querySelector('#owner-game-source');
+      if (cloneOwnerSource) cloneOwnerSource.value = '';
 
       const cloneGameFrame = clone.querySelector('#game-sandbox-iframe');
       if (cloneGameFrame) cloneGameFrame.removeAttribute('srcdoc');
