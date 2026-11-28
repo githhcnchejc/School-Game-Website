@@ -165,3 +165,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Verified 4 unique 15-digit player IDs and source confidentiality grants. Existing counts unchanged: 1 game and 1 player save.
 - [ ] Browser/mobile UI and real Data API round-trip tests remain pending; no interactive browser was available.
 
+### Separate private creator testing area — 2026-11-27
+
+- [x] Added a dedicated Game Testing navigation tab/page with its own sandbox iframe.
+- [x] Added a private picker for the signed-in creator's saved drafts and Test actions in the draft list.
+- [x] Routed unsaved creator previews to Game Testing without adding drafts to the public Games Library.
+- [x] Confirmed the existing Games Library renderer does not reference creator draft records; inline JS/JSON syntax checks pass.
+- [ ] Browser/mobile visual regression test remains pending.
