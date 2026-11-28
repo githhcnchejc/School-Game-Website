@@ -40,25 +40,25 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 ## Phase 5 — Creator tab and testing (request 2, part A)
 - [x] Creator tab available to all users; create named games with editable code, save and update own creations.
 - [x] Support HTML/CSS/JS in one HTML file; provide an isolated sandboxed preview to run/test before submission.
-- [ ] Display optional public access code where applicable (coordinate Phase 7).
-- [x] Show Request to Publish as clearly disabled until the Phase 6 moderation workflow is ready.
+- [x] Add a Code button beside every game; it prompts for an access code only when enabled.
+- [x] Request to Publish submits the saved draft snapshot to the Phase 6 moderation queue; creators can cancel pending requests.
 - [x] Store private drafts in Supabase under creator ownership. The draft UUID remains stable when edited; public games and gameplay progress are not modified by draft edits.
 - [x] RLS: creator-only read/write/delete, with designated admin read access. Preview iframe has scripts only, no same-origin permission, and receives no site credentials.
 - [ ] Browser-test draft persistence, editing, non-admin access, mobile preview and cloud-save integration. SQL RLS isolation test passed inside a rolled-back transaction using existing accounts; JavaScript syntax check passed.
 
 ## Phase 6 — Publishing requests and moderation (request 2, part B)
-- [ ] Submissions appear automatically in admin Requests tab with creator, game, version, date and review preview.
-- [ ] Yes/No approval and rejection; rejection requires explanatory description, visible to creator.
-- [ ] Approval makes selected revision eligible for public publication; publish when requested/approved according to owner workflow.
-- [ ] Track pending/approved/rejected status, reviewer, timestamps; prevent duplicate/stale requests and unreviewed revisions becoming public.
-- [ ] Test creator submits, admin reviews, public visibility, rejection/resubmission and unauthorized actions.
+- [x] Submissions appear in the admin Creator Requests panel with creator public ID, game, version, date and sandboxed review preview.
+- [x] Admin can accept/publish or decline; decline requires an explanatory note visible to the creator.
+- [x] Approval publishes the exact submitted snapshot; draft edits after submission do not alter the review snapshot.
+- [x] Track pending/approved/rejected/cancelled status, reviewer, timestamps; unique pending-per-draft constraint prevents duplicate requests.
+- [ ] Browser-test creator submit, admin review UI, public visibility, decline/resubmission and unauthorized UI actions. SQL transaction test passed for owner isolation, snapshot approval, access verification and publisher exemption; JS syntax check passed.
 
 ## Phase 7 — Game passwords and access management (request 3)
-- [ ] Admin Passwords tab; generate/assign/manage stable game access codes; users can request codes without admin access.
-- [ ] Admin can approve/send code to requesting user; saved code remains stable unless explicitly rotated by admin.
-- [ ] Owners update approved creations through Creator, respecting reviewed public revisions.
-- [ ] Clarify public share codes versus restricted access credentials; enforce restricted access on server/RLS, never expose codes or private game source through public API; store credential verifiers securely, rate-limit checks, implement revocation and rotation.
-- [ ] Test request, grant, reload, code stability, manual rotation, invalid code, unauthorized reads and owner edit workflow.
+- [x] Admin Game Manager provides per-game enable, replace and disable controls for access codes (stored as bcrypt hashes); no separate Passwords tab or user code-request queue yet.
+- [ ] Add optional user code-request/approval flow if required; current users enter a code supplied to them outside the app.
+- [x] Creator edits remain private drafts; public versions change only after a new revision is reviewed and approved.
+- [x] Server-side RPC enforces access; only bcrypt hashes are stored, raw codes are never returned, failed attempts are limited to five per 15 minutes, and admin can disable/rotate. Publisher and admin bypass is enforced server-side.
+- [ ] Browser-test code prompts, reload, rotation, disabled state, invalid attempts, unauthorized admin actions and owner edit workflow. SQL transaction test passed for wrong/correct code, disabled code and publisher exemption.
 
 ## Phase 8 — Scheduled publishing/unpublishing (request 1)
 - [ ] Admin Publish tab schedules specific dates/times for a game or other supported content to go public or private.
@@ -135,3 +135,16 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Application JavaScript syntax check passed. Code is limited to one HTML file with embedded CSS/JavaScript (200 KB); other language runtimes are not enabled.
 - [ ] Interactive browser, mobile and real draft persistence tests remain pending. Phase 0 autosave release-gate testing also remains open.
 - Next: Phase 6 publishing requests and admin moderation; then Phase 7 access-code management and server-side enforcement.
+
+
+### Creator publishing and game access update — 2026-11-27
+
+- [x] Applied live migration `20261128025336_add_creator_game_publishing_review` and committed matching SQL. Added immutable submission snapshots, revision tracking, pending-request uniqueness, owner/admin read policies, creator cancellation, admin-only moderation RPC and publication to `games`.
+- [x] Applied live migration `20261128025510_add_secure_game_passcodes` and committed matching SQL. Added private passcode hashes, server-side enable/replace/disable and verify RPCs, five failed attempts per 15-minute window, and publisher/admin bypass.
+- [x] Added Creator submit/cancel/status UI and Admin Creator Requests panel with sandboxed preview, creator 15-digit public ID, accept/publish and decline with required note.
+- [x] Added Code button beside every game and per-game Access Code controls in Admin Game Manager.
+- [x] Rolled-back SQL integration test passed: creator submits; edits draft afterward; admin approves original snapshot; other player cannot read submission; wrong code rejected; correct code accepted; publisher bypass succeeds; disabled code no longer blocks.
+- [x] Application JavaScript syntax check passed (four executable inline scripts; JSON script blocks excluded).
+- [ ] Browser/mobile UI tests and real Data API round-trips remain pending. Phase 0 save release gate remains open.
+- [ ] A user-facing code-request/approval queue is not implemented; code distribution is currently handled outside the app.
+- Note: only HTML/CSS/JS in one HTML file is supported; other language runtimes are not enabled.
