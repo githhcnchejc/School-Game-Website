@@ -975,10 +975,11 @@
           button.textContent=String(row.public_id)+(row.user_id===ADMIN_UID?' (Admin)':'');
           button.onclick=()=>{document.getElementById('reset-user-id').value=String(row.public_id);};
           const details=document.createElement('div');details.className='mt-1 text-[11px] text-neutral-400';
+          const nameText=row.is_signed_in&&row.display_name?' as '+row.display_name:'';
           const connectionText=Number(row.account_connections)>0
             ? ' · '+row.account_connections+' shared account '+(Number(row.account_connections)===1?'connection':'connections')
             : '';
-          details.textContent=(row.is_signed_in?'Signed in':'Signed out')+connectionText+' · '+(row.is_viewing?'Viewing website now':'Not viewing website');
+          details.textContent=(row.is_signed_in?'Signed in'+nameText:'Signed out')+connectionText+' · '+(row.is_viewing?'Viewing website now':'Not viewing website');
           card.append(button,details);list.appendChild(card);
         }
         playerListOffset+=rows.length;
