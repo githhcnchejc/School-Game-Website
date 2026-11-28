@@ -390,6 +390,7 @@
           <p class="text-[11px] text-neutral-500">Currently supported: one HTML file with embedded CSS and JavaScript, up to 200 KB. Other languages need a separate safe runtime and are not enabled yet. Published games must use the DevHub cloud-save bridge for progress persistence; see templates/game-with-autosave.html.</p>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="creatorPreview()" class="px-3 py-2 rounded-md bg-[#2563eb] hover:bg-blue-500 text-white text-xs font-semibold">Preview Game</button>
+            <button type="button" onclick="creatorCopyCodeForReview()" class="px-3 py-2 rounded-md bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-semibold">Copy Code for Save Review</button>
             <button type="button" id="creator-save-btn" onclick="creatorSaveDraft()" class="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Save Draft</button>
             <button type="button" onclick="creatorNewDraft()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Clear</button>
           </div>
@@ -897,6 +898,25 @@
       reader.onload=()=>{document.getElementById('creator-code').value=String(reader.result||'');if(!document.getElementById('creator-title').value.trim())document.getElementById('creator-title').value=file.name.replace(/\.[^/.]+$/,'');creatorStatus('Loaded '+file.name+'. Preview before saving.');};
       reader.onerror=()=>creatorStatus('Could not read that file.',true);
       reader.readAsText(file);
+    };
+    window.creatorCopyCodeForReview = async function() {
+      const code=document.getElementById('creator-code').value;
+      if(!code.trim()){creatorStatus('Add your complete HTML game code before copying it for review.',true);return;}
+      if(code.length>200000){creatorStatus('Game code must be 200 KB or smaller.',true);return;}
+      try {
+        if(navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          const helper=document.createElement('textarea');
+          helper.value=code;helper.setAttribute('readonly','');helper.style.position='fixed';helper.style.opacity='0';
+          document.body.appendChild(helper);helper.select();
+          const copied=document.execCommand('copy');helper.remove();
+          if(!copied)throw new Error('Clipboard access was blocked. Select and copy the code from the editor instead.');
+        }
+        creatorStatus('Code copied. Paste it into ChatGPT and ask for the YES/NO individual cloud-save compatibility review.');
+      } catch(e) {
+        creatorStatus(e.message||'Could not copy the code. Select and copy it from the editor instead.',true);
+      }
     };
     window.creatorPreview = function() {
       const code=document.getElementById('creator-code').value;
