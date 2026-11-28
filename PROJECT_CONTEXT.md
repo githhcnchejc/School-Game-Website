@@ -516,3 +516,16 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Cleared Monster Tale's previously written GitHub Pages image URL because the static-file approach was not wanted; its image field is blank until an administrator uploads the cover through the editor. Removed the temporary static asset from the repository. No game source or player save data changed.
 - Frontend commit: f6620e5a74eef10cefa3714ba304fca6679396e1. Temporary asset cleanup commit: 1f3cb63d9839c9c05d94681950c71d1b461dd43f. Storage policy migration commit: 6a806b60f23b49b3633c6d27cc3de279502379ef.
 - Validation: both executable inline JavaScript blocks pass V8 syntax compilation; no duplicate HTML IDs; verified the Storage bucket settings and resulting admin-only policy; verified Monster Tale image_url is blank and the temporary asset reference is absent. Real browser upload and visual rendering have not yet been tested.
+
+
+## 2026-11-28 — GTA Playground / Vice Horizon Kenney garage (development only)
+
+- Identified the requested game: `public.games.id = game_neon_dodge`, database title `GTA PLAYGROUND`, embedded game title `VICE HORIZON: NEON DRIVE`. These are the same game.
+- Created a development-only source snapshot at `games/gta-playground-vice-horizon.html` on the `development` branch. It adds an in-game Garage button and `G` shortcut, a responsive vehicle picker, and 22 Kenney Car Kit vehicle choices (sports cars, sedans, SUVs, vans, trucks, emergency/service vehicles, and karts).
+- Vehicle models load as GLB from Kenney's official Car Kit 3.1 archive using Three.js GLTFLoader and JSZip. The kit's shared `Textures/colormap.png` is embedded into each GLB in memory before parsing so the models do not depend on a separate texture URL. A procedural car remains as a fallback if the archive/model cannot load.
+- Added `selectedCar` to the existing game progress snapshot and restore flow, preserving the existing DevHub cloud save/load/force-save adapter. Selecting a vehicle therefore becomes part of the player's normal autosaved game progress.
+- The uploaded ZIP was inspected locally: 268 archive entries, GLB models in `Models/GLB format/`, and the included Kenney CC0 1.0 license. The uploaded archive SHA-256 is `fac7dacac5c7874348cf19729af3ef205f3d366493edaf0a827d93f4fdf3d0c4`.
+- Commits on `development`: `728bd0344e86fce6e64895d6d078df628a55c91d` (garage and source snapshot), `452dbd0de02676930ee63445ebf23b27743dad59` (external texture embedding).
+- Static verification: fetched the committed file back; the inline JavaScript passes V8 syntax compilation; no duplicate HTML IDs; confirmed the game still contains `devhub:load`, `devhub:force-save`, and selected-car snapshot data.
+- Not yet verified: browser launch, cross-origin download/CORS from Kenney, visual GLB orientation/scale, actual car selection while driving/on foot, mobile layout, or cloud-save restore round-trip for a changed car. The source snapshot is not wired into the live site's Supabase game row; no Supabase data, live game source, other game, `main` branch, or deployment was changed.
+- Next: preview this development source in a browser, test the archive request and all garage flows, then only after approval decide whether/how to apply it to the live game.
