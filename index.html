@@ -1461,7 +1461,7 @@
     }
 
     function gameFromRow(row) {
-      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code, published: row.published !== false };
+      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code, published: row.published !== false, creator_id: row.creator_id || null };
     }
 
     function validGame(game) {
@@ -1481,7 +1481,7 @@
       let shouldImport = false;
       try {
         let data;
-        const fields='id,title,image_url,description,code';
+        const fields='id,title,image_url,description,code,creator_id';
         try{
           data=await supabaseRequest('/rest/v1/games?select='+fields+',published&published=eq.true&order=id.asc');
           publicationSchema=true;
@@ -1583,6 +1583,7 @@
             b.onclick = action; actions.appendChild(b);
           }
           if (published) {
+            button('Access Code', () => manageGameAccessCode(game.id,game.title), 'bg-indigo-700');
             button('Edit', () => editGameById(game.id), 'bg-[#374151]');
             button('Unpublish', () => unpublishGame(game.id), 'bg-[#374151]');
             button('Delete', () => deleteGameById(game.id), 'bg-rose-600');
@@ -1596,6 +1597,31 @@
       }
       list.replaceChildren(group('Published', sharedGames, true), group('Unpublished', draftsToShow, false));
     }
+
+    window.manageGameAccessCode = async function(gameId, gameTitle) {
+      if(!canManageGames())return;
+      const session=adminSession;
+      try {
+        const current=await supabaseRequest('/rest/v1/rpc/get_game_access_enabled','POST',{target_game_id:gameId},session.token);
+        if(current===true) {
+          const action=window.prompt('Access code is enabled for "'+gameTitle+'". Type DISABLE to turn it off, or enter a new code (4–32 characters) to replace it.');
+          if(action===null)return;
+          if(action.trim().toUpperCase()==='DISABLE') {
+            await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,new_passcode:null,enable_access:false},session.token);
+            showToast('Game access code disabled.','success');return;
+          }
+          if(action.length<4||action.length>32){showToast('Passcodes must be 4 to 32 characters.','error');return;}
+          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,new_passcode:action,enable_access:true},session.token);
+          showToast('Game access code updated.','success');
+        } else {
+          const code=window.prompt('Set a 4–32 character access code for "'+gameTitle+'". Leave blank to cancel.');
+          if(code===null||code==='')return;
+          if(code.length<4||code.length>32){showToast('Passcodes must be 4 to 32 characters.','error');return;}
+          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,new_passcode:code,enable_access:true},session.token);
+          showToast('Game access code enabled.','success');
+        }
+      } catch(e) { showToast('Could not update game access: '+e.message,'error'); }
+    };
 
     window.publishSavedGame = async function (id) {
       if(!canManageGames()||gamesWriting||!gamesLoaded)return;
@@ -1765,14 +1791,22 @@
               <p class="text-xs text-[#a3a3a3] mt-1 line-clamp-2">${escapeHtml(game.description || 'HTML5 Web Game')}</p>
             </div>
             <div class="space-y-2">
-              <button
-                type="button"
-                onclick="playGame('${game.id}')"
-                class="w-full py-2 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <i class="fa-solid fa-play"></i>
-                <span>Play Now</span>
-              </button>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  onclick="playGame('${game.id}')"
+                  class="flex-1 py-2 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-play"></i>
+                  <span>Play Now</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="playGame('${game.id}', true)"
+                  class="px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold transition cursor-pointer"
+                  title="Enter this game's access code"
+                ><i class="fa-solid fa-key mr-1"></i>Code</button>
+              </div>
               ${adminControls}
             </div>
           </div>
@@ -1780,7 +1814,7 @@
       }).join('');
     }
 
-    window.playGame = function (gameId) {
+    window.playGame = async function (gameId, requestCode = false) {
       const config = getAppConfig();
       const tabLock = config.tabLocks['games'];
       const now = Date.now();
@@ -1792,6 +1826,19 @@
       const games = getAllGames();
       const game = games.find(g => g.id === gameId);
       if (!game) return;
+      try {
+        const session = await playerIdentity();
+        const enabled = await supabaseRequest('/rest/v1/rpc/get_game_access_enabled','POST',{target_game_id:gameId},session.token);
+        if (enabled === true || requestCode) {
+          const supplied = window.prompt('Enter the access code for "' + game.title + '".');
+          if (supplied === null) return;
+          const allowed = await supabaseRequest('/rest/v1/rpc/verify_game_access_code','POST',{target_game_id:gameId,supplied_passcode:supplied},session.token);
+          if (allowed !== true) { showToast('Incorrect code or too many attempts. Try again in 15 minutes.','error'); return; }
+        }
+      } catch(e) {
+        showToast('Could not verify game access: '+e.message,'error');
+        return;
+      }
 
       activeGame = localRestores.get(gameId) || game;
       document.getElementById('playing-game-title').textContent = activeGame.title;
