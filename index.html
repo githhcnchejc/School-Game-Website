@@ -372,6 +372,7 @@
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
         <button type="button" id="manager-games-tab" onclick="switchManagerTab('games')" class="px-3 py-2 rounded-md bg-blue-600 text-white text-xs font-semibold">Games</button>
+        <button type="button" id="manager-add-game-btn" onclick="addNewGame()" class="px-3 py-2 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">+ Add Game</button>
         <button type="button" id="manager-admin-tab" onclick="switchManagerTab('admin')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Admin Panel</button>
         <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="hidden px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
         <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
@@ -1634,6 +1635,7 @@
       const showAnnouncements = tab === 'announcements', showAdmin = tab === 'admin', showInformation = tab === 'information';
       const showOtherPanel = showAnnouncements || showAdmin || showInformation;
       document.getElementById('manager-games-list')?.classList.toggle('hidden', showOtherPanel);
+      document.getElementById('manager-add-game-btn')?.classList.toggle('hidden', tab !== 'games');
       document.getElementById('manager-announcements-panel')?.classList.toggle('hidden', !showAnnouncements);
       document.getElementById('manager-admin-panel')?.classList.toggle('hidden', !showAdmin);
       document.getElementById('manager-information-panel')?.classList.toggle('hidden', !showInformation);
@@ -1731,18 +1733,10 @@
       if (!gamesLoaded) { list.textContent = gamesLoadError ? 'Library error: ' + gamesLoadError : 'Connecting to the shared game library…'; return; }
       const section = document.createElement('section');
       section.className = 'space-y-3';
-      const top = document.createElement('div');
-      top.className = 'flex flex-wrap items-center justify-between gap-3';
       const heading = document.createElement('h2');
       heading.className = 'font-bold text-base';
       heading.textContent = 'Published games (' + sharedGames.length + ')';
-      const add = document.createElement('button');
-      add.type = 'button';
-      add.textContent = '+ Add Game';
-      add.className = 'px-4 py-2 rounded-md text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-600';
-      add.onclick = () => addNewGame();
-      top.append(heading, add);
-      section.appendChild(top);
+      section.appendChild(heading);
       if (!sharedGames.length) {
         const empty = document.createElement('p');
         empty.className = 'text-sm text-neutral-400';
@@ -2088,18 +2082,6 @@
           : '<p class="text-sm text-neutral-400 p-4">Connecting to the shared game library...</p>';
         return;
       }
-      const emptyGameSlot = `
-        <div class="bg-[#1e1e1e] border border-dashed border-[#3b82f6]/50 rounded-xl p-4 flex flex-col justify-center items-center gap-3 min-h-[230px] text-center" role="group" aria-label="Empty game slot">
-          <div class="w-16 h-16 rounded-xl bg-[#121212] border border-[#333] flex items-center justify-center">
-            <i class="fa-solid fa-plus text-2xl text-[#3b82f6]" aria-hidden="true"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-sm sm:text-base text-white">Empty Game Slot</h3>
-            <p class="text-xs text-[#a3a3a3] mt-1">Reserved for your next game.</p>
-          </div>
-        </div>
-      `;
-
       if (games.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full flex flex-col items-center justify-center py-10 text-center bg-[#181818] border border-dashed border-[#333] rounded-xl p-6">
@@ -2107,7 +2089,6 @@
             <h3 class="text-base font-bold text-white">No Games Added Yet</h3>
             <p class="text-xs text-[#a3a3a3] max-w-md mt-1">There are no published games available right now.</p>
           </div>
-          ${emptyGameSlot}
         `;
         return;
       }
@@ -2158,7 +2139,7 @@
             </div>
           </div>
         `;
-      }).join('') + emptyGameSlot;
+      }).join('');
     }
 
     window.playGame = async function (gameId, requestCode = false) {
