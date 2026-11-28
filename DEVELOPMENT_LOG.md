@@ -185,3 +185,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Commit: `9c7169fc4324a9caec51ae3cb684f3ce187243c9`.
 - Verification: fetched the committed file back from `main`; confirmed one initializer and seven references; all three inline JavaScript blocks passed syntax compilation. No Supabase schema or data, game source, game metadata, or player saves were modified.
 - Browser/mobile reproduction test and deployed revision check remain pending.
+
+
+## 2026-11-27 — Game last-updated display
+
+- Added `source_updated_at` to `public.games`, with a private trigger that updates it using `clock_timestamp()` only when `code` changes. Applied migrations `20261128041456_add_game_source_last_updated_timestamp` and `20261128041533_use_wall_clock_for_game_source_updates` to project `pqlywqqkdawrpxabnfmt` and committed matching migration files on `main`.
+- Updated the Games Library fetch/model and rendered `Last updated: <localized date/time>` directly above each game's Play Now button.
+- Verification: synthetic test game inserted, source updated, timestamp advancement asserted, and synthetic row deleted; frontend read-back confirmed timestamp mapping and both REST select paths; all three inline JavaScript blocks compiled successfully. No actual game rows or player save records were modified.
+- Existing games' first timestamp is the tracking-start baseline because no historical source-edit timestamp existed. New edits are accurately timestamped.
+- Browser/mobile UI verification and deployment status remain unverified.
