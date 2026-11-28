@@ -1480,14 +1480,14 @@
       let shouldImport = false;
       try {
         let data;
-        const fields='id,title,image_url,description,code,creator_id';
+        const fields='id,title,image_url,description,published';
         try{
-          data=await supabaseRequest('/rest/v1/games?select='+fields+',published&published=eq.true&order=id.asc');
+          data=await supabaseRequest('/rest/v1/games?select='+fields+'&published=eq.true&order=id.asc');
           publicationSchema=true;
         }catch(e){
           if(e.status!==400)throw e;
           publicationSchema=false;
-          data=await supabaseRequest('/rest/v1/games?select='+fields+'&order=id.asc');
+          data=await supabaseRequest('/rest/v1/games?select=id,title,image_url,description&order=id.asc');
         }
         if (!Array.isArray(data)) throw new Error('Invalid game library response');
         if (revision !== gamesRevision) return false;
@@ -1496,10 +1496,17 @@
         sharedGames=next;gamesLoaded=true;
         if(canManageGames()&&publicationSchema){
           const token=adminSession.token;
-          const drafts=await supabaseRequest('/rest/v1/games?select='+fields+',published&published=eq.false&order=id.asc','GET',undefined,token);
+          const drafts=await supabaseRequest('/rest/v1/games?select='+fields+'&published=eq.false&order=id.asc','GET',undefined,token);
           if(revision!==gamesRevision)return false;
           if(canManageGames()&&adminSession.token===token){
-            const nextDrafts=drafts.map(gameFromRow).filter(validGame);
+            const nextDrafts=[];
+            for(const row of drafts){
+              const draft=gameFromRow(row);
+              const source=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:draft.id,access_code:null},token);
+              if(!source?.ok)throw new Error(source?.error||'Unable to load a private game source.');
+              draft.code=source.code;
+              nextDrafts.push(draft);
+            }
             changed=changed||!draftLoaded||JSON.stringify(draftGames)!==JSON.stringify(nextDrafts);
             draftGames=nextDrafts;draftLoaded=true;
             if(!legacySyncAttempted){legacySyncAttempted=true;shouldImport=true;}
