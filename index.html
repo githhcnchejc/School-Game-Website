@@ -1845,18 +1845,11 @@
       if (!game) return;
       try {
         const session = await playerIdentity();
-        let result;
-        if(requestCode){
-          const supplied=window.prompt('Enter the access code for "'+game.title+'". Leave blank if no code is required.');
+        let result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
+        if(result?.requires_code){
+          const supplied=window.prompt('Enter the access code for "'+game.title+'".');
           if(supplied===null)return;
           result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
-        }else{
-          result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
-          if(result?.requires_code){
-            const supplied=window.prompt('Enter the access code for "'+game.title+'".');
-            if(supplied===null)return;
-            result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
-          }
         }
         if(!result?.ok){showToast(result?.requires_code?'An access code is required.':(result?.error||'This game could not be opened.'),'error');return;}
         const restored=localRestores.get(gameId);
