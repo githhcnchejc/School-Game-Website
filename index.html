@@ -1441,7 +1441,7 @@
       let publishedSource;
       try { publishedSource = window.buildGameSourceDocument(language, source); }
       catch (e) { showToast(e.message, 'error'); return; }
-      if (publishedSource.length > 200000) { showToast('The generated game package exceeds the current 200 KB source limit. Shorten the code or use HTML/JavaScript.', 'error'); return; }
+      if (publishedSource.length > 200000) { showToast('The generated game package exceeds the current 200 KB source limit. Shorten the source code to fit.', 'error'); return; }
       const button = document.getElementById('owner-code-save-btn');
       const status = document.getElementById('owner-code-editor-status');
       button.disabled = true; status.textContent = 'Saving updated game source…';
