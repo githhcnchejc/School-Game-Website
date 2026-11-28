@@ -29,3 +29,5 @@ Hunter prefers working on main. Do not create new development branches unless ex
 - A player entering an existing username must pass server-side verification before their auth UUID is mapped to that account's save owner. All game progress reads, generation checks and writes must resolve through the trusted account-owner mapping.
 - Leaving a shared account removes only that membership mapping; never delete either player's original profile or saved data. A member changing their nickname leaves the shared account first.
 - Numeric credentials are low-entropy: enforce per-username throttling and do not describe them as equivalent to strong passwords.
+
+- Shared account owners may rename their shared username from Profile without exposing or changing the password. When an admin resets a shared member, reset only the shared owner’s save rows; preserve the member’s separate pre-existing personal saves.
