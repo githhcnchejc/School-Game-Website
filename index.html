@@ -495,6 +495,9 @@
         </div>
         <div id="owner-code-source-panel" class="hidden space-y-3">
           <p id="owner-code-editor-description" class="text-xs text-neutral-400"></p>
+          <label for="owner-game-announcement" class="block text-xs font-semibold text-neutral-300">Game Announcement (optional)</label>
+          <textarea id="owner-game-announcement" maxlength="500" rows="3" placeholder="Example: New update! Added two levels and fixed the scoreboard." class="w-full px-3 py-2.5 rounded bg-[#090909] border border-[#444] text-white text-sm" style="resize:vertical"></textarea>
+          <p class="text-[11px] text-neutral-500">This message appears above the game's picture in the Games Library. Maximum 500 characters.</p>
           <textarea id="owner-game-source" maxlength="200000" spellcheck="false" rows="18" class="w-full min-h-[55vh] px-3 py-3 rounded bg-[#090909] border border-[#444] text-emerald-200 font-mono text-xs" style="resize:vertical"></textarea>
           <p class="text-[11px] text-neutral-500">HTML, CSS and JavaScript in one file. Maximum 200 KB. Saving replaces the published source for this game; the game ID and player save records stay the same.</p>
         </div>
@@ -1060,7 +1063,7 @@
     let sharedGames = [], gamesLoaded = false, gamesReading = false, gamesWriting = false, gamesRevision = 0, gamesLoadError = null;
     function getAllGames() { return sharedGames; }
     function gameFromRow(row) {
-      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '', sourceUpdatedAt: row.source_updated_at || null };
+      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '', sourceUpdatedAt: row.source_updated_at || null, announcement: row.game_announcement || '' };
     }
     function validGame(game) {
       return game && typeof game.id === 'string' && /^[A-Za-z0-9_-]+$/.test(game.id) &&
@@ -1075,10 +1078,10 @@
       try {
         let data;
         try {
-          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,published,source_updated_at&published=eq.true&order=id.asc');
+          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,published,source_updated_at,game_announcement&published=eq.true&order=id.asc');
         } catch (e) {
           if (e.status !== 400) throw e;
-          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,source_updated_at&order=id.asc');
+          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,source_updated_at,game_announcement&order=id.asc');
         }
         if (!Array.isArray(data)) throw new Error('Invalid game library response');
         if (revision !== gamesRevision) return false;
@@ -1156,6 +1159,7 @@
       document.getElementById('owner-code-editor-title').textContent = 'Edit Code: ' + game.title;
       document.getElementById('owner-code-entry').value = '';
       document.getElementById('owner-game-source').value = '';
+      document.getElementById('owner-game-announcement').value = '';
       document.getElementById('owner-code-entry-panel').classList.remove('hidden');
       document.getElementById('owner-code-source-panel').classList.add('hidden');
       document.getElementById('owner-code-save-btn').classList.add('hidden');
@@ -1178,6 +1182,7 @@
         if (!result?.ok) throw new Error(result?.error || 'Could not unlock the editor.');
         ownerCodeEditor.ownerCode = code;
         document.getElementById('owner-game-source').value = result.code || '';
+        document.getElementById('owner-game-announcement').value = result.announcement || '';
         document.getElementById('owner-code-editor-description').textContent = 'Editing ' + ownerCodeEditor.title + '. Save to replace the currently published source.';
         document.getElementById('owner-code-entry-panel').classList.add('hidden');
         document.getElementById('owner-code-source-panel').classList.remove('hidden');
@@ -1190,6 +1195,8 @@
     window.saveOwnerCodeEdits = async function() {
       if (!ownerCodeEditor?.ownerCode) return;
       const source = document.getElementById('owner-game-source').value;
+      const announcement = document.getElementById('owner-game-announcement').value;
+      if (announcement.length > 500) { showToast('Announcement must be 500 characters or less.', 'error'); return; }
       if (!source.trim()) { showToast('Game source cannot be empty.', 'error'); return; }
       if (source.length > 200000) { showToast('Game source must be 200,000 characters or less.', 'error'); return; }
       const button = document.getElementById('owner-code-save-btn');
@@ -1197,11 +1204,14 @@
       button.disabled = true; status.textContent = 'Saving updated game source…';
       try {
         const session = await playerIdentity();
-        const result = await supabaseRequest('/rest/v1/rpc/update_game_source_with_owner_code', 'POST',
-          {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: source}, session.token);
+        const result = await supabaseRequest('/rest/v1/rpc/update_game_content_with_owner_code', 'POST',
+          {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: source, new_announcement: announcement}, session.token);
         if (!result?.ok) throw new Error(result?.error || 'Game source was not updated.');
         const gameId = ownerCodeEditor.gameId;
         window.localRestores.delete(gameId);
+        const savedGame = sharedGames.find(g => g.id === gameId);
+        if (savedGame) savedGame.announcement = announcement;
+        renderGamesGrid();
         if (activeGame?.id === gameId) {
           activeGame = {...activeGame, code: source};
           document.getElementById('game-sandbox-iframe').srcdoc = source;
@@ -1218,6 +1228,7 @@
       modal.classList.add('hidden'); modal.classList.remove('flex');
       document.getElementById('owner-code-entry').value = '';
       document.getElementById('owner-game-source').value = '';
+      document.getElementById('owner-game-announcement').value = '';
       ownerCodeEditor = null;
     };
 
@@ -1382,6 +1393,7 @@
         return `
           <div class="bg-[#1e1e1e] border border-[#333] hover:border-[#3b82f6]/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow-lg">
             <div>
+              ${game.announcement ? `<div class="mb-2.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2"><p class="text-[10px] font-bold uppercase tracking-wide text-blue-300 mb-1">Game Announcement</p><p class="text-xs text-neutral-200 whitespace-pre-wrap break-words">${escapeHtml(game.announcement)}</p></div>` : ''}
               ${thumbnail}
               <h3 class="font-bold text-sm sm:text-base text-white line-clamp-1">${escapeHtml(game.title)}</h3>
               <p class="text-xs text-[#a3a3a3] mt-1 line-clamp-2">${escapeHtml(game.description || 'HTML5 Web Game')}</p>
