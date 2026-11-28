@@ -390,3 +390,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Weapons remain fictional sci-fi energy equipment rather than real-world firearm replicas.
 - Source commit `4b9239690353684c32c2c6f546505368c325394b`; published Supabase row readback confirmed `published=true` and updated source length 20,617 bytes. Inline JavaScript syntax check passed.
 - Not yet verified: real browser playthrough, pointer-lock behavior, iOS touch feel, visual quality at multiple screen sizes, cloud save roundtrip and deployment/cache refresh. This remains a single-player bot game.
+
+
+## Gunfire Slayers availability hotfix — 2026-11-28
+- User reported the first-person rebuild had largely nonresponsive buttons. Inspection found the Play button was disabled when the cloud-save handshake timed out or failed, making gameplay unavailable whenever the save service did not respond.
+- Hotfix: cloud-save failure now leaves Play enabled and permits a local-only match; save attempts are blocked and Force Save reports that cloud save is unavailable. Automatic load retries stop after local play begins, avoiding overwriting the in-session career stats with a later cloud restore.
+- Commit `adfb2652f01f5cf443a1bb72a11f83c31a97abec`; inline JS syntax check passed; Supabase readback confirmed the published `game_gunfire_slayers` source is 20,903 characters.
+- This is a resilience fix, not proof that the cloud-save handshake is healthy. Real browser/iPhone button testing and save roundtrip remain unverified. Local-only match progress is not persisted across reloads.
