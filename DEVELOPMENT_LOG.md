@@ -211,3 +211,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Applied Supabase migration `20261128042234_add_per_game_announcements`; committed migration SQL in `supabase/migrations/20261128042234_add_per_game_announcements.sql` (commit `18da4bc53c674cadfa2cc6fed88d300db8521471`). Frontend commit `8151bc4fc76c8a772c31f7945023f824fa8ecc12`.
 - Tests: transaction-scoped synthetic announcement write/read succeeded and rolled back; authenticated/anon RPC privileges verified (auth allowed, anon denied); all three inline JS blocks compile. No real game or player save records changed.
 - Browser/mobile visual testing remains pending.
+
+
+## 2026-11-28 — Settings menu and unique player nicknames
+
+- Added a Settings menu on the left side of the top navigation. Profile opens a nickname editor; Other Profiles appears only while the admin panel is unlocked.
+- Added nickname and nickname-change timestamp fields to `player_profiles`. Nicknames are trimmed, 2–20 characters, limited to letters/numbers/spaces/underscore/hyphen, and globally unique case-insensitively. Players can change their own nickname once every 24 hours. The admin can search profiles and edit other players' nicknames from Settings → Other Profiles.
+- Added secured RPCs: `set_player_nickname` validates caller ownership or the designated admin UID and enforces the 24-hour self-change cooldown; `get_player_nicknames` returns only public IDs and nicknames via an invoker wrapper and private helper. Direct nickname table writes were not granted.
+- Applied migration `20261128130238_add_unique_player_nicknames`; migration SQL committed at `supabase/migrations/20261128130238_add_unique_player_nicknames.sql`. Migration file commit `61ea3f2d7e423ed18c1b29f03a524edc80963314`; provisional file removed in `15ef7e0f3653be8b20244313ee58c2c12cf46ba4`. Frontend commits `72fd1bcbce0584fe6a6cb61b8c98cc9ade1ed308` and `1caaffc55408f4ac640a04dc14c7d8bf7b606e3b`.
+- Tests: all inline scripts compiled; function privilege checks passed (authenticated only); rollback-only admin call showed first update succeeds and immediate second update is denied by cooldown; transaction rolled back; case-insensitive duplicate was rejected by a temporary unique-index probe. Verified admin profile remained unchanged and no profiles currently have nicknames. No player save records were touched.
+- Security advisor no longer reports the public nickname listing as an exposed SECURITY DEFINER function. Existing unrelated advisor findings remain unchanged.
+- Browser/mobile visual testing is still pending.
