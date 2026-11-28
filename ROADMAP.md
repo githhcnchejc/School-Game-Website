@@ -172,3 +172,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Routed unsaved creator previews to Game Testing without adding drafts to the public Games Library.
 - [x] Confirmed the existing Games Library renderer does not reference creator draft records; inline JS/JSON syntax checks pass.
 - [ ] Browser/mobile visual regression test remains pending.
+
+
+### Creator save-compatibility review affordance — 2026-11-27
+
+- [x] Added Creator button to copy the full current HTML source for a manual ChatGPT save-compatibility review, with clipboard fallback and visible errors.
+- [x] Kept the existing publish submission snapshot and admin review queue unchanged; no checkbox or schema change.
+- [ ] Test clipboard behavior in supported browsers and mobile.
+- [ ] Paste an actual creator game into review and verify its save adapter before declaring compatibility. Phase 0 browser persistence checks remain open.
