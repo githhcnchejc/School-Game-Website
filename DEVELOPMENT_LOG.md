@@ -274,3 +274,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Existing 200,000-character RPC/source limit remains. The Supabase project is on the Free plan and has a 50 MB per-file upload cap; the requested 1 GB per-game package support is not enabled. A proper package upload/storage redesign and plan upgrade are still needed.
 - Commits: `d2437bfd4b4673b7739f1f28436896a6526ace12`, `f4ec178ab67dc3aaf72c2aa1a646886c7c59edc8`, `fa89a44740a372b4f79871675292905585ac6252`, `d9908eaeb6ec648b327413a73bfa6da25d0e664b`.
 - Validation performed: generated source/metadata round-trip checks for all four new language formats; generated inline JavaScript syntax checks passed for JavaScript, TypeScript and Python wrappers; current index inline-script syntax scan found no errors. Lua runtime execution, CDN availability, full browser gameplay, autosave roundtrip and live deployment/cache refresh were not tested.
+
+
+## 2026-11-28 — Player account sign-in investigation (incomplete)
+- User requirements: unique username (3–15 characters) and numeric passcode (5–15 digits), with Sign In / Sign Out and cross-device access.
+- Inspected the current player identity flow. The site creates anonymous Supabase Auth users and persists their refresh session in browser localStorage; this explains why a new device receives a different player identity.
+- Designed an in-place account-claim flow so a current anonymous Auth user keeps the same UUID, existing player profile, and all `player_game_data` rows. Username is normalized case-insensitively and mapped to a synthetic Auth email; passcodes are submitted only to Supabase Auth and are not stored in application tables or source.
+- Added server-side function source at `supabase/functions/claim-player-account/index.ts` in commit `e9d36c08f437c10aa1920d665c77ef926a8c3e31`. Deployment to the Supabase project was blocked by the tool safety checks. No Edge Function is active, and no frontend account UI or auth behavior has been changed.
+- No database schema, Auth settings, player profiles, or player save rows were changed. No live player data was modified.
+- Tests: source inspection only. No account registration, login, logout, cross-device restore, or browser test has been performed.
+- Blocker / next step: make the account-claim function deployable through an approved path, then wire the UI and test registration of an existing guest account, sign out/in on a second browser, and verify the same UUID and saved-game rows remain accessible.
+- Security note: numeric-only passcodes are weaker than conventional passwords, especially at the 5-digit minimum. Supabase Auth should enforce its login rate limits; encourage players to choose 8–15 digits where possible.
