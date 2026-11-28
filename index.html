@@ -749,7 +749,7 @@
     let currentProfilePublicId = null, sharedAccountState = null;
     function showPlayerIdentity(message) {
       const el = document.getElementById('visitor-id-display');
-      const publicId = canManageGames() ? adminPublicId : visitorPublicId;
+      const publicId = canManageGames() ? (adminPublicId || visitorPublicId) : visitorPublicId;
       const nickname = sharedAccountState?.username || nicknameByPublicId.get(String(publicId || ''));
       if (el) el.textContent = message || ((nickname ? nickname + ' · ' : '') + 'Account ID: ' + (publicId || 'connecting…'));
       const copy = document.getElementById('copy-player-id-btn');
