@@ -257,3 +257,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Fictional sci-fi energy equipment only; not a real-world firearm replica.
 - Commit `4b9239690353684c32c2c6f546505368c325394b`. Inline JS syntax check passed. Supabase readback confirmed `game_gunfire_slayers` remains published with 20,617-character source.
 - No real browser or device playtest has been performed. Pointer lock, touch controls, visual fidelity, performance, save roundtrip and live deployment/cache behavior remain to be checked.
+
+
+## 2026-11-28 — Gunfire Slayers availability hotfix
+- Investigated report that nearly all buttons were unresponsive. The Play button was explicitly disabled in the cloud-load failure handler; `start()` also refused to begin unless cloud loading had succeeded. Thus a save-service timeout could make the main gameplay action unusable.
+- Changed failure behavior to keep Play enabled in local-only mode, prevent cloud writes until a valid load/generation exists, and stop automatic load retries after local play starts so a late response cannot overwrite in-session stats.
+- Commit `adfb2652f01f5cf443a1bb72a11f83c31a97abec`. Inline JavaScript syntax validation passed. Published Supabase row readback: `published=true`, source length 20,903 characters.
+- Not yet verified on a real browser/device. This hotfix does not establish that every control works or that cloud saves work; local-only progress is session-only.
