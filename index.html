@@ -934,7 +934,6 @@
 
     let activeGame = null;
     let adminUnlocked = false;
-    let editingGameId = null;
 
     window.toggleAdminMode = function () {
       if (adminUnlocked) {
@@ -1027,8 +1026,6 @@
     }
 
     let sharedGames = [], gamesLoaded = false, gamesReading = false, gamesWriting = false, gamesRevision = 0;
-    let activeGame = null, adminUnlocked = false;
-
     function getAllGames() { return sharedGames; }
     function gameFromRow(row) {
       return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '' };
