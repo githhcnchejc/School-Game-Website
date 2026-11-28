@@ -739,8 +739,10 @@
 
     const PLAYER_SESSION_KEY = 'devhub_player_session_v1';
     const ADMIN_AUTO_PANEL_KEY='devhub_admin_auto_panel_v1';
+    const ADMIN_SESSION_KEY='devhub_admin_session_v1';
     function adminAutoPanelEnabled(){try{return localStorage.getItem(ADMIN_AUTO_PANEL_KEY)==='true';}catch{return false;}}
-    window.setAdminAutoPanel=function(enabled){try{localStorage.setItem(ADMIN_AUTO_PANEL_KEY,enabled?'true':'false');}catch{};const el=document.getElementById('admin-auto-panel-toggle');if(el)el.checked=!!enabled;};
+    function persistAdminSession(session){try{if(adminAutoPanelEnabled()&&session?.refresh)localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify(session));}catch{}}
+    window.setAdminAutoPanel=function(enabled){try{localStorage.setItem(ADMIN_AUTO_PANEL_KEY,enabled?'true':'false');if(!enabled)localStorage.removeItem(ADMIN_SESSION_KEY);else if(adminUnlocked)persistAdminSession(adminSession);}catch{};const el=document.getElementById('admin-auto-panel-toggle');if(el)el.checked=!!enabled;};
     let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
     let visitorPublicId = null, adminPublicId = null;
     let playerListOffset = 0, playerListLoading = false, resetPending = false, playerListRefreshTimer = null;
@@ -830,7 +832,10 @@
           showPlayerIdentity();
           try { await registerPlayer(visitorSession); startPresenceHeartbeat(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
           startSiteAnnouncementRealtime(visitorSession);
-          if(adminAutoPanelEnabled()) await tryUnlockAdminFromCurrentIdentity(visitorSession,false);
+          if(adminAutoPanelEnabled()){
+            const restored=await restoreAutoAdminSession();
+            if(!restored) await tryUnlockAdminFromCurrentIdentity(visitorSession,false);
+          }
           return visitorSession;
         })().finally(()=>{visitorPending=null;});
       }
@@ -1402,9 +1407,21 @@
 
     async function tryUnlockAdminFromCurrentIdentity(session,notify=true){
       try{const allowed=await supabaseRequest('/rest/v1/rpc/check_site_admin_access','POST',{},session.token);if(allowed!==true)return false;
-        adminSession={id:session.id,token:session.token,expires:session.expires||Date.now()+3600000};adminUnlocked=true;
-        applyAdminVisibility();renderGamesGrid();checkTabLocks();readSharedGames();if(notify)showToast('Admin Panel unlocked for this account.','success');return true;
+        adminSession={id:session.id,token:session.token,refresh:session.refresh,expires:session.expires||Date.now()+3600000};adminUnlocked=true;
+        persistAdminSession(adminSession);applyAdminVisibility();renderGamesGrid();checkTabLocks();readSharedGames();if(notify)showToast('Admin Panel unlocked for this account.','success');return true;
       }catch(e){console.warn('Admin access check:',e.message);return false;}
+    }
+    async function restoreAutoAdminSession(){
+      try{
+        let saved=JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY)||'null');
+        if(!saved?.id||!saved.refresh)return false;
+        if(!saved.expires||saved.expires<Date.now()+60000){
+          const data=await supabaseRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh});
+          saved=normalizedSession(data);
+          try{localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify(saved));}catch{}
+        }
+        return await tryUnlockAdminFromCurrentIdentity(saved,false);
+      }catch(e){try{localStorage.removeItem(ADMIN_SESSION_KEY);}catch{};console.warn('Admin auto sign-in:',e.message);return false;}
     }
     window.openAdminAuthModal = function () {
       const input = document.getElementById('admin-passcode-input');
@@ -1464,7 +1481,8 @@
       try {
         const data = await supabaseRequest('/auth/v1/token?grant_type=password', 'POST', {email: email.value.trim(), password: input.value});
         if (data.user?.id !== ADMIN_UID || !data.access_token) throw new Error('This account is not authorized.');
-        adminSession = { id: data.user.id, token: data.access_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
+        adminSession = { id: data.user.id, token: data.access_token, refresh: data.refresh_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
+        persistAdminSession(adminSession);
         adminUnlocked = true;
         input.value = '';
         closeAdminAuthModal();
