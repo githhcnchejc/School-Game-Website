@@ -1833,7 +1833,8 @@
           showToast('No access code is enabled for this game.','success');
           return;
         }
-        if (enabled === true) {
+        const isPublisherOrAdmin = game.creator_id === session.id || session.id === ADMIN_UID;
+        if (enabled === true && !isPublisherOrAdmin) {
           const supplied = window.prompt('Enter the access code for "' + game.title + '".');
           if (supplied === null) return;
           const allowed = await supabaseRequest('/rest/v1/rpc/verify_game_access_code','POST',{target_game_id:gameId,supplied_passcode:supplied},session.token);
