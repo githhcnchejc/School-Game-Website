@@ -509,8 +509,16 @@
           <label for="owner-game-announcement" class="block text-xs font-semibold text-neutral-300">Game Announcement (optional)</label>
           <textarea id="owner-game-announcement" maxlength="500" rows="3" placeholder="Example: New update! Added two levels and fixed the scoreboard." class="w-full px-3 py-2.5 rounded bg-[#090909] border border-[#444] text-white text-sm" style="resize:vertical"></textarea>
           <p class="text-[11px] text-neutral-500">This message appears above the game's picture in the Games Library. Maximum 500 characters.</p>
+          <label for="owner-game-language" class="block text-xs font-semibold text-neutral-300">Game Language</label>
+          <select id="owner-game-language" class="w-full px-3 py-2.5 rounded bg-[#090909] border border-[#444] text-white text-sm">
+            <option value="html">HTML + CSS + JavaScript (existing format)</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript (compiled in the game sandbox)</option>
+            <option value="python">Python (Pyodide browser runtime)</option>
+            <option value="lua">Lua (Fengari browser runtime — experimental)</option>
+          </select>
           <textarea id="owner-game-source" maxlength="200000" spellcheck="false" rows="18" class="w-full min-h-[55vh] px-3 py-3 rounded bg-[#090909] border border-[#444] text-emerald-200 font-mono text-xs" style="resize:vertical"></textarea>
-          <p class="text-[11px] text-neutral-500">HTML, CSS and JavaScript in one file. Maximum 200 KB. Saving replaces the published source for this game; the game ID and player save records stay the same.</p>
+          <p class="text-[11px] text-neutral-500">HTML, JavaScript, TypeScript, Python and experimental Lua are supported. Python, TypeScript and Lua runtimes load from a CDN inside the game's sandbox. Current source limit: 200 KB; the requested 1 GB package limit requires a paid storage plan and a larger-file upload system.</p>
         </div>
         <p id="owner-code-editor-status" role="status" class="text-xs text-neutral-300"></p>
       </div>
@@ -1360,6 +1368,39 @@
       setTimeout(() => document.getElementById('owner-code-entry').focus(), 30);
     };
 
+    // Multi-language game source support. Non-HTML sources are wrapped into a
+    // self-contained HTML document so the existing sandbox and save bridge remain intact.
+    const GAME_LANGUAGE_SOURCE_MARKER = 'devhub-language-source';
+    window.buildGameSourceDocument = function(language, source) {
+      if (language === 'html') return source;
+      const metadata = JSON.stringify({version:1, language, source}).replace(/</g, '\\u003c');
+      const escapedMeta = '<script id="' + GAME_LANGUAGE_SOURCE_MARKER + '" type="application/json">' + metadata + '<\\/script>';
+      const common = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:#fff;font-family:system-ui}#devhub-runtime-error{position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:35vh;overflow:auto;padding:10px;background:#35151b;color:#ffd8dd;border:1px solid #a33;border-radius:8px;font:12px monospace;white-space:pre-wrap}</style></head><body>' + escapedMeta;
+      const showError = 'function devhubShowError(e){var n=document.getElementById("devhub-runtime-error")||document.createElement("pre");n.id="devhub-runtime-error";n.textContent="Game runtime error: "+(e&&e.stack||e);document.body.appendChild(n)}window.addEventListener("error",function(e){devhubShowError(e.error||e.message)});window.addEventListener("unhandledrejection",function(e){devhubShowError(e.reason)});';
+      let runtime = '';
+      if (language === 'javascript') {
+        runtime = '<script>' + showError + '(async function(){try{var run=Object.getPrototypeOf(async function(){}).constructor;await new run(' + JSON.stringify(source) + ')()}catch(e){devhubShowError(e)}})();<\\/script>';
+      } else if (language === 'typescript') {
+        runtime = '<script src="https://cdn.jsdelivr.net/npm/typescript@5.7.3/lib/typescript.js"><\\/script><script>' + showError + '(async function(){try{if(!window.ts)throw new Error("TypeScript compiler did not load");var src=' + JSON.stringify(source) + ';var out=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.None}}).outputText;var run=Object.getPrototypeOf(async function(){}).constructor;await new run(out)()}catch(e){devhubShowError(e)}})();<\\/script>';
+      } else if (language === 'python') {
+        runtime = '<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"><\\/script><script>' + showError + '(async function(){try{if(!window.loadPyodide)throw new Error("Python runtime did not load");var py=await loadPyodide();await py.runPythonAsync(' + JSON.stringify(source) + ')}catch(e){devhubShowError(e)}})();<\\/script>';
+      } else if (language === 'lua') {
+        runtime = '<script src="https://unpkg.com/fengari-web@0.1.4/dist/fengari-web.js"><\\/script><script type="application/lua">' + source.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script>';
+      } else {
+        throw new Error('Unsupported game language.');
+      }
+      return common + runtime + '</body></html>';
+    };
+    window.readGameSourceDocument = function(documentSource) {
+      const match = documentSource.match(/<script id="devhub-language-source" type="application\\/json">([\\s\\S]*?)<\\/script>/i);
+      if (!match) return {language:'html', source:documentSource};
+      try {
+        const data = JSON.parse(match[1]);
+        if (data && data.version === 1 && typeof data.source === 'string' && ['javascript','typescript','python','lua'].includes(data.language)) return data;
+      } catch (e) {}
+      return {language:'html', source:documentSource};
+    };
+
     window.loadOwnerCodeSource = async function() {
       if (!ownerCodeEditor) return;
       const code = document.getElementById('owner-code-entry').value;
@@ -1372,7 +1413,9 @@
           {target_game_id: ownerCodeEditor.gameId, owner_code: code}, session.token);
         if (!result?.ok) throw new Error(result?.error || 'Could not unlock the editor.');
         ownerCodeEditor.ownerCode = code;
-        document.getElementById('owner-game-source').value = result.code || '';
+        const loadedSource = window.readGameSourceDocument(result.code || '');
+        document.getElementById('owner-game-language').value = loadedSource.language;
+        document.getElementById('owner-game-source').value = loadedSource.source;
         document.getElementById('owner-game-announcement').value = result.announcement || '';
         document.getElementById('owner-code-editor-description').textContent = 'Editing ' + ownerCodeEditor.title + '. Save to replace the currently published source.';
         document.getElementById('owner-code-entry-panel').classList.add('hidden');
@@ -1386,17 +1429,22 @@
     window.saveOwnerCodeEdits = async function() {
       if (!ownerCodeEditor?.ownerCode) return;
       const source = document.getElementById('owner-game-source').value;
+      const language = document.getElementById('owner-game-language').value;
       const announcement = document.getElementById('owner-game-announcement').value;
       if (announcement.length > 500) { showToast('Announcement must be 500 characters or less.', 'error'); return; }
       if (!source.trim()) { showToast('Game source cannot be empty.', 'error'); return; }
-      if (source.length > 200000) { showToast('Game source must be 200,000 characters or less.', 'error'); return; }
+      if (source.length > 200000) { showToast('Game source must be 200,000 characters or less on the current storage plan.', 'error'); return; }
+      let publishedSource;
+      try { publishedSource = window.buildGameSourceDocument(language, source); }
+      catch (e) { showToast(e.message, 'error'); return; }
+      if (publishedSource.length > 200000) { showToast('The generated game package exceeds the current 200 KB source limit. Shorten the code or use HTML/JavaScript.', 'error'); return; }
       const button = document.getElementById('owner-code-save-btn');
       const status = document.getElementById('owner-code-editor-status');
       button.disabled = true; status.textContent = 'Saving updated game source…';
       try {
         const session = await playerIdentity();
         const result = await supabaseRequest('/rest/v1/rpc/update_game_content_with_owner_code', 'POST',
-          {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: source, new_announcement: announcement}, session.token);
+          {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: publishedSource, new_announcement: announcement}, session.token);
         if (!result?.ok) throw new Error(result?.error || 'Game source was not updated.');
         const gameId = ownerCodeEditor.gameId;
         window.localRestores.delete(gameId);
@@ -1404,8 +1452,8 @@
         if (savedGame) savedGame.announcement = announcement;
         renderGamesGrid();
         if (activeGame?.id === gameId) {
-          activeGame = {...activeGame, code: source};
-          document.getElementById('game-sandbox-iframe').srcdoc = source;
+          activeGame = {...activeGame, code: publishedSource};
+          document.getElementById('game-sandbox-iframe').srcdoc = publishedSource;
         }
         status.textContent = 'Saved. The updated source is now live for everyone.';
         showToast('Game updated successfully.', 'success');
