@@ -8,6 +8,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Review direct-write permissions and reset races; require generation-aware save path, including legacy clients. Never erase actual player data in testing.
 - [ ] Obtain approval before merge/release.
 
+### Phase 0 review update — 2026-11-27
+
+- Read-only review completed on `gameplay-persistence-standard` (head `cadba4df48afcc7a40c1ca7bf1bdec640d28e20b`); existing sandbox and host message-source checks were inspected.
+- Security review found authenticated direct INSERT/UPDATE privileges plus own-row policies on `player_game_data`. This bypasses the generation-aware RPC and advisory locks. Treat as a release blocker; no live permission/function changes were made.
+- Local browser tests remain unrun because this environment could not access GitHub for a local clone and has no interactive browser preview. No real player data was written or deleted.
+- Next: obtain approval for the live permission/function redesign, then run the full disposable-player browser test matrix. Keep all Phase 0 checkboxes open until verified.
+
 ## Phase 1 — User settings and IDs (request 4)
 - [ ] Settings button available to every player.
 - [ ] Display and copy authenticated unique Supabase user ID, with copy confirmation and loading/error states.
