@@ -447,3 +447,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The User Data panel now renders “Signed in as [name]” when a display name exists, followed by the shared-account connection count when the player belongs to a shared account. Signed-out players remain labeled Signed out.
 - Migration add_player_name_to_admin_status applied. The RPC continues to verify the designated admin UUID and does not expose credentials or private membership data.
 - Browser rendering has not yet been tested. Existing player profiles, account mappings, and game-save rows were not modified.
+
+
+## Site-wide live announcements — 2026-11-28
+
+- Added Admin Panel → Game Manager → Announcements tab with a 500-character message composer, Send to Everyone, and Clear Announcement actions.
+- A persistent large announcement banner renders immediately below the site header on every page. It is populated on page load and updates in open tabs through Supabase Realtime Postgres Changes without refreshing the website. If Realtime is unavailable, the frontend falls back to a 5-second REST refresh.
+- Added public.site_announcements with a single active row, RLS enabled, public read-only access, and no direct client writes. public.admin_set_site_announcement(text) is executable by authenticated users only and checks the designated admin UUID before changing or clearing the announcement.
+- Added the table to supabase_realtime publication. Verified the table exists, is in the publication, anon/authenticated can SELECT, neither can directly INSERT/UPDATE, anon cannot execute the admin RPC, and authenticated can invoke the RPC (server-side admin check). A simulated non-admin call was rejected. No announcement was left active by the verification.
+- Not yet browser-tested: actual WebSocket delivery to multiple open browsers, initial banner display, clear/replace, fallback polling, or mobile layout.
