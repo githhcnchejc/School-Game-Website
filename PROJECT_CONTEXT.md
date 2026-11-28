@@ -263,3 +263,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Final counts were zero creator drafts, zero submissions, zero access settings and zero failed-attempt rows; the pre-existing game count (1) and player save count (1) were unchanged.
 - Verified anon/authenticated have no SELECT privilege on `public.games.code`; authenticated metadata SELECT and gated source RPC are allowed. Public API wrappers are SECURITY INVOKER; SECURITY DEFINER implementations are in the non-exposed `private` schema.
 - Browser/mobile and live Data API round-trip tests remain outstanding; no test accounts or persistent test rows were created.
+
+## Creator, publishing, passcode final verification — 2026-11-27
+
+- Re-audited the current main application and live Supabase schema after the Creator/Publishing/Access Code implementation.
+- Fixed one source-integrity issue in index.html: the player now always uses the source returned by the server-side get_game_source access check. A locally cached game snapshot can no longer overwrite the gated source after access verification. Commit: a0ef7bac9bab578a5dbb44b0d67ccc0a725aa021.
+- Re-ran syntax validation: all three executable inline JavaScript blocks parsed; both embedded JSON data blocks parsed. Required Creator, review queue, game player and account-ID UI elements were present.
+- Re-ran a rollback-only SQL integration test using existing accounts: creator draft and immutable submission; post-submit draft edit; creator cancellation; resubmission; admin queue read and approval; missing/wrong code challenge; correct code source retrieval; publisher bypass; admin disable; and access after disable. All assertions passed. Transaction rolled back; no test draft, submission, game or access row persisted.
+- Live account/source audit: 4 player profiles, 4 distinct public IDs, all within the 15-digit range. Anon/authenticated cannot SELECT public.games.code; anon cannot execute the gated source RPC; authenticated can call the gated RPC.
+- Final row counts: 1 existing game, 1 existing player save, 4 profiles, and 0 creator drafts, submissions, passcode settings or failed-attempt rows. Existing game and player-save counts remained unchanged.
+- Browser/mobile UI and real browser Data API round-trips remain unverified because no interactive browser was available. No claim of end-to-end browser verification or deployment completion is made.
+
