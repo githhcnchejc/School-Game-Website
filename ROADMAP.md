@@ -340,3 +340,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Extend administrator-only RPC checks and RLS policies to recognize approved secondary admins.
 - [x] Add per-browser Auto Panel Sign-In toggle; on refresh, check the signed-in identity against the server-side allowlist before unlocking.
 - [ ] Browser-test adding/removing admins, refresh with auto sign-in enabled/disabled, non-admin rejection, and secondary-admin permissions on desktop/mobile.
+
+
+## Public Information page (2026-11-28)
+- [x] Add a public Information navigation tab and visitor page.
+- [x] Add an Admin Panel → Information editor with persistent Supabase storage, character counter, publish, and reload actions.
+- [x] Restrict publishing to server-verified site admins; visitors receive read-only content rendered as plain text.
+- [x] Add Information Tab to Manage Locks, including timed lock and global unlock controls; seed the shared lock row as unlocked.
+- [x] Verify database RLS/grants, admin RPC permissions, non-admin rejection, rollback-only admin write, lock row presence, inline JavaScript syntax, and unique HTML IDs.
+- [ ] Browser-test editing/publishing, public refresh on open pages, lock/unlock/timer behavior, and responsive mobile/desktop layout.
