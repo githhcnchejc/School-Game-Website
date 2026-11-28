@@ -385,3 +385,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The existing authenticated Add Game creation handler remains unchanged.
 - Frontend commit: c6b3e60a1299efd20eee52a6e76f79fad7ff6eb1.
 - Validation: all 2 executable inline JavaScript blocks passed syntax parsing; source read-back and structural checks pending. No database or player data changed. Browser/live deployment verification not performed.
+
+
+## Game cover uploads and consistent Games cards — 2026-11-28
+
+- Added an administrator-only **Game Cover Image** uploader inside Admin Panel → Games → Edit. It accepts JPG, PNG, or WebP files, converts them in the browser to optimized WebP (maximum 1600×900 and 2 MB), uploads to the existing public `game-thumbnails` Storage bucket, and updates that game's `image_url` field. Each game uses a stable object path so replacing a cover updates the existing file.
+- Reused the existing `game-thumbnails` bucket (public delivery, 2 MB limit, WebP-only). Applied migration `allow_site_admins_to_manage_game_thumbnails`, replacing the root-admin-only insert policy with an authenticated `private.is_site_admin()` policy for Storage object management. Public visitors can view cover URLs; only server-verified site admins can manage objects.
+- Normalized all public Games cards to the same 16:9 cover frame, including the no-image placeholder, with consistent card minimum height and object-fit behavior.
+- Cleared Monster Tale's previously written GitHub Pages image URL because the static-file approach was not wanted; its image field is blank until an administrator uploads the cover through the editor. Removed the temporary static asset from the repository. No game source or player save data changed.
+- Frontend commit: f6620e5a74eef10cefa3714ba304fca6679396e1. Temporary asset cleanup commit: 1f3cb63d9839c9c05d94681950c71d1b461dd43f. Storage policy migration commit: 6a806b60f23b49b3633c6d27cc3de279502379ef.
+- Validation: both executable inline JavaScript blocks pass V8 syntax compilation; no duplicate HTML IDs; verified the Storage bucket settings and resulting admin-only policy; verified Monster Tale image_url is blank and the temporary asset reference is absent. Real browser upload and visual rendering have not yet been tested.
