@@ -179,6 +179,10 @@
             <i class="fa-solid fa-lock"></i>
           </div>
         </div>
+        <div class="relative">
+          <button type="button" id="nav-tab-information" onclick="switchPage('information')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-circle-info"></i><span>Information</span></button>
+          <div id="lock-badge-information" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow border border-black pointer-events-none hidden" title="Tab Locked"><i class="fa-solid fa-lock"></i></div>
+        </div>
         <div id="manager-tab-wrap" hidden style="display:none">
           <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Admin Panel</span></button>
         </div>
@@ -337,6 +341,29 @@
     </div>
   </section>
 
+  <section id="page-information" class="page-view relative bg-[#121212]" style="min-height:0">
+    <div id="tab-lock-overlay-information" class="absolute inset-0 bg-[#121212]/95 z-40 flex-col items-center justify-center p-6 text-center hidden">
+      <i class="fa-solid fa-lock text-5xl text-rose-500 mb-3"></i>
+      <h2 class="text-xl font-bold text-white mb-1">Information Tab is Locked</h2>
+      <p id="lock-reason-information" class="text-xs text-neutral-400 max-w-sm mb-4">This tab has been restricted by an administrator.</p>
+      <div id="countdown-container-information" class="bg-[#1e1e1e] border border-[#333] px-5 py-3 rounded-xl mb-6 shadow-inner hidden">
+        <span class="text-[11px] text-neutral-400 block mb-0.5">Time Remaining:</span>
+        <span id="countdown-timer-information" class="font-mono-code text-amber-400 font-bold text-lg tracking-wider">00:00:00</span>
+      </div>
+      <button type="button" onclick="openAdminAuthModal()" class="px-5 py-2.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow"><i class="fa-solid fa-key"></i><span>Admin Sign In</span></button>
+    </div>
+    <div class="mx-auto w-full max-w-4xl p-4 sm:p-8">
+      <div class="rounded-xl border border-[#333] bg-[#1e1e1e] p-5 sm:p-8 shadow-lg">
+        <div class="mb-5 flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400"><i class="fa-solid fa-circle-info text-xl"></i></div>
+          <div><h1 class="text-xl sm:text-2xl font-bold text-white">Information</h1><p class="mt-1 text-sm text-neutral-400">Important information and updates for visitors.</p></div>
+        </div>
+        <p id="site-information-empty" class="text-sm text-neutral-500">No information has been published yet.</p>
+        <div id="site-information-content" class="whitespace-pre-wrap break-words text-sm sm:text-base leading-7 text-neutral-200"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="page-manager" class="page-view relative" style="min-height:0">
     <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3" style="flex-wrap:wrap">
       <div>
@@ -348,6 +375,7 @@
         <button type="button" id="manager-admin-tab" onclick="switchManagerTab('admin')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Admin Panel</button>
         <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="hidden px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
         <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
+        <button type="button" id="manager-information-tab" onclick="switchManagerTab('information')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Information</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
@@ -385,6 +413,16 @@
           <button type="button" id="clear-site-announcement" onclick="clearSiteAnnouncement()" class="rounded-lg border border-rose-500/60 px-4 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-950/40">Clear Announcement</button>
         </div>
         <p class="text-xs text-neutral-500">The announcement stays visible until an admin changes or clears it. Maximum 500 characters.</p>
+      </div>
+    </section>
+    <section id="manager-information-panel" class="hidden flex-1 overflow-y-auto p-4 sm:p-6" style="min-height:0">
+      <div class="mx-auto w-full max-w-3xl space-y-4 rounded-xl border border-[#3b82f6]/40 bg-[#1e1e1e] p-4 sm:p-6 shadow-lg">
+        <div><h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-circle-info text-blue-400"></i> Site Information</h2><p class="mt-1 text-sm text-neutral-400">Write the information visitors see on the public Information tab. Your changes are saved for everyone.</p></div>
+        <label for="site-information-input" class="block text-sm font-semibold text-neutral-200">Information content</label>
+        <textarea id="site-information-input" maxlength="20000" rows="12" oninput="updateInformationCount()" placeholder="Write information for visitors here…" class="w-full resize-y rounded-lg border border-[#444] bg-[#121212] p-3 text-base text-white placeholder:text-neutral-500 focus:border-blue-500 focus:outline-none"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2"><span id="site-information-count" class="text-xs text-neutral-400">0 / 20000</span><span id="site-information-status" role="status" aria-live="polite" class="text-xs text-neutral-300"></span></div>
+        <div class="flex flex-wrap gap-2"><button type="button" id="publish-site-information" onclick="publishSiteInformation()" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-500">Publish Information</button><button type="button" onclick="loadSiteInformationEditor()" class="rounded-lg border border-[#555] px-4 py-2.5 text-sm font-semibold text-neutral-200 hover:bg-[#292929]">Reload Saved Version</button></div>
+        <p class="text-xs text-neutral-500">Maximum 20,000 characters. Text is displayed as plain text, so links and markup are not executed.</p>
       </div>
     </section>
   </section>
@@ -466,6 +504,22 @@
         </div>
       </div>
 
+              <!-- Information Tab Lock Section -->
+        <div class="bg-[#121212] border border-[#333] rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-circle-info text-blue-400"></i> Information Tab</span>
+            <button type="button" id="toggle-lock-information" onclick="toggleTabLock('information')" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">Lock</button>
+          </div>
+          <div class="flex items-center gap-2 pt-1 border-t border-[#222]">
+            <span class="text-[11px] text-neutral-400">Lock for minutes:</span>
+            <input type="number" id="lock-timer-input-information" min="1" max="1440" placeholder="e.g., 30" class="w-20 px-2 py-1 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs focus:outline-none">
+            <button type="button" onclick="setTimedTabLock('information')" class="px-2.5 py-1 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">Set Timer</button>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <div id="lock-status-information" class="text-[11px] text-emerald-400 font-mono-code">Status: Unlocked</div>
+            <button type="button" onclick="globalDisableLock('information')" class="text-[11px] text-rose-400 hover:underline cursor-pointer">Disable Globally</button>
+          </div>
+        </div>
       <div class="px-5 py-3 bg-[#181818] border-t border-[#333] flex items-center justify-end">
         <button type="button" onclick="closeTabLocksModal()" class="px-4 py-2 rounded bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold cursor-pointer">
           Done
@@ -659,9 +713,10 @@
     const SUPABASE_URL = 'https://pqlywqqkdawrpxabnfmt.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Bnm5P7oDdLs_2ZNxK6N11A_FWRFLqmA';
     const ADMIN_UID = '8a810190-e5e0-4c27-a4fc-d63df4ff7149';
-    const LOCK_TABS = ['url', 'games'];
+    const LOCK_TABS = ['url', 'games', 'information'];
     let announcementRealtimeClient = null, announcementRealtimeChannel = null;
     let announcementFallbackTimer = null, activeSiteAnnouncement = '';
+    let activeSiteInformation = '';
     let lockRows = {}, lastLockRead = 0, lockReadPending = false, lockWritePending = false, lockRevision = 0;
     let adminSession = null, adminLoginPending = false;
 
@@ -680,6 +735,21 @@
       if (!banner || !text) return;
       text.textContent = activeSiteAnnouncement;
       banner.classList.toggle('hidden', !activeSiteAnnouncement);
+    }
+
+    function renderSiteInformation(content) {
+      activeSiteInformation = typeof content === 'string' ? content : '';
+      const output = document.getElementById('site-information-content');
+      const empty = document.getElementById('site-information-empty');
+      if (output) output.textContent = activeSiteInformation;
+      if (empty) empty.classList.toggle('hidden', !!activeSiteInformation);
+    }
+
+    async function refreshSiteInformation(session = visitorSession) {
+      try {
+        const rows = await supabaseRequest('/rest/v1/site_information?select=content&id=eq.1', 'GET', undefined, session?.token);
+        renderSiteInformation(rows?.[0]?.content || '');
+      } catch (e) { console.warn('Site information load:', e.message); }
     }
 
     async function refreshSiteAnnouncement(session = visitorSession) {
@@ -1147,7 +1217,7 @@
     }
 
     function getAppConfig() {
-      return { tabLocks: { url: effectiveLock('url'), games: effectiveLock('games') } };
+      return { tabLocks: { url: effectiveLock('url'), games: effectiveLock('games'), information: effectiveLock('information') } };
     }
 
     // Exported HTML uses the same shared database, not a local lock snapshot.
@@ -1244,7 +1314,7 @@
 
     function updateTabLocksModalUI() {
       const config = getAppConfig();
-      ['url', 'games'].forEach(tabKey => {
+      LOCK_TABS.forEach(tabKey => {
         const tabLock = config.tabLocks[tabKey] || { locked: false, until: 0 };
         const btn = document.getElementById(`toggle-lock-${tabKey}`);
         const status = document.getElementById(`lock-status-${tabKey}`);
@@ -1347,6 +1417,7 @@
        ========================================================================= */
     window.switchPage = function (pageId) {
       if (pageId === 'manager' && !canManageGames()) { openAdminAuthModal(); return; }
+      if (!['url','games','information','manager'].includes(pageId)) return;
       document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
       const targetPage = document.getElementById(`page-${pageId}`);
       if (targetPage) targetPage.classList.add('active');
@@ -1560,13 +1631,16 @@
 
     window.switchManagerTab = function (tab) {
       if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
-      const showAnnouncements = tab === 'announcements', showAdmin = tab === 'admin';
-      document.getElementById('manager-games-list')?.classList.toggle('hidden', showAnnouncements || showAdmin);
+      const showAnnouncements = tab === 'announcements', showAdmin = tab === 'admin', showInformation = tab === 'information';
+      const showOtherPanel = showAnnouncements || showAdmin || showInformation;
+      document.getElementById('manager-games-list')?.classList.toggle('hidden', showOtherPanel);
       document.getElementById('manager-announcements-panel')?.classList.toggle('hidden', !showAnnouncements);
       document.getElementById('manager-admin-panel')?.classList.toggle('hidden', !showAdmin);
-      [['manager-games-tab',!showAnnouncements&&!showAdmin],['manager-announcements-tab',showAnnouncements],['manager-admin-tab',showAdmin]].forEach(([id,on])=>{const el=document.getElementById(id);if(el)el.className='px-3 py-2 rounded-md '+(on?'bg-blue-600 text-white':'bg-[#374151] text-white')+' text-xs font-semibold';});
+      document.getElementById('manager-information-panel')?.classList.toggle('hidden', !showInformation);
+      [['manager-games-tab',!showOtherPanel],['manager-announcements-tab',showAnnouncements],['manager-admin-tab',showAdmin],['manager-information-tab',showInformation]].forEach(([id,on])=>{const el=document.getElementById(id);if(el)el.className='px-3 py-2 rounded-md '+(on?'bg-blue-600 text-white':'bg-[#374151] text-white')+' text-xs font-semibold';});
       if (showAnnouncements) loadSiteAnnouncementEditor();
       if (showAdmin) loadSiteAdminSettings();
+      if (showInformation) loadSiteInformationEditor();
     };
 
     async function loadSiteAnnouncementEditor() {
@@ -1579,6 +1653,43 @@
       window.updateAnnouncementCount();
       if (status) status.textContent = activeSiteAnnouncement ? 'Current announcement is live.' : 'No announcement is currently active.';
     }
+
+    async function loadSiteInformationEditor() {
+      const input = document.getElementById('site-information-input');
+      const status = document.getElementById('site-information-status');
+      if (!input || !canManageGames()) return;
+      if (status) status.textContent = 'Loading saved information…';
+      await refreshSiteInformation(visitorSession);
+      input.value = activeSiteInformation;
+      window.updateInformationCount();
+      if (status) status.textContent = activeSiteInformation ? 'Saved information loaded.' : 'No information has been published yet.';
+    }
+
+    window.updateInformationCount = function () {
+      const input = document.getElementById('site-information-input');
+      const count = document.getElementById('site-information-count');
+      if (input && count) count.textContent = input.value.length + ' / 20000';
+    };
+
+    window.publishSiteInformation = async function () {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      const input = document.getElementById('site-information-input');
+      const status = document.getElementById('site-information-status');
+      const button = document.getElementById('publish-site-information');
+      const content = input?.value || '';
+      if (content.length > 20000) { if (status) status.textContent = 'Information must be 20,000 characters or fewer.'; return; }
+      if (button) button.disabled = true;
+      if (status) status.textContent = 'Publishing information…';
+      try {
+        await supabaseRequest('/rest/v1/rpc/admin_set_site_information', 'POST', {new_content: content}, adminSession.token);
+        renderSiteInformation(content);
+        if (status) status.textContent = 'Information published for everyone.';
+        showToast('Information published.', 'success');
+      } catch (e) {
+        if (status) status.textContent = 'Unable to publish information: ' + e.message;
+        showToast('Information update failed: ' + e.message, 'error');
+      } finally { if (button) button.disabled = false; }
+    };
 
     window.updateAnnouncementCount = function () {
       const input = document.getElementById('site-announcement-input');
@@ -2287,6 +2398,8 @@
       startVisitor();
       setInterval(startVisitor, 60000);
       setInterval(readSharedGames, 15000);
+      refreshSiteInformation();
+      setInterval(refreshSiteInformation, 15000);
       setInterval(checkTabLocks, 1000);
       setInterval(readSharedLocks, 5000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { readSharedLocks(); readSharedGames(); startVisitor(); } });
