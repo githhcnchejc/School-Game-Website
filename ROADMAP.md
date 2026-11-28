@@ -380,3 +380,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Cleared Monster Tale's previously written GitHub Pages image URL because the static-file approach was not wanted; its image field is blank until an administrator uploads the cover through the editor. Removed the temporary static asset from the repository. No game source or player save data changed.
 - Frontend commit: f6620e5a74eef10cefa3714ba304fca6679396e1. Temporary asset cleanup commit: 1f3cb63d9839c9c05d94681950c71d1b461dd43f. Storage policy migration commit: 6a806b60f23b49b3633c6d27cc3de279502379ef.
 - Validation: both executable inline JavaScript blocks pass V8 syntax compilation; no duplicate HTML IDs; verified the Storage bucket settings and resulting admin-only policy; verified Monster Tale image_url is blank and the temporary asset reference is absent. Real browser upload and visual rendering have not yet been tested.
+
+
+## 2026-11-28 — GTA Playground Kenney garage (development-only implementation)
+
+- [x] Identified GTA PLAYGROUND (`game_neon_dodge`) as the game whose embedded document title is VICE HORIZON: NEON DRIVE.
+- [x] Added a separate development-branch source snapshot at `games/gta-playground-vice-horizon.html` with a Garage UI and 22 selectable Kenney vehicles.
+- [x] Added GLB archive loading, runtime embedding of the shared colormap texture, a procedural fallback, and selected-car persistence through the existing DevHub save snapshot.
+- [x] Static checks passed: committed-file readback, inline JavaScript syntax, zero duplicate HTML IDs, and preservation of existing save/load/force-save hooks.
+- [ ] Browser checks remain open: Kenney archive CORS/download, model render/orientation/scale, driving/foot selection, mobile layout, and selected-car save/restore.
+- [ ] Do not update the Supabase game row or deploy/merge until the user explicitly approves. No live data or `main` branch was changed in this phase.
