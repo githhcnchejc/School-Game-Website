@@ -19,8 +19,8 @@ Read documentation on main by default; Phase 0 website changes are on gameplay-p
 Hunter prefers working on main. Do not create new development branches unless explicitly requested. Before changing application code on main, check automatic deployment implications and obtain permission if deployment would result. Keep main documentation current.
 
 
-- Each published game has its own unique, administrator-configured editing code. The admin sets or replaces codes per game in Game Access; duplicate code values across games are rejected. Store only bcrypt hashes in the private schema; never expose hashes or add direct client table grants.
-- Admin-only per-game code management and code-gated source retrieval/update must use narrow RPCs. Source edits may update only `games.code`, preserving game IDs, publication metadata, and player save rows. Keep player Game Save Code and per-game player Access Code flows separate.
+- Each published game has its own unique, administrator-configured editing code. The admin sets or replaces codes per game in the Games Manager; duplicate code values across games are rejected. Store only bcrypt hashes in the private schema; never expose hashes or add direct client table grants.
+- Players may enter a game's editing code from its **Edit Code** button to load and update that game's source. The administrator also has a separate direct **Edit** button while the Admin Panel is unlocked; its read/update RPCs must verify the administrator UUID server-side. Do not add a separate game Access Code feature or gate game launching behind a code. Source edits may update only `games.code` and the game announcement, preserving game IDs, publication metadata, and player save rows. Keep any unrelated Game Save Code feature separate.
 
 
 ## Shared player-account rules
