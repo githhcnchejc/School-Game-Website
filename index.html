@@ -340,13 +340,13 @@
   <section id="page-manager" class="page-view relative" style="min-height:0">
     <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3" style="flex-wrap:wrap">
       <div>
-        <h1 class="text-lg font-bold">Game Manager</h1>
+        <h1 class="text-lg font-bold">Admin Panel</h1>
         <p class="text-xs text-neutral-400">Set per-game editing codes and manage published games.</p>
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
         <button type="button" id="manager-games-tab" onclick="switchManagerTab('games')" class="px-3 py-2 rounded-md bg-blue-600 text-white text-xs font-semibold">Games</button>
         <button type="button" id="manager-admin-tab" onclick="switchManagerTab('admin')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Admin Panel</button>
-        <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
+        <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="hidden px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
         <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
@@ -1435,12 +1435,12 @@
       if (adminUnlocked) {
         if (locksBtn) { locksBtn.classList.remove('hidden'); locksBtn.classList.add('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
-        if (toggleLabel) toggleLabel.textContent = 'Unlock Admin';
+        if (toggleLabel) toggleLabel.textContent = 'Lock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       } else {
         if (locksBtn) { locksBtn.classList.add('hidden'); locksBtn.classList.remove('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.add('hidden'); playerDeleteBtn.classList.remove('flex'); }
-        if (toggleLabel) toggleLabel.textContent = 'Admin Panel';
+        if (toggleLabel) toggleLabel.textContent = 'Unlock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       }
     }
@@ -1462,7 +1462,7 @@
       try {
         const data = await supabaseRequest('/auth/v1/token?grant_type=password', 'POST', {email: email.value.trim(), password: input.value});
         if (data.user?.id !== ADMIN_UID || !data.access_token) throw new Error('This account is not authorized.');
-        adminSession = { token: data.access_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
+        adminSession = { id: data.user.id, token: data.access_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
         adminUnlocked = true;
         input.value = '';
         closeAdminAuthModal();
