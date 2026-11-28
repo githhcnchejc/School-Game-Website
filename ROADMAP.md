@@ -1,0 +1,88 @@
+# Development roadmap
+Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer completion from a commit. Work sequentially, one phase at a time. Branch from the latest approved integration base, not stale main. Keep dependencies together; no merge or deploy without permission. Read PROJECT_CONTEXT.md, AGENTS.md and DEVELOPMENT_LOG.md first. Proposed tables are design options, not instructions to blindly create duplicates.
+
+## Phase 0 — Cloud saving release gate (in progress)
+- [x] Existing GTA save requests and persisted row verified on main.
+- [x] Force Save button, reusable template, generation-aware host and reset polling implemented (new host/template on gameplay-persistence-standard).
+- [ ] Test local preview: unique player identities, changed state every 5 seconds, unchanged state no writes, force save, cross-tab restore, two-user isolation, draft persistence, open-session admin reset and stale generation rejection.
+- [ ] Review direct-write permissions and reset races; require generation-aware save path, including legacy clients. Never erase actual player data in testing.
+- [ ] Obtain approval before merge/release.
+
+## Phase 1 — User settings and IDs (request 4)
+- [ ] Settings button available to every player.
+- [ ] Display and copy authenticated unique Supabase user ID, with copy confirmation and loading/error states.
+- [ ] Test same-browser tabs, different identities, admin/non-admin, mobile. Explain anonymous identity limits (different browser or cleared storage).
+
+## Phase 2 — Progress and data management (request 5)
+- [ ] Dedicated admin erase/data tab.
+- [ ] Select all players/all games, all players/one game, one user, or multiple selected users.
+- [ ] Show explicit scope and destructive confirmation, with affected count when practical.
+- [ ] Extend existing reset RPCs and generation model to support scoped resets without invalidating unrelated saves unnecessarily. Consider per-game generations, transactional locking and least privilege.
+- [ ] Test every scope with disposable fixtures, authorization, unrelated saves remaining intact, and stale open clients unable to resurrect deleted data. Roll back test writes.
+
+## Phase 3 — Adjustable game box sizes (request 8)
+- [ ] Admin can choose small or large per game; persist choice in existing game metadata or a suitable column.
+- [ ] Responsive layout uses space efficiently and minimizes scrolling. Popular games may be manually assigned larger boxes; preserve existing designs.
+- [ ] Test mobile/desktop layout, reload persistence, publication visibility and non-admin write denial.
+
+## Phase 4 — Publishing guidelines (request 6)
+- [ ] Public Guidelines tab covering allowed games, submission requirements, safety, privacy, intellectual property, prohibited content, moderation/rejection reasons and mandatory save compatibility.
+- [ ] Obtain owner's approval for policy details; do not invent school policy.
+- [ ] Test accessibility on phone and desktop.
+
+## Phase 5 — Creator tab and testing (request 2, part A)
+- [ ] Creator tab available to all users; create named games with editable code, save and update own creations.
+- [ ] Support HTML/CSS/JS initially; provide a sandboxed preview to run/test before submission.
+- [ ] Display optional public access code where applicable (coordinate Phase 7).
+- [ ] Include Request to Publish to Everyone button wired in Phase 6; until then clearly disabled.
+- [ ] Store drafts and revisions in Supabase under creator ownership; use existing games model where suitable or separate private revisions. Preserve stable game IDs and gameplay progress. Approved creators can edit their own creations without admin access; edits to public versions require review so unapproved code cannot replace approved code.
+- [ ] RLS: only creator and authorized admins access private drafts; public reads only approved published revisions. Sandbox untrusted code; no admin tokens, privileged APIs or same-origin access in iframe. Validate message source, limit size/rate and prevent cross-user access.
+- [ ] Test draft persistence, ownership, preview, editing, non-admin access, sandbox and cloud-save integration.
+
+## Phase 6 — Publishing requests and moderation (request 2, part B)
+- [ ] Submissions appear automatically in admin Requests tab with creator, game, version, date and review preview.
+- [ ] Yes/No approval and rejection; rejection requires explanatory description, visible to creator.
+- [ ] Approval makes selected revision eligible for public publication; publish when requested/approved according to owner workflow.
+- [ ] Track pending/approved/rejected status, reviewer, timestamps; prevent duplicate/stale requests and unreviewed revisions becoming public.
+- [ ] Test creator submits, admin reviews, public visibility, rejection/resubmission and unauthorized actions.
+
+## Phase 7 — Game passwords and access management (request 3)
+- [ ] Admin Passwords tab; generate/assign/manage stable game access codes; users can request codes without admin access.
+- [ ] Admin can approve/send code to requesting user; saved code remains stable unless explicitly rotated by admin.
+- [ ] Owners update approved creations through Creator, respecting reviewed public revisions.
+- [ ] Clarify public share codes versus restricted access credentials; enforce restricted access on server/RLS, never expose codes or private game source through public API; store credential verifiers securely, rate-limit checks, implement revocation and rotation.
+- [ ] Test request, grant, reload, code stability, manual rotation, invalid code, unauthorized reads and owner edit workflow.
+
+## Phase 8 — Scheduled publishing/unpublishing (request 1)
+- [ ] Admin Publish tab schedules specific dates/times for a game or other supported content to go public or private.
+- [ ] Explicit timezone, edit/cancel scheduled actions, show upcoming and completed jobs.
+- [ ] Use reliable server-side scheduler (evaluate Supabase Cron and available limits); UTC storage, idempotency, transactional update and retry/error visibility. Never rely on admin browser remaining open.
+- [ ] Test schedule execution with browser closed, timezone conversion, cancel, simultaneous events, permissions and private/public visibility.
+
+## Phase 9 — Real-time announcements (request 11)
+- [ ] Admin Announcements feature with title, message and Send button.
+- [ ] Persist announcements, deliver to all connected users without refresh using authorized Supabase Realtime; load relevant announcements for reconnecting users.
+- [ ] Render messages as text, not executable HTML. Admin-only writes, public/authorized reads, deduplication.
+- [ ] Test multiple tabs/users, reconnect, unauthorized write, mobile UI and realtime latency.
+
+## Phase 10 — Additional languages (request 7)
+- [ ] HTML/CSS/JavaScript support and browser sandbox testing.
+- [ ] Evaluate Java and other common languages (e.g. Python) with browser-compatible runtimes or isolated execution infrastructure; document supported language/version limits.
+- [ ] Provide appropriate testing environment per supported language; no arbitrary execution on production server, no access to credentials, restricted network, CPU/memory/time quotas.
+- [ ] Ensure each runtime supports the save bridge. Test sample game per language and malicious/resource-intensive input safely. Do not promise native Java in an iframe without a runtime.
+
+## Phase 11 — URL Loader and compatibility (requests 9 and 10)
+- [ ] Separate URL Loader-only admin panel to keep main admin and Games tab uncluttered.
+- [ ] Admin browsing on/off switch and blocked website/URL list, persisted and enforced for supported navigation.
+- [ ] Detailed search bar, address bar, back/forward/navigation and supported website browsing.
+- [ ] YouTube: use supported official embeds for embeddable videos, with clear unsupported-content fallback.
+- [ ] Diagnose tungtung.beauty initialization and compatibility (console/network, origin, CSP, embedding permissions, URL validation); use supported integration or external navigation where permitted if embedding cannot work.
+- [ ] Respect iframe policies, site terms and school/network restrictions; no proxy or bypass of access controls. Do not claim full browser compatibility. Block unsafe URL schemes and keep credentials outside frames.
+- [ ] Test supported and blocked URLs, navigation, toggles, access controls, errors and responsive layout.
+
+## Definition of done for every phase
+- [ ] Inspect current files/schema, plan changes and dependencies; use separate branch and avoid unrelated edits.
+- [ ] RLS/authorization checks and migration review if needed; no secrets, no production data destruction.
+- [ ] Run syntax, functional, regression and relevant security tests; document actual results and blockers.
+- [ ] Update roadmap checkboxes, PROJECT_CONTEXT.md and DEVELOPMENT_LOG.md.
+- [ ] Stop for review before merge or deployment. No live Supabase changes without explicit approval.
