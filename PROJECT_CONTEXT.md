@@ -290,3 +290,11 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The website cannot automatically transmit private game source into a ChatGPT conversation. The creator must paste the copied code into ChatGPT for a manual YES/NO compatibility assessment.
 - Compatibility must be checked against `templates/game-with-autosave.html`: `devhub:load`, generation-aware `devhub:save`, force-save, reset/stale-generation handling and a JSON snapshot of all meaningful individual progress. Local storage alone is not cloud-save compatibility. Co-op/shared progress needs a separate intentional sharing design.
 - Validation: read-back confirms the button/handler exist and publishing still snapshots code. Browser clipboard interaction remains untested; Phase 0 browser round-trip release gate remains open.
+
+
+## Game Creator removal — 2026-11-27
+
+- Removed the Game Creator and Game Testing navigation tabs and page sections from the website frontend.
+- Removed the Creator Requests admin queue UI and its creator draft/submission client workflows, including code-copy review handoff. Existing Game Library, Game Manager, published game access controls, player identity and player save bridge were retained.
+- No Supabase tables, migrations, published games, player saves, profiles or other database records were deleted or modified. The previously deployed creator draft/submission schema and data are now unused by this frontend; any later database cleanup must be a separate, explicitly reviewed migration.
+- Read-back validation: all remaining inline JavaScript and embedded JSON blocks parse; Creator/Testing UI and client-workflow identifiers no longer appear. Browser visual regression remains untested.
