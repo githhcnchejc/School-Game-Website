@@ -246,7 +246,7 @@
             <span>Games Library</span>
           </h1>
           <p class="text-xs text-[#a3a3a3]">Play games and manage your custom game library.</p>
-          <p id="visitor-id-display" class="text-[10px] text-neutral-400 break-all">Connecting player ID…</p>
+          <div class="flex items-center gap-2 flex-wrap"><p id="visitor-id-display" class="text-[10px] text-neutral-400 break-all">Connecting account ID…</p><button type="button" id="copy-player-id-btn" onclick="copyPlayerId()" disabled class="px-2 py-1 rounded bg-[#2a2a2a] border border-[#444] text-[10px] text-neutral-300 disabled:opacity-40">Copy ID</button></div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
@@ -351,8 +351,8 @@
       <p class="text-xs text-neutral-400">Reset saved game data without deleting user accounts, published games or drafts.</p>
       <div id="player-list" class="text-xs space-y-2"></div>
       <button type="button" id="player-load-more" onclick="loadPlayerProfiles(false)" class="px-3 py-2 rounded bg-[#374151] text-xs hidden">Load more users</button>
-      <label for="reset-user-id" class="text-sm font-semibold">Specific user ID</label>
-      <input id="reset-user-id" type="text" autocomplete="off" placeholder="Paste user ID" class="w-full px-3 py-2 rounded bg-[#121212] border border-[#444] text-xs">
+      <label for="reset-user-id" class="text-sm font-semibold">15-digit account ID</label>
+      <input id="reset-user-id" type="text" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="Paste 15-digit account ID" class="w-full px-3 py-2 rounded bg-[#121212] border border-[#444] text-xs">
       <button type="button" onclick="resetPlayerData(false)" class="px-3 py-2 rounded bg-rose-700 text-white text-sm font-semibold">Reset Selected User</button>
       <button type="button" onclick="resetPlayerData(true)" class="px-3 py-2 rounded border border-rose-500 text-rose-300 text-sm font-semibold">Reset Everyone</button>
       <p id="player-reset-status" role="status" class="text-xs text-neutral-300"></p>
@@ -623,15 +623,33 @@
 
     const PLAYER_SESSION_KEY = 'devhub_player_session_v1';
     let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
+    let visitorPublicId = null, adminPublicId = null;
     let playerListOffset = 0, playerListLoading = false, resetPending = false;
     function showPlayerIdentity(message) {
       const el = document.getElementById('visitor-id-display');
-      if (el) el.textContent = message || ('Player ID: ' + (canManageGames() ? ADMIN_UID : visitorSession?.id || 'connecting…'));
+      const publicId = canManageGames() ? adminPublicId : visitorPublicId;
+      if (el) el.textContent = message || ('Account ID: ' + (publicId || 'connecting…'));
+      const copy = document.getElementById('copy-player-id-btn');
+      if (copy) copy.disabled = !/^\\d{15}$/.test(String(publicId || ''));
     }
+    window.copyPlayerId = async function () {
+      const publicId = canManageGames() ? adminPublicId : visitorPublicId;
+      if (!/^\\d{15}$/.test(String(publicId || ''))) return;
+      try { await navigator.clipboard.writeText(String(publicId)); showToast('Account ID copied.', 'success'); }
+      catch { showToast('Clipboard unavailable. Select and copy the ID manually.', 'error'); }
+    };
     async function registerPlayer(session) {
-      if (registeredPlayers.has(session.id)) return;
-      await supabaseRequest('/rest/v1/player_profiles?on_conflict=user_id', 'POST', {user_id:session.id}, session.token, 'resolution=ignore-duplicates,return=minimal');
-      registeredPlayers.add(session.id);
+      if (!registeredPlayers.has(session.id)) {
+        await supabaseRequest('/rest/v1/player_profiles?on_conflict=user_id', 'POST', {user_id:session.id}, session.token, 'resolution=ignore-duplicates,return=minimal');
+        registeredPlayers.add(session.id);
+      }
+      const rows = await supabaseRequest('/rest/v1/player_profiles?select=public_id&user_id=eq.' + encodeURIComponent(session.id), 'GET', undefined, session.token);
+      const publicId = rows?.[0]?.public_id;
+      if (!/^\\d{15}$/.test(String(publicId || ''))) throw new Error('Your 15-digit account ID is not available yet.');
+      if (session.id === ADMIN_UID) adminPublicId = String(publicId);
+      else if (visitorSession?.id === session.id) visitorPublicId = String(publicId);
+      showPlayerIdentity();
+      return String(publicId);
     }
     function normalizedSession(data) {
       if (!data?.user?.id || !data.access_token || !data.refresh_token) throw new Error('Unable to establish player identity.');
@@ -692,13 +710,13 @@
       const token=adminSession.token,list=document.getElementById('player-list'),more=document.getElementById('player-load-more');
       if(clear){playerListOffset=0;list.textContent='Loading users…';}
       try {
-        const rows=await supabaseRequest('/rest/v1/player_profiles?select=user_id,created_at&order=created_at.desc,user_id.asc&limit=100&offset='+playerListOffset,'GET',undefined,token);
+        const rows=await supabaseRequest('/rest/v1/player_profiles?select=user_id,public_id,created_at&order=created_at.desc,user_id.asc&limit=100&offset='+playerListOffset,'GET',undefined,token);
         if(!canManageGames()||adminSession.token!==token||document.getElementById('user-data-modal').classList.contains('hidden'))return;
         if(clear)list.replaceChildren();
         for(const row of rows){
           const button=document.createElement('button');button.type='button';button.className='block w-full text-left break-all p-2 rounded bg-[#2a2a2a]';
-          button.textContent=row.user_id+(row.user_id===ADMIN_UID?' (Admin)':'');
-          button.onclick=()=>{document.getElementById('reset-user-id').value=row.user_id;};
+          button.textContent=String(row.public_id)+(row.user_id===ADMIN_UID?' (Admin)':'');
+          button.onclick=()=>{document.getElementById('reset-user-id').value=String(row.public_id);};
           list.appendChild(button);
         }
         playerListOffset+=rows.length;
@@ -710,19 +728,25 @@
     window.resetPlayerData = async function (all) {
       if(!canManageGames()||resetPending)return;
       const id=document.getElementById('reset-user-id').value.trim();
-      if(!all&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){showToast('Enter a valid user ID.','error');return;}
+      if(!all&&!/^\\d{15}$/.test(id)){showToast('Select a user or enter a valid 15-digit account ID.','error');return;}
       if(all ? prompt('Permanently erase saved game data for EVERY user? Type RESET ALL to confirm.')!=='RESET ALL' : !confirm('Permanently erase saved game data for '+id+'?'))return;
       if(!canManageGames())return;
       resetPending=true;
       const status=document.getElementById('player-reset-status');status.textContent='Resetting…';
       try{
-        const count=await supabaseRequest('/rest/v1/rpc/reset_player_game_data','POST',{target_user_id:all?null:id},adminSession.token);
+        let targetUserId=null;
+        if(!all){
+          const matches=await supabaseRequest('/rest/v1/player_profiles?select=user_id&public_id=eq.'+encodeURIComponent(id),'GET',undefined,adminSession.token);
+          targetUserId=matches?.[0]?.user_id;
+          if(!targetUserId)throw new Error('No account found with that 15-digit ID.');
+        }
+        const count=await supabaseRequest('/rest/v1/rpc/reset_player_game_data','POST',{target_user_id:all?null:targetUserId},adminSession.token);
         if(typeof count!=='number'&&typeof count!=='string')throw new Error('Unexpected reset response.');
         status.textContent='Reset complete: '+count+' saved record(s) deleted.';
-        if(all||id===ADMIN_UID||id===visitorSession?.id){
+        if(all||targetUserId===ADMIN_UID||targetUserId===visitorSession?.id){
           localRestores.clear();closeGameSaveModal();
           const playerId=ADMIN_UID;
-          if(all||id===playerId){
+          if(all||targetUserId===playerId){
             const profiles=await supabaseRequest('/rest/v1/player_profiles?select=save_generation&user_id=eq.'+playerId,'GET',undefined,adminSession.token);
             const frame=document.getElementById('game-sandbox-iframe');
             if(frame?.contentWindow)frame.contentWindow.postMessage({type:'devhub:reset',generation:Number(profiles[0]?.save_generation??0)},'*');
