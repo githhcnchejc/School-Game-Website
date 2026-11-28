@@ -42,3 +42,12 @@ Roadmap, rules, log and standalone template copied to main for easier discovery.
 - Integration test limitation: a transaction-scoped synthetic UUID could not be used because it did not exist in `auth.users`; no synthetic auth user was created. The configured admin UUID had no player profile. Successful save-path verification after this change is therefore pending. No player progress data was changed.
 - Browser tests were not run. No app code was changed, no branch was merged, and no website was deployed.
 - Follow-up: add matching migration SQL to `gameplay-persistence-standard`, test save/stale/reset with disposable authenticated test identities, then complete the Phase 0 browser matrix. Keep Phase 0 open.
+
+
+## 2026-11-27 — Phase 0 migration file synchronized
+
+- Branch: `gameplay-persistence-standard`.
+- Added `supabase/migrations/20261128013628_route_player_game_saves_through_generation_guard.sql`, matching the narrowly scoped migration previously applied to Supabase with user approval.
+- Commit: `fb563dbd5d2accac248cfe65d796ff67c310c127`. Read the new file back from GitHub and confirmed the committed SQL content.
+- No application code or live database objects were changed in this session. No player data was written, reset or deleted. No browser or integration tests were run.
+- Remaining: safe post-migration integration tests require a disposable authenticated identity; browser matrix still requires an interactive preview. No merge/deployment permission was requested or used. Phase 0 remains open.
