@@ -285,3 +285,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Tests: source inspection only. No account registration, login, logout, cross-device restore, or browser test has been performed.
 - Blocker / next step: make the account-claim function deployable through an approved path, then wire the UI and test registration of an existing guest account, sign out/in on a second browser, and verify the same UUID and saved-game rows remain accessible.
 - Security note: numeric-only passcodes are weaker than conventional passwords, especially at the 5-digit minimum. Supabase Auth should enforce its login rate limits; encourage players to choose 8–15 digits where possible.
+
+
+## 2026-11-28 — Shared player account implementation
+- Main frontend commit: e8d2318692f73360a0ad2f6305ef40bbb3674297. Supabase migrations add_shared_player_accounts and preserve_reset_counts_for_shared_accounts applied to project pqlywqqkdawrpxabnfmt.
+- Added private bcrypt-hashed shared account credentials and member-to-owner mappings. Public authenticated RPCs support create/update, join, leave, account-state lookup and progress load. Five incorrect password attempts lock the username for 15 minutes.
+- Updated the generation-aware save helper to write to the resolved shared owner; progress loads now use a matching owner-aware RPC. Updated admin reset to resolve member IDs to the shared owner and preserve deletion counts.
+- Added shared account username/password fields and create/join/leave controls to Settings → Profile. The profile header can display the shared account name. A member leaving returns to their own identity and existing saves. A member saving a nickname leaves the shared account first.
+- No existing player profiles or player save rows were migrated, modified or deleted. The previous anonymous auth identity system remains underneath; shared account access is layered on it.
+- Tests: migrations applied successfully; database catalog/security checks passed (private RLS enabled, direct hash-table reads denied to anon/authenticated, bcrypt hash verification passed, five public RPCs found, save helper confirmed to resolve shared owner); static frontend checks passed (controls and RPC calls present, direct progress SELECTs removed).
+- Not tested: actual browser JavaScript execution, two-browser account creation/join/leave, real gameplay save/load, owner/member nickname changes, reset with shared members, mobile layout, or live Pages rendering. No disposable accounts or player save rows were created/changed.
+- Caveats: 5–15 digit numeric passwords are weaker than normal passwords; use 12–15 digits. Failed attempts are throttled per username for 15 minutes after five failures. No password recovery exists. Browser testing is still required.
