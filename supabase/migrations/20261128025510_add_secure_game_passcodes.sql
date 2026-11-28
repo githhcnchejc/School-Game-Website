@@ -54,37 +54,37 @@ set search_path = ''
 as $function$
 declare
   settings public.game_access_settings%rowtype;
-  current_user uuid := (select auth.uid());
+  v_user_id uuid := (select auth.uid());
   attempt public.game_access_attempts%rowtype;
 begin
-  if current_user is null then
+  if v_user_id is null then
     raise insufficient_privilege using message = 'Sign in is required.';
   end if;
-  if exists (select 1 from public.games g where g.id=target_game_id and g.creator_id=current_user)
-    or current_user='8a810190-e5e0-4c27-a4fc-d63df4ff7149'::uuid then
+  if exists (select 1 from public.games g where g.id=target_game_id and g.creator_id=v_user_id)
+    or v_user_id='8a810190-e5e0-4c27-a4fc-d63df4ff7149'::uuid then
     return true;
   end if;
   select * into settings from public.game_access_settings where game_id=target_game_id;
   if not found or not settings.enabled then return true; end if;
   insert into public.game_access_attempts(user_id,game_id,window_started_at,failed_attempts)
-  values(current_user,target_game_id,pg_catalog.now(),0)
+  values(v_user_id,target_game_id,pg_catalog.now(),0)
   on conflict(user_id,game_id) do nothing;
   select * into attempt from public.game_access_attempts
-    where user_id=current_user and game_id=target_game_id for update;
+    where user_id=v_user_id and game_id=target_game_id for update;
   if attempt.window_started_at < pg_catalog.now() - interval '15 minutes' then
     update public.game_access_attempts set window_started_at=pg_catalog.now(),failed_attempts=0
-      where user_id=current_user and game_id=target_game_id;
+      where user_id=v_user_id and game_id=target_game_id;
     attempt.failed_attempts := 0;
   end if;
   if attempt.failed_attempts >= 5 then return false; end if;
   if supplied_passcode is not null
     and extensions.crypt(supplied_passcode,settings.passcode_hash)=settings.passcode_hash then
     update public.game_access_attempts set window_started_at=pg_catalog.now(),failed_attempts=0
-      where user_id=current_user and game_id=target_game_id;
+      where user_id=v_user_id and game_id=target_game_id;
     return true;
   end if;
   update public.game_access_attempts set failed_attempts=least(failed_attempts+1,5)
-    where user_id=current_user and game_id=target_game_id;
+    where user_id=v_user_id and game_id=target_game_id;
   return false;
 end;
 $function$;
