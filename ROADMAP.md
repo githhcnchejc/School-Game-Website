@@ -130,11 +130,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 - [x] Applied live Supabase migration `20261128025139_create_creator_game_drafts`; matching SQL committed under `supabase/migrations/20261128025139_create_creator_game_drafts.sql`.
 - [x] Added authenticated-only Data API grants and RLS. Each creator can read, insert, edit and delete only their own drafts; the designated administrator can read drafts. Anonymous Supabase Auth sessions use the authenticated Postgres role in this project.
-- [x] Added the Game Creator navigation tab and editor for title, description, HTML source, HTML upload, save, edit, delete and isolated preview. Publishing request remains disabled pending Phase 6.
+- [x] Added the Game Creator navigation tab and editor for title, description, HTML source, HTML upload, save, edit, delete and isolated preview. Publishing request now submits a saved draft snapshot to the Phase 6 moderation queue.
 - [x] SQL RLS test passed in a rolled-back transaction using two existing player identities and the admin identity: another player could not read or update the draft; owner and admin could read it. No test account or persistent test draft was created.
 - [x] Application JavaScript syntax check passed. Code is limited to one HTML file with embedded CSS/JavaScript (200 KB); other language runtimes are not enabled.
 - [ ] Interactive browser, mobile and real draft persistence tests remain pending. Phase 0 autosave release-gate testing also remains open.
-- Next: Phase 6 publishing requests and admin moderation; then Phase 7 access-code management and server-side enforcement.
+- Next: browser/mobile verification for Phases 5–7; then continue the remaining roadmap phases.
 
 
 ### Creator publishing and game access update — 2026-11-27
