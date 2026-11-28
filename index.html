@@ -169,6 +169,9 @@
         <div>
           <button type="button" id="nav-tab-creator" onclick="switchPage('creator')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-code"></i><span>Game Creator</span></button>
         </div>
+        <div>
+          <button type="button" id="nav-tab-testing" onclick="switchPage('testing')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-flask"></i><span>Game Testing</span></button>
+        </div>
         <div id="manager-tab-wrap" hidden style="display:none">
           <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Game Manager</span></button>
         </div>
@@ -362,10 +365,11 @@
       <div class="flex flex-wrap gap-2">
         <button type="button" onclick="creatorNewDraft()" class="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">New Game</button>
         <button type="button" onclick="loadCreatorDrafts()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh Drafts</button>
+        <button type="button" onclick="switchPage('testing')" class="px-3 py-2 rounded-md bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-semibold">Game Testing</button>
         <button type="button" onclick="switchPage('games')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Back to Games</button>
       </div>
     </div>
-    <div class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-2 gap-4 content-start">
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 gap-4 content-start">
       <div class="space-y-4 min-w-0">
         <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-white">Your Game</h2><span id="creator-editor-mode" class="text-[11px] text-neutral-400">New draft</span></div>
@@ -397,10 +401,26 @@
           <div id="creator-drafts-list" class="space-y-2"><p class="text-xs text-neutral-400">Loading…</p></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="page-testing" class="page-view relative flex-col bg-[#121212]" style="min-height:0">
+    <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div><h1 class="text-lg font-bold text-white"><i class="fa-solid fa-flask text-indigo-400 mr-2"></i>Game Testing</h1><p class="text-xs text-neutral-400">Private sandbox for testing your own drafts. Test builds do not appear in the public Games Library.</p></div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="loadCreatorDrafts()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh My Games</button>
+        <button type="button" onclick="switchPage('creator')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Back to Game Creator</button>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)] gap-4 content-start">
+      <aside class="bg-[#1e1e1e] border border-[#333] rounded-xl p-4 min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-white">Your Test Builds</h2><span id="testing-draft-count" class="text-[11px] text-neutral-400">0</span></div>
+        <p class="text-[11px] text-neutral-500 mb-3">Choose one of your saved drafts to run it here. Only your own drafts are listed.</p>
+        <div id="testing-drafts-list" class="space-y-2"><p class="text-xs text-neutral-400">Loading your drafts…</p></div>
+      </aside>
       <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-3 sm:p-4 flex flex-col gap-3 min-w-0">
-        <div><h2 class="font-bold text-white">Sandbox Preview</h2><p class="text-[11px] text-neutral-400">Preview runs in an isolated frame. It cannot access this page's storage or sign-in session.</p></div>
-        <iframe id="creator-preview-frame" title="Game Creator preview" sandbox="allow-scripts" class="w-full bg-white rounded border border-[#444]" style="height:560px;max-height:70vh"></iframe>
-        <p id="creator-preview-status" role="status" class="text-[11px] text-neutral-500">Use Preview Game to run your current code.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 id="testing-game-title" class="font-bold text-white">No game selected</h2><p id="creator-preview-status" role="status" class="text-[11px] text-neutral-500">Select a saved draft or preview unsaved code from Game Creator.</p></div><span class="text-[10px] text-indigo-300 border border-indigo-900 rounded px-2 py-1">PRIVATE SANDBOX</span></div>
+        <iframe id="creator-preview-frame" title="Private game testing sandbox" sandbox="allow-scripts" class="w-full bg-white rounded border border-[#444]" style="height:min(72vh,760px);min-height:420px"></iframe>
       </div>
     </div>
   </section>
@@ -768,11 +788,38 @@
       document.getElementById('creator-code-file').value='';
       document.getElementById('creator-editor-mode').textContent='New draft';
       document.getElementById('creator-preview-frame').srcdoc='';
-      document.getElementById('creator-preview-status').textContent='Use Preview Game to run your current code.';
+      document.getElementById('testing-game-title').textContent='No game selected';
+      document.getElementById('creator-preview-status').textContent='Select a saved draft or preview unsaved code from Game Creator.';
       updateCreatorSubmitButton();
       creatorStatus('Ready for a new draft.');
     }
+    function renderCreatorTestingDrafts() {
+      const list=document.getElementById('testing-drafts-list');
+      const count=document.getElementById('testing-draft-count');
+      if(!list)return;
+      if(count)count.textContent=String(creatorDrafts.length);
+      list.replaceChildren();
+      if(!creatorDrafts.length){
+        const empty=document.createElement('p');empty.className='text-xs text-neutral-400';empty.textContent='No saved games yet. Create and save a draft in Game Creator first.';list.appendChild(empty);return;
+      }
+      for(const draft of creatorDrafts){
+        const button=document.createElement('button');button.type='button';button.className='w-full text-left rounded-lg border border-[#333] bg-[#121212] hover:border-indigo-500 p-3 transition';
+        const name=document.createElement('span');name.className='block text-sm font-semibold text-white break-words';name.textContent=draft.title;
+        const meta=document.createElement('span');meta.className='block text-[10px] text-neutral-500 mt-1';meta.textContent='Draft v'+draft.revision+' • Private test';
+        button.append(name,meta);button.addEventListener('click',()=>creatorTestDraft(draft.id));list.appendChild(button);
+      }
+    }
+    window.creatorTestDraft=function(id){
+      const draft=creatorDrafts.find(row=>row.id===id);
+      if(!draft){showToast('That saved draft could not be found.','error');return;}
+      if(!draft.code||draft.code.length>200000){showToast('This draft has no valid HTML code to test.','error');return;}
+      document.getElementById('testing-game-title').textContent=draft.title+' — Draft v'+draft.revision;
+      document.getElementById('creator-preview-frame').srcdoc=draft.code;
+      document.getElementById('creator-preview-status').textContent='Testing saved draft in an isolated sandbox. This does not publish the game.';
+      switchPage('testing');
+    };
     function renderCreatorDrafts() {
+      renderCreatorTestingDrafts();
       const list=document.getElementById('creator-drafts-list');
       const count=document.getElementById('creator-draft-count');
       if(!list)return;
@@ -794,6 +841,7 @@
           details.appendChild(status);
         }
         const actions=document.createElement('div');actions.className='flex flex-wrap shrink-0 gap-1.5';
+        const test=document.createElement('button');test.type='button';test.className='px-2.5 py-1.5 rounded bg-indigo-700 text-xs text-white';test.textContent='Test';test.addEventListener('click',()=>creatorTestDraft(draft.id));actions.appendChild(test);
         const edit=document.createElement('button');edit.type='button';edit.className='px-2.5 py-1.5 rounded bg-[#374151] text-xs text-white';edit.textContent='Edit';edit.addEventListener('click',()=>creatorEditDraft(draft.id));
         actions.appendChild(edit);
         if(latest?.status==='pending'){
@@ -837,7 +885,8 @@
       document.getElementById('creator-code-file').value='';
       document.getElementById('creator-editor-mode').textContent='Editing saved draft';
       document.getElementById('creator-preview-frame').srcdoc='';
-      document.getElementById('creator-preview-status').textContent='Preview the updated code before saving.';
+      document.getElementById('testing-game-title').textContent='No game selected';
+      document.getElementById('creator-preview-status').textContent='Select a saved draft or preview unsaved code from Game Creator.';
       updateCreatorSubmitButton();
       creatorStatus('Editing '+draft.title+'.');
     };
@@ -853,9 +902,12 @@
       const code=document.getElementById('creator-code').value;
       if(!code.trim()){creatorStatus('Add your HTML code before previewing.',true);return;}
       if(code.length>200000){creatorStatus('Game code must be 200 KB or smaller.',true);return;}
+      const title=document.getElementById('creator-title').value.trim()||'Untitled test build';
+      document.getElementById('testing-game-title').textContent=title+' — Unsaved preview';
       const frame=document.getElementById('creator-preview-frame');
       frame.srcdoc=code;
-      document.getElementById('creator-preview-status').textContent='Preview loaded in a sandbox without same-origin access or site credentials.';
+      document.getElementById('creator-preview-status').textContent='Testing unsaved code in an isolated sandbox. Save the draft separately if you want to keep it.';
+      switchPage('testing');
     };
     window.creatorSaveDraft = async function() {
       if(creatorSaving)return;
@@ -1280,7 +1332,7 @@
       }
       checkTabLocks();
       if (pageId === 'manager') { renderGameManager(); readSharedGames(); }
-      if (pageId === 'creator') loadCreatorDrafts();
+      if (pageId === 'creator' || pageId === 'testing') loadCreatorDrafts();
     };
 
     window.showToast = function (message, type = 'info') {
