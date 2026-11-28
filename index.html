@@ -1389,10 +1389,6 @@
         name.textContent = game.title;
         const actions = document.createElement('div');
         actions.className = 'flex flex-wrap gap-2';
-        const access = document.createElement('button');
-        access.type = 'button'; access.textContent = 'Access Code';
-        access.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-indigo-700';
-        access.onclick = () => manageGameAccessCode(game.id, game.title);
         const remove = document.createElement('button');
         remove.type = 'button'; remove.textContent = 'Delete';
         remove.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-rose-600';
@@ -1401,7 +1397,7 @@
         editCode.type = 'button'; editCode.textContent = 'Set Edit Code';
         editCode.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-violet-700';
         editCode.onclick = () => manageGameOwnerEditCode(game.id, game.title);
-        actions.append(editCode, access, remove);
+        actions.append(editCode, remove);
         card.append(name, actions);
         section.appendChild(card);
       }
@@ -1425,7 +1421,7 @@
     window.openOwnerCodeEditor = function(gameId) {
       const game = getAllGames().find(item => item.id === gameId);
       if (!game) { showToast('Game not found.', 'error'); return; }
-      ownerCodeEditor = {gameId, title: game.title, ownerCode: null};
+      ownerCodeEditor = {gameId, title: game.title, ownerCode: null, adminMode: false};
       document.getElementById('owner-code-editor-title').textContent = 'Edit Code: ' + game.title;
       document.getElementById('owner-code-entry').value = '';
       document.getElementById('owner-game-source').value = '';
@@ -1438,6 +1434,38 @@
       const modal = document.getElementById('owner-code-editor-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
       setTimeout(() => document.getElementById('owner-code-entry').focus(), 30);
+    };
+
+    window.openAdminGameEditor = async function(gameId) {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      const game = getAllGames().find(item => item.id === gameId);
+      if (!game) { showToast('Game not found.', 'error'); return; }
+      ownerCodeEditor = {gameId, title: game.title, ownerCode: null, adminMode: true};
+      document.getElementById('owner-code-editor-title').textContent = 'Admin Edit: ' + game.title;
+      document.getElementById('owner-code-entry').value = '';
+      document.getElementById('owner-game-source').value = '';
+      document.getElementById('owner-game-language').value = 'html';
+      document.getElementById('owner-game-announcement').value = '';
+      document.getElementById('owner-code-entry-panel').classList.add('hidden');
+      document.getElementById('owner-code-source-panel').classList.remove('hidden');
+      document.getElementById('owner-code-save-btn').classList.remove('hidden');
+      document.getElementById('owner-code-editor-status').textContent = 'Loading game source…';
+      const modal = document.getElementById('owner-code-editor-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      try {
+        const result = await supabaseRequest('/rest/v1/rpc/admin_get_game_source', 'POST',
+          {target_game_id: gameId}, adminSession.token);
+        if (!result?.ok) throw new Error(result?.error || 'Could not load game source.');
+        const loadedSource = window.readGameSourceDocument(result.code || '');
+        document.getElementById('owner-game-language').value = loadedSource.language;
+        document.getElementById('owner-game-source').value = loadedSource.source;
+        document.getElementById('owner-game-announcement').value = result.announcement || '';
+        document.getElementById('owner-game-announcement').value = result.announcement || '';
+        document.getElementById('owner-code-editor-description').textContent = 'Administrator editing ' + game.title + '. Save to update the published source for everyone.';
+        document.getElementById('owner-code-editor-status').textContent = 'Source loaded. Your changes are not live until you save.';
+      } catch (e) {
+        document.getElementById('owner-code-editor-status').textContent = e.message;
+      }
     };
 
     // Multi-language game source support. Non-HTML sources are wrapped into a
@@ -1502,7 +1530,7 @@
     };
 
     window.saveOwnerCodeEdits = async function() {
-      if (!ownerCodeEditor?.ownerCode) return;
+      if (!ownerCodeEditor || (!ownerCodeEditor.adminMode && !ownerCodeEditor.ownerCode)) return;
       const source = document.getElementById('owner-game-source').value;
       const language = document.getElementById('owner-game-language').value;
       const announcement = document.getElementById('owner-game-announcement').value;
@@ -1517,9 +1545,14 @@
       const status = document.getElementById('owner-code-editor-status');
       button.disabled = true; status.textContent = 'Saving updated game source…';
       try {
-        const session = await playerIdentity();
-        const result = await supabaseRequest('/rest/v1/rpc/update_game_content_with_owner_code', 'POST',
-          {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: publishedSource, new_announcement: announcement}, session.token);
+        const result = ownerCodeEditor.adminMode
+          ? await supabaseRequest('/rest/v1/rpc/admin_update_game_content', 'POST',
+              {target_game_id: ownerCodeEditor.gameId, new_source: publishedSource, new_announcement: announcement}, adminSession.token)
+          : await (async () => {
+              const session = await playerIdentity();
+              return supabaseRequest('/rest/v1/rpc/update_game_content_with_owner_code', 'POST',
+                {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: publishedSource, new_announcement: announcement}, session.token);
+            })();
         if (!result?.ok) throw new Error(result?.error || 'Game source was not updated.');
         const gameId = ownerCodeEditor.gameId;
         window.localRestores.delete(gameId);
@@ -1544,31 +1577,6 @@
       document.getElementById('owner-game-source').value = '';
       document.getElementById('owner-game-announcement').value = '';
       ownerCodeEditor = null;
-    };
-
-    window.manageGameAccessCode = async function(gameId, gameTitle) {
-      if(!canManageGames())return;
-      const session=adminSession;
-      try {
-        const current=await supabaseRequest('/rest/v1/rpc/get_game_access_state','POST',{target_game_id:gameId},session.token);
-        if(current?.enabled) {
-          const action=window.prompt('Access code is enabled for "'+gameTitle+'". Type DISABLE to turn it off, or enter a new code (4–64 characters) to replace it.');
-          if(action===null)return;
-          if(action.trim().toUpperCase()==='DISABLE') {
-            await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,target_enabled:false,new_code:null},session.token);
-            showToast('Game access code disabled.','success');return;
-          }
-          if(action.length<4||action.length>64){showToast('Passcodes must be 4 to 64 characters.','error');return;}
-          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,target_enabled:true,new_code:action},session.token);
-          showToast('Game access code rotated.','success');
-        } else {
-          const code=window.prompt('Set a 4–64 character access code for "'+gameTitle+'".');
-          if(code===null||code==='')return;
-          if(code.length<4||code.length>64){showToast('Passcodes must be 4 to 64 characters.','error');return;}
-          await supabaseRequest('/rest/v1/rpc/set_game_access_code','POST',{target_game_id:gameId,target_enabled:true,new_code:code},session.token);
-          showToast('Game access code enabled.','success');
-        }
-      } catch(e) { showToast('Could not update game access: '+e.message,'error'); }
     };
 
     function syncEmbeddedGamesData(list) {
@@ -1693,9 +1701,12 @@
 
       grid.innerHTML = games.map(game => {
         const adminControls = adminUnlocked ? `
-          <div class="flex items-center gap-1.5 pt-2 border-t border-[#2a2a2a]">
-            <button type="button" onclick="deleteGameById('${game.id}')" class="px-2.5 py-1.5 rounded bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-semibold transition cursor-pointer">
-              <i class="fa-solid fa-trash"></i>
+          <div class="flex items-center gap-2 pt-2 border-t border-[#2a2a2a]">
+            <button type="button" onclick="openAdminGameEditor('${game.id}')" class="px-3 py-1.5 rounded bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+            </button>
+            <button type="button" onclick="deleteGameById('${game.id}')" class="px-3 py-1.5 rounded bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-trash mr-1"></i>Delete
             </button>
           </div>
         ` : '';
@@ -1750,13 +1761,8 @@
       if (!game) return;
       try {
         const session = await playerIdentity();
-        let result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
-        if(result?.requires_code){
-          const supplied=window.prompt('Enter the access code for "'+game.title+'".');
-          if(supplied===null)return;
-          result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:supplied},session.token);
-        }
-        if(!result?.ok){showToast(result?.requires_code?'An access code is required.':(result?.error||'This game could not be opened.'),'error');return;}
+        const result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
+        if(!result?.ok){showToast(result?.error||'This game could not be opened.','error');return;}
         const restored=window.localRestores.get(gameId);
         activeGame = restored ? {...game,...restored,code:result.code} : {...game,code:result.code};
       } catch(e) {
