@@ -222,3 +222,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Apply migrations `20261128041456_add_game_source_last_updated_timestamp` and `20261128041533_use_wall_clock_for_game_source_updates`; commit matching SQL files on `main`.
 - [x] Verify trigger advancement with a synthetic game row that was deleted after the test, confirm frontend field mapping/selects, and syntax-check all inline scripts.
 - [ ] Verify the display and timestamp refresh in a real mobile/desktop browser after deployment. Existing games' displayed starting time is the timestamp feature's introduction baseline, not a historical edit date.
+
+
+## 2026-11-27 — Shared game library connection
+
+- [x] Fix missing `SELECT` table grants on `public.games` for `anon` and `authenticated`; published-game visibility remains constrained by existing RLS. Applied migration `20261128041830_grant_public_read_access_to_games` and committed SQL file `269d85d7d6513791a9fa09d05bb8400bf7f9cfb5`.
+- [x] Add a visible library-load error and Try Again action rather than an indefinite connecting message; frontend commit `f0e0ccd5c8344ee559b5066b2803d27f132013f1`.
+- [x] Verify both roles have SELECT privilege and all inline scripts compile.
+- [ ] Confirm actual mobile/desktop browser load and deployed site revision.
