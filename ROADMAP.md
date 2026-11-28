@@ -201,3 +201,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Rollback-only SQL tests confirmed distinct-code assignment, duplicate-code rejection, cross-game unlock rejection, cross-game source-update rejection, and successful update with the matching code.
 - [ ] Browser/mobile UI and real player-session Data API tests remain pending. Verify admin per-game code setup and code-holder edit/save flow; confirm Play Now, Access Code, and Game Save Code remain independent.
 - [ ] Confirm production deployment status; main-branch commits may trigger the configured deployment workflow.
+
+
+## Game Save menu restore-cache bug — 2026-11-27
+
+- [x] Initialize the missing `localRestores` Map used by game open, save-code restore, source edit and reset flows.
+- [x] Validate both executable inline JavaScript blocks after the fix.
+- [ ] Verify in a browser: open Game Save Code, close with Done/X, restore from a code, re-open the game, and confirm no restore-cache ReferenceError. Check mobile layout too.
