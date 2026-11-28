@@ -439,3 +439,11 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Presence is stored in private.player_presence, with RLS enabled and direct table access revoked. public.admin_list_player_status() verifies the designated administrator UUID before returning status; public.heartbeat_player_presence() derives the caller from auth.uid().
 - Migration add_user_presence_and_admin_account_status applied. SQL invocation under the admin identity returned the expected status shape for all six existing profiles; no profile or player save rows were changed. Function grants verified: anon cannot execute either RPC; authenticated can invoke them, with admin authorization enforced inside the list RPC.
 - Not browser-tested: heartbeat behavior across multiple browsers/devices, stale/offline transitions, live panel refresh, and mobile layout.
+
+
+## User Data display-name correction — 2026-11-28
+
+- Corrected the admin status RPC to include a display name. Shared-account members show the shared account username; other signed-in identities show their profile nickname when set.
+- The User Data panel now renders “Signed in as [name]” when a display name exists, followed by the shared-account connection count when the player belongs to a shared account. Signed-out players remain labeled Signed out.
+- Migration add_player_name_to_admin_status applied. The RPC continues to verify the designated admin UUID and does not expose credentials or private membership data.
+- Browser rendering has not yet been tested. Existing player profiles, account mappings, and game-save rows were not modified.
