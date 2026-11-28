@@ -176,3 +176,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Validation: fetched the committed `index.html`; both executable inline scripts compile successfully; confirmed one declaration and six references to `localRestores`.
 - Commit: `ee6d5cfee35c2bb901c35a874dce82180df41145`.
 - Pending: real browser/mobile interaction test of opening and closing the Game Save Code menu, restoring a 25-digit code, and reopening the game. Deployment status is not independently verified.
+
+
+## 2026-11-27 — Follow-up: local restore cache scope
+
+- User supplied a screenshot showing `Can't find variable: localRestores` when saving from the per-game Edit Code screen. The earlier lexical declaration did not resolve the served-page error.
+- Refactored the cache to the explicit page-level `window.localRestores` property and updated all references, including editor save, restore, and game-open flows. This avoids relying on a lexical binding being visible to every invoked handler.
+- Commit: `9c7169fc4324a9caec51ae3cb684f3ce187243c9`.
+- Verification: fetched the committed file back from `main`; confirmed one initializer and seven references; all three inline JavaScript blocks passed syntax compilation. No Supabase schema or data, game source, game metadata, or player saves were modified.
+- Browser/mobile reproduction test and deployed revision check remain pending.
