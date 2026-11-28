@@ -1729,13 +1729,26 @@
       if (!list) return;
       if (!canManageGames()) { list.replaceChildren(); return; }
       if (!gamesLoaded) { list.textContent = gamesLoadError ? 'Library error: ' + gamesLoadError : 'Connecting to the shared game library…'; return; }
-      if (!sharedGames.length) { list.textContent = 'No published games are available to manage.'; return; }
       const section = document.createElement('section');
-      section.className = 'space-y-2';
+      section.className = 'space-y-3';
+      const top = document.createElement('div');
+      top.className = 'flex flex-wrap items-center justify-between gap-3';
       const heading = document.createElement('h2');
       heading.className = 'font-bold text-base';
       heading.textContent = 'Published games (' + sharedGames.length + ')';
-      section.appendChild(heading);
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.textContent = '+ Add Game';
+      add.className = 'px-4 py-2 rounded-md text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-600';
+      add.onclick = () => addNewGame();
+      top.append(heading, add);
+      section.appendChild(top);
+      if (!sharedGames.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-sm text-neutral-400';
+        empty.textContent = 'No published games yet. Select Add Game to create one.';
+        section.appendChild(empty);
+      }
       for (const game of sharedGames) {
         const card = document.createElement('div');
         card.className = 'bg-[#1e1e1e] border border-[#333] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3';
@@ -1744,6 +1757,10 @@
         name.textContent = game.title;
         const actions = document.createElement('div');
         actions.className = 'flex flex-wrap gap-2';
+        const edit = document.createElement('button');
+        edit.type = 'button'; edit.textContent = 'Edit';
+        edit.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-blue-700';
+        edit.onclick = () => openAdminGameEditor(game.id);
         const remove = document.createElement('button');
         remove.type = 'button'; remove.textContent = 'Delete';
         remove.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-rose-600';
@@ -1752,12 +1769,41 @@
         editCode.type = 'button'; editCode.textContent = 'Set Edit Code';
         editCode.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-violet-700';
         editCode.onclick = () => manageGameOwnerEditCode(game.id, game.title);
-        actions.append(editCode, remove);
+        actions.append(edit, editCode, remove);
         card.append(name, actions);
         section.appendChild(card);
       }
       list.replaceChildren(section);
     }
+
+    window.addNewGame = async function() {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      if (gamesWriting) return;
+      const title = window.prompt('What should the new game be called?');
+      if (title === null) return;
+      const cleanTitle = title.trim();
+      if (!cleanTitle || cleanTitle.length > 100) { showToast('Enter a game title between 1 and 100 characters.', 'error'); return; }
+      const baseId = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'new_game';
+      const id = baseId + '_' + Date.now().toString(36);
+      const starterCode = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(cleanTitle) + '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111827;color:white;font-family:system-ui;text-align:center;padding:24px}main{max-width:620px}p{color:#cbd5e1}</style></head><body><main><h1>' + escapeHtml(cleanTitle) + '</h1><p>Your new game is ready to customize. Open Edit in the Admin Panel to add your game code.</p></main></body></html>';
+      gamesWriting = true;
+      gamesRevision++;
+      try {
+        const rows = await supabaseRequest('/rest/v1/games', 'POST', {
+          id, title: cleanTitle, image_url: '', description: '', code: starterCode,
+          published: true, creator_id: adminSession.id, game_announcement: ''
+        }, adminSession.token, 'return=representation');
+        if (!Array.isArray(rows) || rows.length !== 1 || rows[0].id !== id) throw new Error('The new game could not be confirmed in the library.');
+        showToast('Game created. Add its code in the editor.', 'success');
+      } catch (e) {
+        showToast('Could not add game: ' + e.message, 'error');
+        return;
+      } finally {
+        gamesWriting = false;
+      }
+      await readSharedGames(true);
+      openAdminGameEditor(id);
+    };
 
     let ownerCodeEditor = null;
     window.manageGameOwnerEditCode = async function(gameId, gameTitle) {
