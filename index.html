@@ -167,7 +167,7 @@
           </div>
         </div>
         <div id="manager-tab-wrap" hidden style="display:none">
-          <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Game Manager</span></button>
+          <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Game Access</span></button>
         </div>
       </nav>
 
@@ -251,10 +251,6 @@
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
           <button type="button" id="open-manager-btn" onclick="switchPage('manager')" class="px-3 py-2 rounded-md bg-[#2a2a2a] text-white text-xs font-semibold hidden">Game Manager</button>
-          <button type="button" id="admin-add-game-btn" onclick="openAddGameModal()" class="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold items-center gap-2 transition cursor-pointer hidden">
-            <i class="fa-solid fa-plus"></i>
-            <span>Add Game</span>
-          </button>
           <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="px-3.5 py-2 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold items-center gap-2 transition cursor-pointer hidden">
             <i class="fa-solid fa-shield-halved"></i>
             <span>Manage Locks</span>
@@ -307,10 +303,6 @@
             <i class="fa-solid fa-rotate-right"></i>
             <span>Restart</span>
           </button>
-          <button type="button" id="player-edit-source-btn" onclick="viewActiveGameSource()" class="px-3 py-1.5 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white border border-[#444] text-xs font-semibold items-center gap-1.5 transition cursor-pointer hidden">
-            <i class="fa-solid fa-code"></i>
-            <span class="hidden sm:inline">Edit Code</span>
-          </button>
           <button type="button" id="player-delete-game-btn" onclick="deleteActiveGame()" class="px-3 py-1.5 rounded-md bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-semibold items-center gap-1.5 transition cursor-pointer hidden">
             <i class="fa-solid fa-trash"></i>
             <span class="hidden sm:inline">Delete</span>
@@ -331,12 +323,10 @@
   <section id="page-manager" class="page-view relative" style="min-height:0">
     <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3" style="flex-wrap:wrap">
       <div>
-        <h1 class="text-lg font-bold">Game Manager</h1>
-        <p class="text-xs text-neutral-400">Manage published games and game access settings.</p>
+        <h1 class="text-lg font-bold">Game Access</h1>
+        <p class="text-xs text-neutral-400">Manage access codes and remove existing published games.</p>
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
-        <button type="button" onclick="openAddGameModal()" class="px-3 py-2 rounded-md bg-emerald-600 text-white text-xs font-semibold">Add Game</button>
-          <button type="button" id="admin-import-games-btn" onclick="importSavedGames()" class="px-3 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-white text-xs font-semibold items-center gap-2 cursor-pointer hidden">Import Saved Drafts</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
@@ -515,76 +505,6 @@
         </button>
         <button type="button" onclick="verifyAdminPasscode()" class="px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">
           Unlock
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       MODAL: ADD / EDIT GAME CODE & IMAGE
-       ===================================================================== -->
-  <div id="add-game-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#1e1e1e] border border-[#333] rounded-lg max-w-3xl w-full flex flex-col shadow-2xl overflow-hidden max-h-[92vh]">
-      <div class="px-5 py-3.5 border-b border-[#333] flex items-center justify-between shrink-0">
-        <div>
-          <h2 id="game-modal-heading" class="font-bold text-base text-white flex items-center gap-2">
-            <i class="fa-solid fa-code text-emerald-400"></i>
-            <span>Add Game</span>
-          </h2>
-          <p class="text-[11px] text-[#a3a3a3] mt-0.5">
-            Customize game name, thumbnail image, description, and source code.
-          </p>
-        </div>
-        <button type="button" onclick="closeAddGameModal()" class="text-[#a3a3a3] hover:text-white text-lg cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4 overflow-y-auto">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-neutral-300 mb-1">Game Title *</label>
-            <input type="text" id="game-title-input" placeholder="e.g., Space Blaster" class="w-full px-3 py-2 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs sm:text-sm focus:outline-none focus:border-[#3b82f6]">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-neutral-300 mb-1">Thumbnail Image URL</label>
-            <input type="text" id="game-image-input" placeholder="https://example.com/image.jpg (Optional)" class="w-full px-3 py-2 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs sm:text-sm focus:outline-none focus:border-[#3b82f6]">
-            <label class="block mt-2 text-xs text-neutral-300">Or upload an image (JPG, PNG, WebP; max 2 MB)</label>
-            <input id="game-image-file" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-xs text-white mt-1" onchange="previewThumbnailFile()">
-            <img id="game-image-preview" alt="Thumbnail preview" hidden class="mt-2 w-full max-h-28 object-contain rounded">
-            <p id="game-image-status" role="status" class="text-xs text-neutral-400 mt-1">Uploaded images are public to anyone with their link.</p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-neutral-300 mb-1">Short Description</label>
-          <input type="text" id="game-desc-input" placeholder="Optional description..." class="w-full px-3 py-2 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs sm:text-sm focus:outline-none focus:border-[#3b82f6]">
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="text-xs font-semibold text-neutral-300">Game Code (HTML / CSS / JS) *</label>
-          <div class="flex items-center gap-2">
-            <label class="px-2.5 py-1 rounded bg-[#2a2a2a] hover:bg-[#374151] border border-[#444] text-xs text-neutral-200 cursor-pointer flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-upload text-[#3b82f6]"></i>
-              <span>Upload File</span>
-              <input type="file" accept=".html,.htm,.txt" onchange="handleHtmlFileUpload(event)" class="hidden">
-            </label>
-            <button type="button" onclick="insertBoilerplateGame()" class="px-2.5 py-1 rounded bg-[#2a2a2a] hover:bg-[#374151] border border-[#444] text-xs text-neutral-200 transition cursor-pointer">
-              Insert Starter Template
-            </button>
-          </div>
-        </div>
-
-        <label class="flex items-center gap-2 text-sm text-neutral-200"><input type="checkbox" id="game-published-input"> Publish this game to everyone (unchecked = private draft)</label>
-        <textarea id="game-code-textarea" rows="10" placeholder="Paste your complete &lt;!DOCTYPE html&gt;...&lt;/html&gt; game code here..." class="font-mono-code w-full p-3 rounded bg-[#121212] border border-[#444] text-emerald-300 text-xs focus:outline-none focus:border-[#3b82f6]"></textarea>
-      </div>
-
-      <div class="px-5 py-3 bg-[#181818] border-t border-[#333] flex items-center justify-end gap-2 shrink-0">
-        <button type="button" onclick="closeAddGameModal()" class="px-4 py-2 rounded bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold cursor-pointer">
-          Close
-        </button>
-        <button type="button" onclick="saveCustomHtmlGame()" class="px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">
-          Save Game
         </button>
       </div>
     </div>
