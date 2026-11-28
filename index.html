@@ -327,7 +327,6 @@
         <p class="text-xs text-neutral-400">Manage access codes and remove existing published games.</p>
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
-        <button type="button" onclick="manageGlobalOwnerCode()" class="px-3 py-2 rounded-md bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Change Owner Code</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
@@ -489,9 +488,9 @@
       </div>
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
         <div id="owner-code-entry-panel" class="space-y-3">
-          <p class="text-sm text-neutral-300">Enter the shared Owner Code set by the administrator. Anyone with this code can edit any game's source.</p>
-          <label for="owner-code-entry" class="block text-xs font-semibold text-neutral-300">Owner Code</label>
-          <input id="owner-code-entry" type="password" autocomplete="off" maxlength="64" placeholder="Enter Owner Code" class="w-full px-3 py-2.5 rounded bg-[#101010] border border-[#444] text-white text-sm">
+          <p class="text-sm text-neutral-300">Enter the editing code set by the administrator for this game. Each game has its own code.</p>
+          <label for="owner-code-entry" class="block text-xs font-semibold text-neutral-300">Game Editing Code</label>
+          <input id="owner-code-entry" type="password" autocomplete="off" maxlength="64" placeholder="Enter this game's editing code" class="w-full px-3 py-2.5 rounded bg-[#101010] border border-[#444] text-white text-sm">
           <button type="button" onclick="loadOwnerCodeSource()" class="px-4 py-2.5 rounded bg-violet-700 hover:bg-violet-600 text-white text-sm font-semibold">Unlock Editor</button>
         </div>
         <div id="owner-code-source-panel" class="hidden space-y-3">
@@ -1121,7 +1120,11 @@
         remove.type = 'button'; remove.textContent = 'Delete';
         remove.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-rose-600';
         remove.onclick = () => deleteGameById(game.id);
-        actions.append(access, remove);
+        const editCode = document.createElement('button');
+        editCode.type = 'button'; editCode.textContent = 'Set Edit Code';
+        editCode.className = 'px-3 py-2 rounded-md text-xs font-semibold text-white bg-violet-700';
+        editCode.onclick = () => manageGameOwnerEditCode(game.id, game.title);
+        actions.append(editCode, access, remove);
         card.append(name, actions);
         section.appendChild(card);
       }
@@ -1129,15 +1132,17 @@
     }
 
     let ownerCodeEditor = null;
-    window.manageGlobalOwnerCode = async function() {
+    window.manageGameOwnerEditCode = async function(gameId, gameTitle) {
       if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
-      const code = window.prompt('Set or replace the shared Owner Code (8–64 characters). Anyone with this code can edit the source of any published game.');
+      const code = window.prompt('Set a unique editing code for "' + gameTitle + '" (8–64 characters). This code will work only for this game. Enter DISABLE to remove its editing code.');
       if (code === null) return;
-      if (code.length < 8 || code.length > 64) { showToast('Owner Codes must be 8 to 64 characters.', 'error'); return; }
+      const disable = code.trim().toUpperCase() === 'DISABLE';
+      if (!disable && (code.length < 8 || code.length > 64)) { showToast('Game editing codes must be 8 to 64 characters.', 'error'); return; }
       try {
-        await supabaseRequest('/rest/v1/rpc/set_game_owner_code', 'POST', {new_code: code}, adminSession.token);
-        showToast('Shared Owner Code updated.', 'success');
-      } catch (e) { showToast('Could not update Owner Code: ' + e.message, 'error'); }
+        const result = await supabaseRequest('/rest/v1/rpc/set_game_owner_edit_code', 'POST', {target_game_id: gameId, new_code: disable ? null : code}, adminSession.token);
+        if (!result?.ok) throw new Error(result?.error || 'The game editing code was not changed.');
+        showToast(disable ? 'Editing code removed for ' + gameTitle + '.' : 'Unique editing code set for ' + gameTitle + '.', 'success');
+      } catch (e) { showToast('Could not update game editing code: ' + e.message, 'error'); }
     };
 
     window.openOwnerCodeEditor = function(gameId) {
