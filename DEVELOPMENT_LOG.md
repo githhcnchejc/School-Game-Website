@@ -51,3 +51,6 @@ Roadmap, rules, log and standalone template copied to main for easier discovery.
 - Commit: `fb563dbd5d2accac248cfe65d796ff67c310c127`. Read the new file back from GitHub and confirmed the committed SQL content.
 - No application code or live database objects were changed in this session. No player data was written, reset or deleted. No browser or integration tests were run.
 - Remaining: safe post-migration integration tests require a disposable authenticated identity; browser matrix still requires an interactive preview. No merge/deployment permission was requested or used. Phase 0 remains open.
+
+## Thumbnail upload — 2026-11-27
+Implemented on `thumbnail-upload` branch (index.html commit 02089c73348eb3cde2ab2930f3b0c6f5be0cc26f). Admin game editor supports JPG/PNG/WebP selection, local preview, resize and upload on game save; URL input remains. Storage setup and tests are in THUMBNAIL_UPLOAD_SETUP.md on that branch. Public artwork only, including draft thumbnails. No live bucket or policy created, browser tests pending; do not merge or deploy until approved. Integrate with other approved branch changes without overwriting them.
