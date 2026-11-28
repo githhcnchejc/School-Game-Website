@@ -180,7 +180,7 @@
           </div>
         </div>
         <div id="manager-tab-wrap" hidden style="display:none">
-          <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Game Access</span></button>
+          <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Admin Panel</span></button>
         </div>
       </nav>
 
@@ -271,10 +271,7 @@
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
           <button type="button" id="open-manager-btn" onclick="switchPage('manager')" class="px-3 py-2 rounded-md bg-[#2a2a2a] text-white text-xs font-semibold hidden">Game Manager</button>
-          <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="px-3.5 py-2 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold items-center gap-2 transition cursor-pointer hidden">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>Manage Locks</span>
-          </button>
+          
           <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()" class="px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-key"></i>
             <span id="admin-toggle-label">Admin Panel</span>
@@ -348,6 +345,8 @@
       </div>
       <div class="flex flex-wrap gap-2" style="flex-wrap:wrap">
         <button type="button" id="manager-games-tab" onclick="switchManagerTab('games')" class="px-3 py-2 rounded-md bg-blue-600 text-white text-xs font-semibold">Games</button>
+        <button type="button" id="manager-admin-tab" onclick="switchManagerTab('admin')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Admin Panel</button>
+        <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
         <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
@@ -355,6 +354,20 @@
       </div>
     </div>
     <div id="manager-games-list" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height:0"></div>
+    <section id="manager-admin-panel" class="hidden flex-1 overflow-y-auto p-4 sm:p-6" style="min-height:0">
+      <div class="mx-auto w-full max-w-3xl space-y-4 rounded-xl border border-[#3b82f6]/40 bg-[#1e1e1e] p-4 sm:p-6 shadow-lg">
+        <div><h2 class="text-lg font-bold">Administrator Accounts</h2><p class="mt-1 text-sm text-neutral-400">Add an existing player's 15-digit Account ID to grant administrator access. Only the primary administrator can change this list.</p></div>
+        <div id="site-admin-management" class="space-y-3">
+          <label for="site-admin-id-input" class="block text-sm font-semibold">15-digit Account ID</label>
+          <div class="flex flex-wrap gap-2"><input id="site-admin-id-input" inputmode="numeric" maxlength="15" placeholder="Enter Account ID" class="min-w-0 flex-1 rounded-lg border border-[#444] bg-[#121212] p-3 text-white"><button type="button" onclick="addSiteAdmin()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold">Add Admin</button></div>
+          <p id="site-admin-status" role="status" class="text-xs text-neutral-400"></p><div id="site-admin-list" class="space-y-2"></div>
+        </div>
+        <div class="border-t border-[#333] pt-4 space-y-2">
+          <label class="flex items-center gap-3 text-sm font-semibold"><input id="admin-auto-panel-toggle" type="checkbox" onchange="setAdminAutoPanel(this.checked)" class="h-4 w-4"> Automatically unlock Admin Panel on refresh</label>
+          <p class="text-xs text-neutral-400">When enabled, this browser checks your signed-in Account ID and opens the panel automatically if it is on the administrator list. Turn it off to require manual unlocking.</p>
+        </div>
+      </div>
+    </section>
     <section id="manager-announcements-panel" class="hidden flex-1 overflow-y-auto p-4 sm:p-6" style="min-height:0">
       <div class="mx-auto w-full max-w-3xl space-y-4 rounded-xl border border-[#3b82f6]/40 bg-[#1e1e1e] p-4 sm:p-6 shadow-lg">
         <div>
@@ -725,6 +738,9 @@
     }
 
     const PLAYER_SESSION_KEY = 'devhub_player_session_v1';
+    const ADMIN_AUTO_PANEL_KEY='devhub_admin_auto_panel_v1';
+    function adminAutoPanelEnabled(){try{return localStorage.getItem(ADMIN_AUTO_PANEL_KEY)==='true';}catch{return false;}}
+    window.setAdminAutoPanel=function(enabled){try{localStorage.setItem(ADMIN_AUTO_PANEL_KEY,enabled?'true':'false');}catch{};const el=document.getElementById('admin-auto-panel-toggle');if(el)el.checked=!!enabled;};
     let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
     let visitorPublicId = null, adminPublicId = null;
     let playerListOffset = 0, playerListLoading = false, resetPending = false, playerListRefreshTimer = null;
@@ -776,7 +792,7 @@
         if (session.id !== ADMIN_UID) {
           try { current = await ensureVisitor(); } catch { return; }
         } else if (adminSession?.token) {
-          current = {id:ADMIN_UID,token:adminSession.token};
+          current = {id:adminSession.id || ADMIN_UID,token:adminSession.token};
         }
         await sendPresenceHeartbeat(current);
       }, 30000);
@@ -784,7 +800,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         const current = canManageGames() && adminSession
-          ? {id:ADMIN_UID,token:adminSession.token}
+          ? {id:adminSession.id || ADMIN_UID,token:adminSession.token}
           : visitorSession;
         if (current) sendPresenceHeartbeat(current);
       }
@@ -814,6 +830,7 @@
           showPlayerIdentity();
           try { await registerPlayer(visitorSession); startPresenceHeartbeat(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
           startSiteAnnouncementRealtime(visitorSession);
+          if(adminAutoPanelEnabled()) await tryUnlockAdminFromCurrentIdentity(visitorSession,false);
           return visitorSession;
         })().finally(()=>{visitorPending=null;});
       }
@@ -821,7 +838,7 @@
     }
     async function playerIdentity() {
       if (canManageGames()) {
-        const session = {id:ADMIN_UID,token:adminSession.token,expires:adminSession.expires};
+        const session = {id:adminSession.id || ADMIN_UID,token:adminSession.token,expires:adminSession.expires};
         await registerPlayer(session);
         startPresenceHeartbeat(session);
         return session;
@@ -1369,7 +1386,7 @@
     window.localRestores = window.localRestores || new Map();
     let adminUnlocked = false;
 
-    window.toggleAdminMode = function () {
+    window.toggleAdminMode = async function () {
       if (adminUnlocked) {
         adminSession = null;
         adminUnlocked = false;
@@ -1379,9 +1396,16 @@
         showToast('Admin controls locked.', 'info');
         return;
       }
+      try { const session=await ensureVisitor(); if(await tryUnlockAdminFromCurrentIdentity(session,true)) return; } catch {}
       window.openAdminAuthModal();
     };
 
+    async function tryUnlockAdminFromCurrentIdentity(session,notify=true){
+      try{const allowed=await supabaseRequest('/rest/v1/rpc/check_site_admin_access','POST',{},session.token);if(allowed!==true)return false;
+        adminSession={id:session.id,token:session.token,expires:session.expires||Date.now()+3600000};adminUnlocked=true;
+        applyAdminVisibility();renderGamesGrid();checkTabLocks();readSharedGames();if(notify)showToast('Admin Panel unlocked for this account.','success');return true;
+      }catch(e){console.warn('Admin access check:',e.message);return false;}
+    }
     window.openAdminAuthModal = function () {
       const input = document.getElementById('admin-passcode-input');
       if (input) input.value = '';
@@ -1411,7 +1435,7 @@
       if (adminUnlocked) {
         if (locksBtn) { locksBtn.classList.remove('hidden'); locksBtn.classList.add('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
-        if (toggleLabel) toggleLabel.textContent = 'Lock Admin';
+        if (toggleLabel) toggleLabel.textContent = 'Unlock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       } else {
         if (locksBtn) { locksBtn.classList.add('hidden'); locksBtn.classList.remove('flex'); }
@@ -1472,6 +1496,20 @@
     }
     function canManageGames() { return adminUnlocked && adminSessionValid(); }
 
+    window.loadSiteAdminSettings=async function(){
+      const auto=document.getElementById('admin-auto-panel-toggle');if(auto)auto.checked=adminAutoPanelEnabled();
+      const status=document.getElementById('site-admin-status'),list=document.getElementById('site-admin-list'),manager=document.getElementById('site-admin-management');
+      if(adminSession?.id!==ADMIN_UID){if(manager)manager.classList.add('hidden');if(status)status.textContent='Only the primary administrator can manage this list.';return;}
+      if(manager)manager.classList.remove('hidden');if(status)status.textContent='Loading administrators…';
+      try{const rows=await supabaseRequest('/rest/v1/rpc/admin_list_site_admins','POST',{},adminSession.token);list.replaceChildren();
+        (rows||[]).forEach(row=>{const item=document.createElement('div');item.className='flex items-center justify-between gap-2 rounded-lg bg-[#121212] border border-[#333] p-3';const id=document.createElement('span');id.className='font-mono text-sm';id.textContent=String(row.public_id);const btn=document.createElement('button');btn.className='text-xs text-rose-300';btn.textContent='Remove';btn.onclick=()=>removeSiteAdmin(row.public_id);item.append(id,btn);list.append(item);});
+        if(status)status.textContent='Administrator IDs are linked to existing player accounts.';
+      }catch(e){if(status)status.textContent=e.message;}
+    };
+    window.addSiteAdmin=async function(){const input=document.getElementById('site-admin-id-input'),status=document.getElementById('site-admin-status'),id=String(input?.value||'').trim();if(!/^\\d{15}$/.test(id)){if(status)status.textContent='Enter a valid 15-digit Account ID.';return;}try{await supabaseRequest('/rest/v1/rpc/admin_add_site_admin','POST',{target_public_id:Number(id)},adminSession.token);input.value='';if(status)status.textContent='Administrator added.';loadSiteAdminSettings();}catch(e){if(status)status.textContent=e.message;}};
+    window.removeSiteAdmin=async function(id){const status=document.getElementById('site-admin-status');try{await supabaseRequest('/rest/v1/rpc/admin_remove_site_admin','POST',{target_public_id:Number(id)},adminSession.token);if(status)status.textContent='Administrator removed.';loadSiteAdminSettings();}catch(e){if(status)status.textContent=e.message;}};
+
+
     async function readSharedGames(force = false) {
       if (gamesReading || (gamesWriting && !force)) return false;
       gamesReading = true;
@@ -1502,14 +1540,13 @@
 
     window.switchManagerTab = function (tab) {
       if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
-      const showAnnouncements = tab === 'announcements';
-      document.getElementById('manager-games-list')?.classList.toggle('hidden', showAnnouncements);
+      const showAnnouncements = tab === 'announcements', showAdmin = tab === 'admin';
+      document.getElementById('manager-games-list')?.classList.toggle('hidden', showAnnouncements || showAdmin);
       document.getElementById('manager-announcements-panel')?.classList.toggle('hidden', !showAnnouncements);
-      const gamesTab = document.getElementById('manager-games-tab');
-      const announcementsTab = document.getElementById('manager-announcements-tab');
-      if (gamesTab) gamesTab.className = 'px-3 py-2 rounded-md ' + (!showAnnouncements ? 'bg-blue-600 text-white' : 'bg-[#374151] text-white') + ' text-xs font-semibold';
-      if (announcementsTab) announcementsTab.className = 'px-3 py-2 rounded-md ' + (showAnnouncements ? 'bg-blue-600 text-white' : 'bg-[#374151] text-white') + ' text-xs font-semibold';
+      document.getElementById('manager-admin-panel')?.classList.toggle('hidden', !showAdmin);
+      [['manager-games-tab',!showAnnouncements&&!showAdmin],['manager-announcements-tab',showAnnouncements],['manager-admin-tab',showAdmin]].forEach(([id,on])=>{const el=document.getElementById(id);if(el)el.className='px-3 py-2 rounded-md '+(on?'bg-blue-600 text-white':'bg-[#374151] text-white')+' text-xs font-semibold';});
       if (showAnnouncements) loadSiteAnnouncementEditor();
+      if (showAdmin) loadSiteAdminSettings();
     };
 
     async function loadSiteAnnouncementEditor() {
