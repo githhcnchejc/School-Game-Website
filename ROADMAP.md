@@ -299,3 +299,5 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Preserve original anonymous identities and saves when a member leaves; do not delete or migrate player save rows.
 - [x] Make admin reset resolve a selected member to the shared save owner.
 - [ ] Browser-test account creation, correct/incorrect join passwords, two-device shared progress, leaving, nickname changes, owner password changes, admin reset and mobile layout. Do not mark browser testing complete until actually run.
+
+- [x] Keep the shared account name synchronized with the owner’s nickname and preserve a member’s separate personal saves when an admin resets the shared account.
