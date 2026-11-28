@@ -190,3 +190,15 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Left Supabase creator tables/migrations and any records untouched; backend cleanup is intentionally not included.
 - [x] JavaScript and embedded JSON syntax validation passed after removal.
 - [ ] Browser/mobile visual regression and deployed-site verification remain pending.
+
+
+## Shared Owner Code editing — 2026-11-27
+
+- [x] Fixed the Games Library Code button: it now opens a separate **Edit Code** flow instead of launching the game.
+- [x] Added an admin-only **Change Owner Code** control to Game Access.
+- [x] Added a shared Owner Code source editor. Anyone with the code can load and update any published game's source; updates preserve game IDs and player saves.
+- [x] Applied and committed migration `20261128035813_add_global_game_owner_code`: bcrypt hash storage in the private schema, admin-only code replacement, authenticated RPC wrappers, and per-user failed-attempt lockout.
+- [x] Rollback-only SQL test passed for admin code setup, wrong-code rejection, correct-code source retrieval, and update RPC; grants verified.
+- [x] All executable inline JavaScript scripts compile.
+- [ ] Browser/mobile UI and real player-session Data API tests remain pending. Verify the admin code-change flow, code-holder edit/save flow, and that Play Now, Access Code, and Game Save Code remain independent.
+- [ ] Confirm production deployment status; main-branch commits may trigger the configured deployment workflow.
