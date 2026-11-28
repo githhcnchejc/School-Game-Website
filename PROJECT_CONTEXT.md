@@ -456,3 +456,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Added public.site_announcements with a single active row, RLS enabled, public read-only access, and no direct client writes. public.admin_set_site_announcement(text) is executable by authenticated users only and checks the designated admin UUID before changing or clearing the announcement.
 - Added the table to supabase_realtime publication. Verified the table exists, is in the publication, anon/authenticated can SELECT, neither can directly INSERT/UPDATE, anon cannot execute the admin RPC, and authenticated can invoke the RPC (server-side admin check). A simulated non-admin call was rejected. No announcement was left active by the verification.
 - Not yet browser-tested: actual WebSocket delivery to multiple open browsers, initial banner display, clear/replace, fallback polling, or mobile layout.
+
+
+## Admin Panel reorganization and approved administrators — 2026-11-28
+
+- Renamed the unlocked Game Access navigation entry to Admin Panel. Moved Manage Locks and Lock Admin controls into the Admin Panel. Added an Admin Panel sub-tab alongside Games and Announcements.
+- The primary admin can add/remove existing players using their 15-digit Account ID. The server resolves public_id to the matching Auth UUID; IDs typed into the UI are not trusted as authorization by themselves.
+- Added private.site_admins, private.is_site_admin(), and primary-admin-only RPCs to list/add/remove approved admins. Updated admin-only RPC checks and relevant RLS policies to use the shared server-side allowlist helper. The primary admin remains the only account allowed to manage the allowlist.
+- Added per-browser Auto Panel Sign-In preference. When enabled, refresh checks the authenticated current identity against the server allowlist and unlocks the panel only when authorized. When disabled, an approved identity can manually unlock via the existing Admin Panel button.
+- SQL checks confirmed the primary admin is seeded in the private allowlist, anon cannot read the allowlist or execute the access-check RPC, and authenticated users can call only the boolean access-check endpoint (which returns the server-side authorization result). Browser behavior and multi-account testing remain outstanding.
