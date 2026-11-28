@@ -31,3 +31,12 @@ Hunter prefers working on main. Do not create new development branches unless ex
 - Numeric credentials are low-entropy: enforce per-username throttling and do not describe them as equivalent to strong passwords.
 
 - Shared account owners may rename their shared username from Profile without exposing or changing the password. When an admin resets a shared member, reset only the shared owner’s save rows; preserve the member’s separate pre-existing personal saves.
+
+
+## User Data status and presence
+
+- The administrator User Data panel shows each player's signed-in state, shared-account connection count, and whether that player is currently viewing the website.
+- Signed in means an active shared-account membership or a non-anonymous Auth identity. An anonymous player without a shared-account membership is Signed out.
+- Shared-account connections count distinct player Auth identities mapped to the shared save owner (browser/device identities, not tabs). Do not expose passwords or private membership tables.
+- Presence uses an authenticated heartbeat every 30 seconds. A player is currently viewing only while their last heartbeat is within 90 seconds. Refresh the admin list while User Data is open.
+- Presence storage has RLS enabled and no direct client grants. The heartbeat derives identity from auth.uid(); the status RPC verifies the designated admin UUID.
