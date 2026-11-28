@@ -40,3 +40,11 @@ Hunter prefers working on main. Do not create new development branches unless ex
 - Shared-account connections count distinct player Auth identities mapped to the shared save owner (browser/device identities, not tabs). Do not expose passwords or private membership tables.
 - Presence uses an authenticated heartbeat every 30 seconds. A player is currently viewing only while their last heartbeat is within 90 seconds. Refresh the admin list while User Data is open.
 - Presence storage has RLS enabled and no direct client grants. The heartbeat derives identity from auth.uid(); the status RPC verifies the designated admin UUID.
+
+
+## Site-wide live announcements
+
+- The Admin Panel → Game Manager → Announcements tab controls one persistent site-wide announcement (maximum 500 characters). It appears as a large banner immediately below the site header for every visitor and remains until an administrator clears or replaces it.
+- Announcement updates use Supabase Realtime Postgres Changes on public.site_announcements. The page loads the current announcement on startup and uses a 5-second REST polling fallback only if Realtime is unavailable.
+- Keep public announcement reads limited to the message row. Direct table writes are revoked; public.admin_set_site_announcement(text) must verify the designated administrator UUID server-side. Never expose service-role credentials.
+- Browser-test live delivery to already-open tabs, initial load, clear/replace, reconnect/fallback, and mobile layout before claiming end-to-end validation.
