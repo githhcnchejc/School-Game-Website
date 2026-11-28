@@ -166,6 +166,9 @@
             <i class="fa-solid fa-lock"></i>
           </div>
         </div>
+        <div>
+          <button type="button" id="nav-tab-creator" onclick="switchPage('creator')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-code"></i><span>Game Creator</span></button>
+        </div>
         <div id="manager-tab-wrap" hidden style="display:none">
           <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Game Manager</span></button>
         </div>
@@ -343,6 +346,58 @@
       </div>
     </div>
     <div id="manager-games-list" class="flex-1 overflow-y-auto p-4 space-y-4" style="min-height:0"></div>
+  </section>
+
+  <section id="page-creator" class="page-view relative flex-col bg-[#121212]" style="min-height:0">
+    <div class="bg-[#1e1e1e] border-b border-[#333] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-white">Game Creator</h1>
+        <p class="text-xs text-neutral-400">Create, edit, save and preview your own games. Your drafts are private to your account and site admins.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="creatorNewDraft()" class="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">New Game</button>
+        <button type="button" onclick="loadCreatorDrafts()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh Drafts</button>
+        <button type="button" onclick="switchPage('games')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Back to Games</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-2 gap-4 content-start">
+      <div class="space-y-4 min-w-0">
+        <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-white">Your Game</h2><span id="creator-editor-mode" class="text-[11px] text-neutral-400">New draft</span></div>
+          <label for="creator-title" class="block text-xs font-semibold text-neutral-300">Game name</label>
+          <input id="creator-title" maxlength="80" type="text" placeholder="Give your game a name" class="w-full px-3 py-2 rounded bg-[#121212] border border-[#444] text-sm text-white">
+          <label for="creator-description" class="block text-xs font-semibold text-neutral-300">Description (optional)</label>
+          <textarea id="creator-description" maxlength="500" rows="2" placeholder="What is your game about?" class="w-full px-3 py-2 rounded bg-[#121212] border border-[#444] text-sm text-white"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="creator-language" class="text-xs font-semibold text-neutral-300">Code language</label>
+            <select id="creator-language" class="px-3 py-2 rounded bg-[#121212] border border-[#444] text-xs text-white"><option value="html">HTML (includes CSS + JavaScript)</option></select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="creator-code-file" class="text-xs font-semibold text-neutral-300">Upload an HTML file</label>
+            <input id="creator-code-file" type="file" accept=".html,.htm,.txt,text/html,text/plain" onchange="creatorLoadFile(event)" class="max-w-full text-xs text-neutral-400">
+          </div>
+          <label for="creator-code" class="block text-xs font-semibold text-neutral-300">Game code</label>
+          <textarea id="creator-code" spellcheck="false" maxlength="200000" rows="16" placeholder="Paste your complete HTML game here. CSS and JavaScript can be included in the same file." class="w-full px-3 py-3 rounded bg-[#090909] border border-[#444] text-xs text-emerald-200 font-mono" style="min-height:320px;resize:vertical"></textarea>
+          <p class="text-[11px] text-neutral-500">Currently supported: one HTML file with embedded CSS and JavaScript, up to 200 KB. Other languages need a separate safe runtime and are not enabled yet.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="creatorPreview()" class="px-3 py-2 rounded-md bg-[#2563eb] hover:bg-blue-500 text-white text-xs font-semibold">Preview Game</button>
+            <button type="button" id="creator-save-btn" onclick="creatorSaveDraft()" class="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Save Draft</button>
+            <button type="button" onclick="creatorNewDraft()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Clear</button>
+          </div>
+          <p id="creator-status" role="status" class="text-xs text-neutral-300">Loading your drafts…</p>
+          <button type="button" disabled class="w-full px-3 py-2 rounded-md bg-[#333] text-neutral-500 text-xs font-semibold cursor-not-allowed" title="Publishing review will be enabled when the moderation tools are ready">Request to Publish — Coming Soon</button>
+        </div>
+        <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-white">My Drafts</h2><span id="creator-draft-count" class="text-[11px] text-neutral-400">0</span></div>
+          <div id="creator-drafts-list" class="space-y-2"><p class="text-xs text-neutral-400">Loading…</p></div>
+        </div>
+      </div>
+      <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-3 sm:p-4 flex flex-col gap-3 min-w-0">
+        <div><h2 class="font-bold text-white">Sandbox Preview</h2><p class="text-[11px] text-neutral-400">Preview runs in an isolated frame. It cannot access this page's storage or sign-in session.</p></div>
+        <iframe id="creator-preview-frame" title="Game Creator preview" sandbox="allow-scripts" class="w-full bg-white rounded border border-[#444]" style="height:560px;max-height:70vh"></iframe>
+        <p id="creator-preview-status" role="status" class="text-[11px] text-neutral-500">Use Preview Game to run your current code.</p>
+      </div>
+    </div>
   </section>
 
   <div id="user-data-modal" class="fixed inset-0 bg-black/80 z-50 p-4 items-center justify-center hidden">
@@ -692,6 +747,126 @@
     }
     function startVisitor() { ensureVisitor().catch(e=>{console.warn('Player sign-in:',e.message); if(!canManageGames()) showPlayerIdentity('Player ID unavailable — cloud saves require sign-in setup.');}); }
 
+    /* Creator drafts: private per-user HTML/CSS/JS source stored with RLS ownership. */
+    let creatorDrafts = [], creatorLoading = false, creatorSaving = false, creatorEditingId = null;
+    function creatorStatus(message, error=false) {
+      const el=document.getElementById('creator-status');
+      if(el){el.textContent=message;el.className=error?'text-xs text-rose-300':'text-xs text-neutral-300';}
+    }
+    function creatorNewDraft() {
+      creatorEditingId=null;
+      document.getElementById('creator-title').value='';
+      document.getElementById('creator-description').value='';
+      document.getElementById('creator-language').value='html';
+      document.getElementById('creator-code').value='';
+      document.getElementById('creator-code-file').value='';
+      document.getElementById('creator-editor-mode').textContent='New draft';
+      document.getElementById('creator-preview-frame').srcdoc='';
+      document.getElementById('creator-preview-status').textContent='Use Preview Game to run your current code.';
+      creatorStatus('Ready for a new draft.');
+    }
+    function renderCreatorDrafts() {
+      const list=document.getElementById('creator-drafts-list');
+      const count=document.getElementById('creator-draft-count');
+      if(!list)return;
+      if(count)count.textContent=String(creatorDrafts.length);
+      list.replaceChildren();
+      if(!creatorDrafts.length){
+        const empty=document.createElement('p');empty.className='text-xs text-neutral-400';empty.textContent='No drafts yet. Create your first game above.';list.appendChild(empty);return;
+      }
+      for(const draft of creatorDrafts){
+        const card=document.createElement('div');card.className='flex items-center justify-between gap-2 rounded-lg border border-[#333] bg-[#121212] p-3';
+        const details=document.createElement('div');details.className='min-w-0';
+        const title=document.createElement('p');title.className='text-sm font-semibold text-white break-words';title.textContent=draft.title;
+        const meta=document.createElement('p');meta.className='text-[10px] text-neutral-500';meta.textContent='Updated '+new Date(draft.updated_at||draft.created_at).toLocaleString();
+        details.append(title,meta);
+        const actions=document.createElement('div');actions.className='flex shrink-0 gap-1.5';
+        const edit=document.createElement('button');edit.type='button';edit.className='px-2.5 py-1.5 rounded bg-[#374151] text-xs text-white';edit.textContent='Edit';edit.addEventListener('click',()=>creatorEditDraft(draft.id));
+        const remove=document.createElement('button');remove.type='button';remove.className='px-2.5 py-1.5 rounded bg-rose-900/60 text-xs text-rose-200';remove.textContent='Delete';remove.addEventListener('click',()=>creatorDeleteDraft(draft.id));
+        actions.append(edit,remove);card.append(details,actions);list.appendChild(card);
+      }
+    }
+    window.loadCreatorDrafts = async function() {
+      if(creatorLoading)return;
+      creatorLoading=true;creatorStatus('Loading your drafts…');
+      try{
+        const session=await playerIdentity();
+        const rows=await supabaseRequest('/rest/v1/creator_game_drafts?select=id,creator_id,title,description,code,language,created_at,updated_at&order=updated_at.desc','GET',undefined,session.token);
+        if(!Array.isArray(rows))throw new Error('Invalid drafts response.');
+        creatorDrafts=rows.filter(row=>row.creator_id===session.id);
+        renderCreatorDrafts();
+        creatorStatus('Your drafts are saved privately to your account.');
+      }catch(e){creatorStatus('Could not load drafts: '+e.message,true);}
+      finally{creatorLoading=false;}
+    };
+    window.creatorEditDraft = function(id) {
+      const draft=creatorDrafts.find(row=>row.id===id);
+      if(!draft)return;
+      creatorEditingId=draft.id;
+      document.getElementById('creator-title').value=draft.title;
+      document.getElementById('creator-description').value=draft.description||'';
+      document.getElementById('creator-language').value=draft.language||'html';
+      document.getElementById('creator-code').value=draft.code;
+      document.getElementById('creator-code-file').value='';
+      document.getElementById('creator-editor-mode').textContent='Editing saved draft';
+      document.getElementById('creator-preview-frame').srcdoc='';
+      document.getElementById('creator-preview-status').textContent='Preview the updated code before saving.';
+      creatorStatus('Editing '+draft.title+'.');
+    };
+    window.creatorLoadFile = function(event) {
+      const file=event.target.files?.[0];if(!file)return;
+      if(file.size>200000){creatorStatus('HTML file must be 200 KB or smaller.',true);event.target.value='';return;}
+      const reader=new FileReader();
+      reader.onload=()=>{document.getElementById('creator-code').value=String(reader.result||'');if(!document.getElementById('creator-title').value.trim())document.getElementById('creator-title').value=file.name.replace(/\.[^/.]+$/,'');creatorStatus('Loaded '+file.name+'. Preview before saving.');};
+      reader.onerror=()=>creatorStatus('Could not read that file.',true);
+      reader.readAsText(file);
+    };
+    window.creatorPreview = function() {
+      const code=document.getElementById('creator-code').value;
+      if(!code.trim()){creatorStatus('Add your HTML code before previewing.',true);return;}
+      if(code.length>200000){creatorStatus('Game code must be 200 KB or smaller.',true);return;}
+      const frame=document.getElementById('creator-preview-frame');
+      frame.srcdoc=code;
+      document.getElementById('creator-preview-status').textContent='Preview loaded in a sandbox without same-origin access or site credentials.';
+    };
+    window.creatorSaveDraft = async function() {
+      if(creatorSaving)return;
+      const title=document.getElementById('creator-title').value.trim();
+      const description=document.getElementById('creator-description').value.trim();
+      const code=document.getElementById('creator-code').value;
+      if(!title||!code.trim()){creatorStatus('Game name and code are required.',true);return;}
+      if(title.length>80||description.length>500||code.length>200000){creatorStatus('Check the limits: name 80 characters, description 500, code 200 KB.',true);return;}
+      creatorSaving=true;const button=document.getElementById('creator-save-btn');button.disabled=true;button.textContent='Saving…';
+      try{
+        const session=await playerIdentity();
+        const payload={title,description,code,language:'html',updated_at:new Date().toISOString()};
+        let rows;
+        if(creatorEditingId){
+          rows=await supabaseRequest('/rest/v1/creator_game_drafts?id=eq.'+encodeURIComponent(creatorEditingId)+'&creator_id=eq.'+encodeURIComponent(session.id),'PATCH',payload,session.token);
+        }else{
+          rows=await supabaseRequest('/rest/v1/creator_game_drafts','POST',{...payload,creator_id:session.id},session.token);
+        }
+        if(!Array.isArray(rows)||rows.length!==1)throw new Error('Draft was not saved. Check that you still own this draft.');
+        creatorEditingId=rows[0].id;
+        await loadCreatorDrafts();
+        document.getElementById('creator-editor-mode').textContent='Editing saved draft';
+        creatorStatus('Draft saved privately. You can return and edit it later.');
+        showToast('Game draft saved.','success');
+      }catch(e){creatorStatus('Save failed: '+e.message,true);}
+      finally{creatorSaving=false;button.disabled=false;button.textContent='Save Draft';}
+    };
+    window.creatorDeleteDraft = async function(id) {
+      const draft=creatorDrafts.find(row=>row.id===id);
+      if(!draft||!confirm('Delete your draft "'+draft.title.replace(/[\r\n]/g,' ')+'"?'))return;
+      try{
+        const session=await playerIdentity();
+        const rows=await supabaseRequest('/rest/v1/creator_game_drafts?id=eq.'+encodeURIComponent(id)+'&creator_id=eq.'+encodeURIComponent(session.id),'DELETE',undefined,session.token);
+        if(!Array.isArray(rows)||rows.length!==1)throw new Error('Draft was not deleted.');
+        if(creatorEditingId===id)creatorNewDraft();
+        await loadCreatorDrafts();showToast('Draft deleted.','success');
+      }catch(e){creatorStatus('Delete failed: '+e.message,true);}
+    };
+
     window.closeUserDataPanel = function () {
       const modal=document.getElementById('user-data-modal');
       if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
@@ -986,6 +1161,7 @@
       }
       checkTabLocks();
       if (pageId === 'manager') { renderGameManager(); readSharedGames(); }
+      if (pageId === 'creator') loadCreatorDrafts();
     };
 
     window.showToast = function (message, type = 'info') {
