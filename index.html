@@ -639,7 +639,8 @@
     const PLAYER_SESSION_KEY = 'devhub_player_session_v1';
     let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
     let visitorPublicId = null, adminPublicId = null;
-    let playerListOffset = 0, playerListLoading = false, resetPending = false;
+    let playerListOffset = 0, playerListLoading = false, resetPending = false, playerListRefreshTimer = null;
+    let presenceHeartbeatTimer = null, presenceHeartbeatUserId = null;
     const nicknameByPublicId = new Map();
     let currentProfilePublicId = null, sharedAccountState = null;
     function showPlayerIdentity(message) {
@@ -671,6 +672,35 @@
       showPlayerIdentity();
       return String(publicId);
     }
+    async function sendPresenceHeartbeat(session) {
+      if (!session?.token) return;
+      try { await supabaseRequest('/rest/v1/rpc/heartbeat_player_presence', 'POST', {}, session.token); }
+      catch (e) { console.warn('Presence heartbeat:', e.message); }
+    }
+    function startPresenceHeartbeat(session) {
+      if (!session?.id) return;
+      if (presenceHeartbeatUserId === session.id && presenceHeartbeatTimer) return;
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatUserId = session.id;
+      sendPresenceHeartbeat(session);
+      presenceHeartbeatTimer = setInterval(async () => {
+        let current = session;
+        if (session.id !== ADMIN_UID) {
+          try { current = await ensureVisitor(); } catch { return; }
+        } else if (adminSession?.token) {
+          current = {id:ADMIN_UID,token:adminSession.token};
+        }
+        await sendPresenceHeartbeat(current);
+      }, 30000);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const current = canManageGames() && adminSession
+          ? {id:ADMIN_UID,token:adminSession.token}
+          : visitorSession;
+        if (current) sendPresenceHeartbeat(current);
+      }
+    });
     function normalizedSession(data) {
       if (!data?.user?.id || !data.access_token || !data.refresh_token) throw new Error('Unable to establish player identity.');
       return {id:data.user.id, token:data.access_token, refresh:data.refresh_token, expires:Date.now()+(data.expires_in||3600)*1000};
@@ -694,7 +724,7 @@
         visitorPending = (async () => {
           visitorSession = navigator.locks?.request ? await navigator.locks.request('devhub-player-auth',acquireVisitor) : await acquireVisitor();
           showPlayerIdentity();
-          try { await registerPlayer(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
+          try { await registerPlayer(visitorSession); startPresenceHeartbeat(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
           return visitorSession;
         })().finally(()=>{visitorPending=null;});
       }
@@ -704,6 +734,7 @@
       if (canManageGames()) {
         const session = {id:ADMIN_UID,token:adminSession.token,expires:adminSession.expires};
         await registerPlayer(session);
+        startPresenceHeartbeat(session);
         return session;
       }
       const session = await ensureVisitor();
@@ -919,11 +950,14 @@
       const list=document.getElementById('player-list');if(list)list.replaceChildren();
       const input=document.getElementById('reset-user-id');if(input)input.value='';
       const status=document.getElementById('player-reset-status');if(status)status.textContent='';
+      if(playerListRefreshTimer){clearInterval(playerListRefreshTimer);playerListRefreshTimer=null;}
     };
     window.openUserDataPanel = function () {
       if(!canManageGames())return;
       const modal=document.getElementById('user-data-modal');modal.classList.remove('hidden');modal.classList.add('flex');
       loadPlayerProfiles(true);
+      if(playerListRefreshTimer)clearInterval(playerListRefreshTimer);
+      playerListRefreshTimer=setInterval(()=>{if(!modal.classList.contains('hidden'))loadPlayerProfiles(true);},15000);
     };
     window.loadPlayerProfiles = async function (clear=true) {
       if(!canManageGames()||playerListLoading)return;
@@ -931,18 +965,25 @@
       const token=adminSession.token,list=document.getElementById('player-list'),more=document.getElementById('player-load-more');
       if(clear){playerListOffset=0;list.textContent='Loading users…';}
       try {
-        const rows=await supabaseRequest('/rest/v1/player_profiles?select=user_id,public_id,created_at&order=created_at.desc,user_id.asc&limit=100&offset='+playerListOffset,'GET',undefined,token);
+        const allRows=await supabaseRequest('/rest/v1/rpc/admin_list_player_status','POST',{},token);
         if(!canManageGames()||adminSession.token!==token||document.getElementById('user-data-modal').classList.contains('hidden'))return;
+        const rows=(Array.isArray(allRows)?allRows:[]).slice(playerListOffset,playerListOffset+100);
         if(clear)list.replaceChildren();
         for(const row of rows){
-          const button=document.createElement('button');button.type='button';button.className='block w-full text-left break-all p-2 rounded bg-[#2a2a2a]';
+          const card=document.createElement('div');card.className='w-full text-left break-all p-2 rounded bg-[#2a2a2a]';
+          const button=document.createElement('button');button.type='button';button.className='block w-full text-left font-semibold';
           button.textContent=String(row.public_id)+(row.user_id===ADMIN_UID?' (Admin)':'');
           button.onclick=()=>{document.getElementById('reset-user-id').value=String(row.public_id);};
-          list.appendChild(button);
+          const details=document.createElement('div');details.className='mt-1 text-[11px] text-neutral-400';
+          const connectionText=Number(row.account_connections)>0
+            ? ' · '+row.account_connections+' shared account '+(Number(row.account_connections)===1?'connection':'connections')
+            : '';
+          details.textContent=(row.is_signed_in?'Signed in':'Signed out')+connectionText+' · '+(row.is_viewing?'Viewing website now':'Not viewing website');
+          card.append(button,details);list.appendChild(card);
         }
         playerListOffset+=rows.length;
-        if(!playerListOffset)list.textContent='No registered players yet.';
-        more.classList.toggle('hidden',rows.length<100);
+        if(clear&&!rows.length)list.textContent='No registered players yet.';
+        more.classList.toggle('hidden',playerListOffset>=allRows.length);
       }catch(e){list.textContent='Unable to load users: '+e.message;}
       finally{playerListLoading=false;}
     };
