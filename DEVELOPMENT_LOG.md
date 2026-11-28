@@ -123,3 +123,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Next: browser/mobile regression pass when an interactive browser is available; keep Phase 0 cloud-save release-gate checks open.
 - Approval: user authorized main-branch commits and the live database migrations for this feature. Deployment completion was not independently confirmed.
 
+## 2026-11-27 — Separate Game Testing area
+
+- User reported that creator testing should not interfere with the existing Games page. Added a distinct Game Testing tab and page, moved the sandbox preview there, and left the public Games Library renderer sourced only from the shared games collection.
+- Saved drafts now appear in a private testing list with Test buttons; unsaved code can be previewed in the testing area without saving or publishing it.
+- Commit: 142ce4cfd8983290d24f65d3df146555557d74a0.
+- Validation: all executable inline JavaScript and embedded JSON blocks parse; required testing and existing game page IDs are unique. The only duplicate ID detected ("c") predates this change and was left untouched.
+- Browser/mobile visual regression testing remains outstanding.
