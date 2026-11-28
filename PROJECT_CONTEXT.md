@@ -397,3 +397,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Hotfix: cloud-save failure now leaves Play enabled and permits a local-only match; save attempts are blocked and Force Save reports that cloud save is unavailable. Automatic load retries stop after local play begins, avoiding overwriting the in-session career stats with a later cloud restore.
 - Commit `adfb2652f01f5cf443a1bb72a11f83c31a97abec`; inline JS syntax check passed; Supabase readback confirmed the published `game_gunfire_slayers` source is 20,903 characters.
 - This is a resilience fix, not proof that the cloud-save handshake is healthy. Real browser/iPhone button testing and save roundtrip remain unverified. Local-only match progress is not persisted across reloads.
+
+
+## Player account sign-in request — 2026-11-28
+
+- Requested behavior: username 3–15 characters, numeric password/passcode 5–15 digits, Sign In and Sign Out, and cross-device access to the same account and saves.
+- Existing implementation uses anonymous Supabase Auth users and browser-local refresh tokens. Without a persistent credential, another device creates a different anonymous user ID.
+- A safe implementation must claim/upgrade the existing anonymous Auth user in place, retaining its UUID so `player_profiles` and `player_game_data` remain attached. Do not copy, delete, or reset player save rows as part of account migration.
+- Server-side claim-function source was committed at `supabase/functions/claim-player-account/index.ts` (commit `e9d36c08f437c10aa1920d665c77ef926a8c3e31`), but deployment was blocked. The function is not active; `index.html` has not been changed for account UI. No live Auth settings or database schema were changed.
+- Next: deploy the claim function through an approved path; then implement and test username/passcode registration, sign-in, sign-out, and cross-device save continuity. The 5-digit numeric minimum is weak; encourage 8–15 digits.
