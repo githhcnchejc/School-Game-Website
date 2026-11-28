@@ -93,3 +93,14 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Run syntax, functional, regression and relevant security tests; document actual results and blockers.
 - [ ] Update roadmap checkboxes, PROJECT_CONTEXT.md and DEVELOPMENT_LOG.md.
 - [ ] Stop for review before merge or deployment. No live Supabase changes without explicit approval.
+
+
+### Phase 0 security fix update — 2026-11-27
+
+- [x] User approved the narrowly scoped live Supabase security change.
+- [x] Applied migration `route_player_game_saves_through_generation_guard`: authenticated players no longer have direct INSERT/UPDATE privileges on `player_game_data`; the public SECURITY INVOKER save RPC delegates to a private SECURITY DEFINER helper that validates identity and expected generation, and retains the advisory-lock protocol.
+- [x] Verified grants and function access after migration: authenticated SELECT and save RPC access remain; direct INSERT/UPDATE are denied; anon cannot use the private schema or execute its helper.
+- [ ] Add the matching migration SQL file to the existing `gameplay-persistence-standard` development branch so repository migration history matches the live database.
+- [ ] Re-test a successful save, stale-generation rejection, and reset race with disposable authenticated identities only. No synthetic auth user or player data was created/changed during this session.
+- [ ] Run the Phase 0 browser preview matrix. A successful post-migration save and all browser flows remain unverified.
+- Existing unrelated Supabase advisor findings were left untouched. No app-code merge or website deployment occurred.
