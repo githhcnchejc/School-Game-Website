@@ -233,3 +233,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Cloud persistence uses existing host messaging (`devhub:load`, `devhub:save`, `devhub:reset`, `devhub:force-save`) and existing per-player save table. Career eliminations are accumulated during play; playtime is accumulated in the same live snapshot. No schema migration or player-data deletion was performed.
 - Validation performed: inline game JavaScript syntax check passed; database row/source readback passed. No real player save data was modified by tests.
 - Not verified: actual desktop/mobile browser gameplay, bot balance, touch UX, autosave roundtrip, separate-user isolation, force save, admin reset while running, or website deployment/cache refresh. No multiplayer functionality is included.
+
+
+## 2026-11-28 — Gunfire Slayers opening difficulty adjustment
+
+- User screenshot showed match ending at 00:05 with zero eliminations. Updated the live published game source and backup `games/gunfire-slayers.html` in commit `208a7e3ac1740536fc90bcfd4de11f09e6135d95`.
+- Opening match now spawns two bots instead of five; additional bots arrive less frequently; bots move more slowly; their attacks wait for the first five seconds, have longer intervals, slower projectiles and lower damage. Mobile FIRE supports hold-to-repeat.
+- Validation: inline JavaScript syntax passed; Supabase readback confirmed the published row and updated source. Actual device gameplay and difficulty balance remain unverified.
