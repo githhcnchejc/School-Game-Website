@@ -1,6 +1,6 @@
 # Project Context
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 ## Project purpose
 
@@ -466,3 +466,14 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Added per-browser Auto Panel Sign-In preference. When enabled, refresh checks the authenticated current identity against the server allowlist and unlocks the panel only when authorized. When disabled, an approved identity can manually unlock via the existing Admin Panel button.
 - SQL checks confirmed the primary admin is seeded in the private allowlist, anon cannot read the allowlist or execute the access-check RPC, and authenticated users can call only the boolean access-check endpoint (which returns the server-side authorization result). Browser behavior and multi-account testing remain outstanding.
 - Auto Panel Sign-In also stores the authorized Auth refresh session in browser storage only while the toggle is enabled, refreshes it on reload, and removes it when disabled. Player save identity remains separate from the admin session.
+
+
+## Public Information page and administrator editor — 2026-11-28
+
+- Added a public **Information** navigation tab and page. Its content is fetched from `public.site_information` and rendered as plain text with preserved line breaks; visitor-provided or admin-entered markup is never executed.
+- Added Admin Panel → **Information** editor with a 20,000-character limit, character counter, Publish Information action, and Reload Saved Version. Published content persists across visitors and reloads; the public page refreshes from Supabase every 15 seconds.
+- Added **Information Tab** to Manage Locks, including lock/unlock, timed lock, global disable, visitor overlay, and countdown. The new `information` lock row was seeded as unlocked; existing URL Runner and Games lock states were preserved.
+- Applied Supabase migration `add_site_information`: `public.site_information` has RLS enabled, public SELECT only, direct client writes revoked, and `public.admin_set_site_information(text)` checks `private.is_site_admin()` server-side. The RPC is executable by authenticated users only; anon execution is denied.
+- Verification: confirmed all three tab-lock rows exist; site information starts empty; anon/authenticated SELECT is granted while client INSERT/UPDATE is denied; anon cannot execute the admin RPC; authenticated can execute it. A non-admin simulated RPC call was rejected. A primary-admin write/read test succeeded inside a transaction and was rolled back, leaving content empty. Both inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs were found.
+- Not yet browser-tested: visual layout, admin editing/publishing in a real session, cross-browser content refresh, Information lock/unlock and timer behavior, and mobile layout. The Information tab lock starts unlocked.
+
