@@ -238,3 +238,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Test results: rolled-back SQL transaction passed for submission visibility isolation, admin queue visibility, snapshot approval, wrong/correct passcode, publisher bypass and disabled-code behavior. No persistent test data created. Application JavaScript syntax check passed for executable inline scripts.
 - Pending: browser/mobile UI and real Data API round-trip tests; Phase 0 cloud-save release gate. There is no in-app user code-request/distribution queue yet. Other languages beyond one HTML file with embedded CSS/JS are not supported.
 - Account identity remains Supabase anonymous sign-in stored per browser profile. The 15-digit public ID is unique, but is not yet a recoverable email/password account or cross-device login.
+
+
+## Secure game source access follow-up — 2026-11-27
+
+- Migrations `20261128025612_secure_game_access_codes_and_sources` and `20261128025940_remove_legacy_public_game_access` are applied; matching SQL files are committed.
+- `public.games` exposes metadata only to anon/authenticated. The `code` column has no SELECT grant for those roles. Source retrieval is through authenticated `get_game_source(game_id, access_code)`, which checks published status, access setting, failed-attempt block, and publisher/admin exemption before returning source.
+- Current frontend uses `get_game_access_state`, `get_game_source`, and `set_game_access_code(game_id, enabled, new_code)`. Legacy public access tables/functions from the initial implementation were empty and have been dropped.
+- Access settings and rate-limit rows are private-schema tables with RLS enabled and no client grants. Admin access-code settings are bcrypt hashes, never returned to the browser. Five failed attempts block access for 15 minutes.
+- Rolled-back SQL test passed for protected source access, incorrect/correct passcode, publisher bypass and source withholding. Column privilege query confirmed no SELECT on `games.code` for anon/authenticated. No persistent test records were written.
