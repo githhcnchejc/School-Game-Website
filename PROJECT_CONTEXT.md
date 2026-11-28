@@ -71,15 +71,15 @@ The application is a single-page HTML application titled **DevHub**, implemented
 - `updated_at` — timestamptz, non-null, defaults to `now()`
 - Composite primary key: (`user_id`, `game_id`)
 - Supporting index: `player_game_data_game_id_idx` on `game_id`
-- RLS enabled. Authenticated players can select/insert/update only their own save rows. Only the designated administrator can delete save rows.
+- RLS enabled. Authenticated players can select only their own save rows. Direct authenticated INSERT/UPDATE table privileges were revoked on 2026-11-27; writes must go through the generation-aware save RPC and its private validated helper. Only the designated administrator can delete save rows.
 - Used by the game's `devhub:load` and save-message handlers in `index.html`.
 
 #### `public.save_player_game_data(target_game_id text, target_progress jsonb, expected_generation bigint)` — added 2026-11-27
 
 - Returns boolean: true when the save is accepted; false when its generation is stale because the player was reset.
 - Uses `SECURITY INVOKER`, requires an authenticated player and a JSON object, and is executable by `authenticated` only (not `anon`).
-- Uses transaction-scoped advisory locks so saves and resets for the same player cannot race; an all-player reset takes an exclusive global lock.
-- Writes through the existing per-player RLS policies in `player_game_data`.
+- Delegates the write to `private.save_player_game_data_generation_guard`, a non-exposed SECURITY DEFINER helper with an empty search_path, explicit identity/generation checks, and narrow EXECUTE grants. The helper is required because authenticated clients no longer have direct INSERT/UPDATE table privileges.
+- Uses transaction-scoped advisory locks so saves and resets for the same player cannot race; an all-player reset takes an exclusive global lock. The helper performs the protected write under its owner privileges after validating `auth.uid()` and the expected generation.
 
 #### `public.reset_player_game_data(target_user_id uuid)` — added 2026-11-27; extended 2026-11-27
 
