@@ -100,7 +100,7 @@ The Supabase project also contains platform-managed schemas such as `auth`, `sto
 - Added `public.player_profiles` and its RLS policies to support player registration and admin player listing.
 - Added `public.player_game_data`, per-player RLS policies, and a supporting `game_id` index to support cloud save/load.
 - Added `public.reset_player_game_data(uuid)` with administrator-only checks and invoker security; it deletes both saved game versions and player progress.
-- Updated the `GTA PLAYGROUND` row (`games.id = game_neon_dodge`) directly in Supabase. The embedded game now loads progress on startup and checks for changes every 5 seconds.
+- Updated the `GTA PLAYGROUND` row (`games.id = game_neon_dodge`) directly in Supabase (`code` length 183,606 characters at final verification). The embedded game now loads progress on startup and checks for changes every 5 seconds. Admin reset restores the free-roam HUD/state without changing game design.
 - GTA progress includes cash, reputation, nitro, stamina, player mode and world coordinates, vehicle, collected flamingos, waypoint, race checkpoint, and job progress.
 - Updated `index.html` to return each player's save generation on load, call the generation-aware save RPC, reject stale saves, and notify an open local iframe after an admin reset. Remote open games receive a stale-generation rejection on their next changed-progress autosave and reset to defaults instead of recreating deleted data.
 - Added `player_profiles.save_generation` and `public.save_player_game_data(text,jsonb,bigint)`. Both save and reset functions use transaction-scoped advisory locks to avoid save/reset races.
