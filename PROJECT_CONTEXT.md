@@ -215,3 +215,15 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The Games header now displays the current player's 15-digit ID with a Copy ID action. Admin User Data displays public IDs and resolves the selected public ID to its internal UUID before calling the existing reset RPC.
 - No Auth users were created for testing. No player progress, game rows, existing Auth UUIDs or save generations were changed. Browser, clipboard, mobile and real signup-trigger execution tests remain pending.
 - The project still uses Supabase anonymous sign-in persisted in the browser; it does not yet provide email/password account registration or cross-device account recovery. Clearing browser storage or using another browser may create a different anonymous Auth identity.
+
+
+## Game Creator drafts — Phase 5, 2026-11-27
+
+- Live migration: `20261128025139_create_creator_game_drafts`; matching SQL is committed at `supabase/migrations/20261128025139_create_creator_game_drafts.sql`.
+- New table `public.creator_game_drafts`: UUID draft ID, owner `creator_id` FK to `auth.users`, title, description, source code, language, created_at and updated_at. Checks enforce title 1–80 chars, description <=500 chars, source 1–200,000 chars, and currently supported language `html`.
+- RLS enabled. Authenticated creator can read/insert/update/delete only rows with `creator_id = auth.uid()`; designated admin can read all drafts. Authenticated table grants are explicit because the Data API no longer exposes newly created public tables without explicit grants. No anon table grants.
+- Frontend: always-visible Game Creator tab; create/edit/delete own drafts; title and description fields; HTML upload; source editor; save to Supabase; preview via an iframe sandboxed with `allow-scripts` only. No same-origin access, parent access, or site credentials are provided to preview code.
+- Supported format is a single HTML document with embedded CSS and JavaScript (200 KB maximum). Python, Java, C++ and other runtimes are not supported yet. The Request to Publish button is deliberately disabled until Phase 6.
+- The creator editor currently displays only the signed-in creator's drafts, even though the database permits the designated admin to read all drafts for moderation.
+- Verification: a rolled-back SQL transaction impersonating two existing user identities and the admin confirmed owner visibility, admin visibility, and denial of another user's read/update. Application inline JavaScript syntax passed. No user accounts, real drafts, game rows or player save data were created, modified or deleted for tests.
+- Browser, mobile, real Data API round-trip and gameplay-save integration tests remain pending. Existing app identity remains anonymous Supabase Auth persisted per browser; it is not a recoverable cross-device email/password account.
