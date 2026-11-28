@@ -321,3 +321,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Include the signed-in player's display name in User Data: shared-account username for shared members, otherwise profile nickname when available.
 - [x] Show shared-account connection count only when a shared account is linked, alongside the name and viewing status.
 - [ ] Browser-test signed-in names, members sharing one account, signed-out users, and live status refresh.
+
+
+## Site-wide live announcements (2026-11-28)
+- [x] Add an Announcements tab to the Admin Panel / Game Manager.
+- [x] Let the admin send or clear a persistent announcement for everyone, capped at 500 characters.
+- [x] Display the message in a large banner below the site header on every page.
+- [x] Deliver changes to already-open pages through Supabase Realtime without a page refresh, with a 5-second REST fallback if Realtime is unavailable.
+- [x] Restrict announcement writes to an admin-verified RPC and allow visitors read-only access under RLS.
+- [ ] Browser-test delivery across multiple already-open sessions, clear/replace, reconnect/fallback, and mobile layout.
