@@ -406,3 +406,16 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - A safe implementation must claim/upgrade the existing anonymous Auth user in place, retaining its UUID so `player_profiles` and `player_game_data` remain attached. Do not copy, delete, or reset player save rows as part of account migration.
 - Server-side claim-function source was committed at `supabase/functions/claim-player-account/index.ts` (commit `e9d36c08f437c10aa1920d665c77ef926a8c3e31`), but deployment was blocked. The function is not active; `index.html` has not been changed for account UI. No live Auth settings or database schema were changed.
 - Next: deploy the claim function through an approved path; then implement and test username/passcode registration, sign-in, sign-out, and cross-device save continuity. The 5-digit numeric minimum is weak; encourage 8–15 digits.
+
+
+## Shared player accounts — 2026-11-28
+
+- Added private player_shared_accounts and player_account_members tables. Passwords are bcrypt hashes in the non-exposed private schema; direct table privileges are revoked and RLS is enabled.
+- Added authenticated RPCs to create/update a shared account, join an existing account after password verification, leave a shared account, read account display state, and load game progress.
+- Updated generation-aware saves to resolve the authenticated member to the shared save-owner UUID. The browser now uses the load RPC for progress and generation, and the Profile modal exposes create/join and leave controls.
+- Existing anonymous auth UUIDs and player profiles remain in place. Leaving a shared account returns that browser identity to its own saves; no player save rows were migrated or deleted.
+- Admin reset resolves a selected member to the shared owner and keeps the existing advisory-lock/generation reset model.
+- Validation: username 3–15 characters (letters, digits, underscore, hyphen); password 5–15 digits. Failed attempts are throttled per username after five incorrect attempts for 15 minutes.
+- Verification: migrations applied; catalog checks confirmed both private tables have RLS, neither anon nor authenticated can directly read password hashes, bcrypt verification works, five public RPCs exist, and the save helper uses the shared-owner resolver. Static frontend checks confirmed account controls/RPC wiring and that old direct progress SELECTs were removed.
+- Not verified: real registration/join/leave across two browsers, gameplay save/load with two users, nickname changes in browser, admin reset with shared members, mobile layout, or full browser JavaScript execution. No test accounts or player save data were created, modified or deleted. GitHub Pages deployment/browser behavior is not confirmed.
+- Security caveat: numeric passwords are guessable, especially at the 5-digit minimum. Use 12–15 digits where possible. There is no password recovery flow.
