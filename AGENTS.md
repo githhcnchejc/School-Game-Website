@@ -1,0 +1,16 @@
+# Permanent game development rules
+
+- All current and future games must implement automatic cloud gameplay persistence using the existing Supabase player identity and `player_game_data` table (one row per user ID and game ID).
+- Start from `templates/game-with-autosave.html`. Adapt snapshot, restore and reset to include all meaningful game-specific progress (money, inventory, location, scores, levels, achievements, collectibles, etc.). Never save credentials.
+- Load using `devhub:load` before gameplay begins; restore the returned snapshot and generation. Do not overwrite cloud data if loading fails. Same-origin browser tabs share the existing player session; clearing browser storage or using another browser may create a new anonymous identity.
+- Every 5 seconds, send changed JSON-object progress via `devhub:save` with requestId and the loaded generation. Use `save_player_game_data` through the host; never write directly or omit generation. Keep Force Save support (`devhub:force-save`, forceId) and report errors; acknowledge success only after the host confirms.
+- Handle `devhub:reset` and stale-generation save replies by restoring game defaults and adopting the new generation. Ignore pending replies from older generations. Never retry an old snapshot after reset.
+- Preserve the iframe sandbox; never send Supabase credentials into a game. Host validates message source and derives user/game ID itself. RLS must isolate players; admin reset privileges must remain restricted.
+- Store game source in Supabase for both published and unpublished games; publication must not determine whether progress is saved. Preserve game IDs across edits and publication changes.
+- Preserve existing gameplay and design. Before completing a game, test two distinct users, changed/unchanged autosave, reopen in a second tab, force save, private draft persistence, admin reset while open, and stale-generation rejection. Record actual results and blockers in PROJECT_CONTEXT.md.
+- Never deploy, merge into a deployment branch, or change live game code/schema without explicit authorization. Use a separate development branch and obtain approval before deployment.
+
+## Roadmap workflow
+Read PROJECT_CONTEXT.md, ROADMAP.md and DEVELOPMENT_LOG.md before changes. Resume first unfinished task; one phase at a time, branch from latest approved integration base. Record actual tests, blockers, commits and next step; update all three documents after work. Never merge/deploy without explicit permission. Treat feature requirements as plans, not completed implementation.
+
+Read documentation on main by default; Phase 0 website changes are on gameplay-persistence-standard. Keep main documentation current; do not merge application code or deploy without permission.
