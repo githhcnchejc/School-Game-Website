@@ -274,3 +274,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Preserve stable game ID, existing save bridge, career stats, sensitivity settings and aim-assist preference.
 - [ ] Browser-test desktop pointer lock, mobile touch controls, match transitions, settings, stats and cloud-save roundtrip.
 - [ ] Review rendering quality and performance on real phone and desktop; verify deployed library launch.
+
+
+## Gunfire Slayers input availability hotfix (2026-11-28)
+- [x] Do not disable Play when cloud-save load fails; allow local-only matches without writing uninitialized snapshots.
+- [x] Prevent late cloud-load retries from overwriting stats after local play begins.
+- [ ] Diagnose why the cloud-save load handshake is failing, if still reproducible.
+- [ ] Browser/iPhone test every menu, match, touch control and save flow.
