@@ -1164,7 +1164,7 @@
     window.loadOwnerCodeSource = async function() {
       if (!ownerCodeEditor) return;
       const code = document.getElementById('owner-code-entry').value;
-      if (!code) { showToast('Enter the Owner Code.', 'error'); return; }
+      if (!code) { showToast('Enter this game's editing code.', 'error'); return; }
       const status = document.getElementById('owner-code-editor-status');
       status.textContent = 'Checking code and loading game source…';
       try {
@@ -1394,7 +1394,7 @@
                   type="button"
                   onclick="openOwnerCodeEditor('${game.id}')"
                   class="px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold transition cursor-pointer"
-                  title="Enter the Owner Code to edit this game's source"
+                  title="Enter this game's editing code to change its source"
                 ><i class="fa-solid fa-code mr-1"></i>Edit Code</button>
               </div>
               ${adminControls}
