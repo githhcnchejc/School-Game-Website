@@ -713,7 +713,15 @@
         const count=await supabaseRequest('/rest/v1/rpc/reset_player_game_data','POST',{target_user_id:all?null:id},adminSession.token);
         if(typeof count!=='number'&&typeof count!=='string')throw new Error('Unexpected reset response.');
         status.textContent='Reset complete: '+count+' saved record(s) deleted.';
-        if(all||id===ADMIN_UID||id===visitorSession?.id){localRestores.clear();closeGameSaveModal();}
+        if(all||id===ADMIN_UID||id===visitorSession?.id){
+          localRestores.clear();closeGameSaveModal();
+          const playerId=ADMIN_UID;
+          if(all||id===playerId){
+            const profiles=await supabaseRequest('/rest/v1/player_profiles?select=save_generation&user_id=eq.'+playerId,'GET',undefined,adminSession.token);
+            const frame=document.getElementById('game-sandbox-iframe');
+            if(frame?.contentWindow)frame.contentWindow.postMessage({type:'devhub:reset',generation:Number(profiles[0]?.save_generation??0)},'*');
+          }
+        }
         showToast('Game data reset complete.','success');
       }catch(e){status.textContent='Reset failed: '+e.message;showToast(e.message,'error');}
       finally{resetPending=false;}
@@ -1777,12 +1785,22 @@
         const session=await playerIdentity();
         if(activeGame!==game)return;
         if(message.type==='devhub:load'){
+          const profileRows=await supabaseRequest('/rest/v1/player_profiles?select=save_generation&user_id=eq.'+session.id,'GET',undefined,session.token);
           const rows=await supabaseRequest('/rest/v1/player_game_data?select=progress&user_id=eq.'+session.id+'&game_id=eq.'+encodeURIComponent(game.id),'GET',undefined,session.token);
-          reply({ok:true,data:rows[0]?.progress??null});
+          reply({ok:true,data:rows[0]?.progress??null,generation:Number(profileRows[0]?.save_generation??0)});
         }else{
           const serialized=JSON.stringify(message.data);
           if(!serialized||serialized.length>65536)throw new Error('Save data must be valid JSON under 64 KB.');
-          await supabaseRequest('/rest/v1/player_game_data?on_conflict=user_id,game_id','POST',{user_id:session.id,game_id:game.id,progress:JSON.parse(serialized),updated_at:new Date().toISOString()},session.token,'resolution=merge-duplicates,return=minimal');
+          if(Number.isSafeInteger(message.generation)){
+            const saved=await supabaseRequest('/rest/v1/rpc/save_player_game_data','POST',{target_game_id:game.id,target_progress:JSON.parse(serialized),expected_generation:message.generation},session.token);
+            if(saved!==true){
+              const profileRows=await supabaseRequest('/rest/v1/player_profiles?select=save_generation&user_id=eq.'+session.id,'GET',undefined,session.token);
+              reply({ok:false,reset:true,generation:Number(profileRows[0]?.save_generation??message.generation)});
+              return;
+            }
+          }else{
+            await supabaseRequest('/rest/v1/player_game_data?on_conflict=user_id,game_id','POST',{user_id:session.id,game_id:game.id,progress:JSON.parse(serialized),updated_at:new Date().toISOString()},session.token,'resolution=merge-duplicates,return=minimal');
+          }
           reply({ok:true});
         }
       }catch(e){reply({ok:false,error:e.message});}
