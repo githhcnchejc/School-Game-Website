@@ -375,3 +375,6 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Settings board: horizontal and vertical pointer sensitivity (moderate 1.0x default), smart aim assist toggle (OFF default). Settings persist in the player's game snapshot.
 - Game ID is stable and unique. Published immediately. No new schema, policies, RPCs, or player data resets were required.
 - Validation: JavaScript inline script parsed with `new Function`; database readback confirmed the published game row and source length. Desktop/mobile browser playthrough, cloud-save roundtrip, touch controls and live deployment are not yet visually verified. This is a single-player bot game, not online multiplayer.
+
+- Balance fix after mobile screenshot: opening match now starts with two slower bots, additional bot spawns are delayed, enemy shots have a five-second opening grace period, longer firing intervals, slower projectiles and reduced damage. Mobile FIRE button repeats while held.
+- Fix commit `208a7e3ac1740536fc90bcfd4de11f09e6135d95`; JavaScript syntax and published database source readback passed. Real-device playtesting remains pending.
