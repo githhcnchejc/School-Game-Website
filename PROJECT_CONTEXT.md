@@ -197,3 +197,6 @@ As of 2026-11-27, GTA PLAYGROUND persistence and the generation-aware host bridg
 - The repository had no existing `supabase/` migration directory, so this establishes the migration path without changing application code. No Supabase change was applied in this session.
 - No integration/browser tests were run. A disposable authenticated identity is still needed to safely verify a successful save, stale-generation rejection, and reset race after the live permission change. Do not create test identities or modify live data without separate approval.
 - No real player data was touched. No merge or deployment was performed. Phase 0 remains open.
+
+## Thumbnail upload — 2026-11-27
+Implemented on `thumbnail-upload` branch (index.html commit 02089c73348eb3cde2ab2930f3b0c6f5be0cc26f). Admin game editor supports JPG/PNG/WebP selection, local preview, resize and upload on game save; URL input remains. Storage setup and tests are in THUMBNAIL_UPLOAD_SETUP.md on that branch. Public artwork only, including draft thumbnails. No live bucket or policy created, browser tests pending; do not merge or deploy until approved. Integrate with other approved branch changes without overwriting them.
