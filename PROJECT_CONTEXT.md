@@ -247,3 +247,10 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Current frontend uses `get_game_access_state`, `get_game_source`, and `set_game_access_code(game_id, enabled, new_code)`. Legacy public access tables/functions from the initial implementation were empty and have been dropped.
 - Access settings and rate-limit rows are private-schema tables with RLS enabled and no client grants. Admin access-code settings are bcrypt hashes, never returned to the browser. Five failed attempts block access for 15 minutes.
 - Rolled-back SQL test passed for protected source access, incorrect/correct passcode, publisher bypass and source withholding. Column privilege query confirmed no SELECT on `games.code` for anon/authenticated. No persistent test records were written.
+
+
+## Private-schema privileged workflow hardening — 2026-11-27
+
+- Migration `20261128030004_move_privileged_game_workflows_to_private` applied and committed.
+- Sensitive SECURITY DEFINER implementations now reside in `private`: `get_game_access_state`, `set_game_access_code`, `get_game_source`, and `moderate_creator_submission`. Authenticated clients call narrow public SECURITY INVOKER wrappers; anon has no execute permission.
+- Post-migration rolled-back integration test passed for creator submit/admin approval, access-state reporting, correct code source retrieval, publisher bypass and non-admin denial for access-setting changes. No persistent records were created.
