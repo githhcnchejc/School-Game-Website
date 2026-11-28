@@ -963,6 +963,8 @@
     const STORAGE_KEY_GAME_VAULT = 'devhub_game_save_vault_v1';
 
     let activeGame = null;
+    // Holds locally restored game snapshots while the current page is open.
+    const localRestores = new Map();
     let adminUnlocked = false;
 
     window.toggleAdminMode = function () {
