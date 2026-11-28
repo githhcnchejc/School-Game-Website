@@ -59,3 +59,4 @@ Hunter prefers working on main. Do not create new development branches unless ex
 - The Auto Panel Sign-In toggle is a per-browser preference. When enabled, the frontend checks the current authenticated player's ID against the server allowlist on page load; it never grants privileges from localStorage alone. When disabled, an approved admin can manually unlock from the current signed-in identity.
 - Manage Locks and Lock Admin controls live inside Admin Panel. Do not leave duplicate unlocked-state controls on the Games page.
 - Test admin grant/revoke, refresh with auto enabled/disabled, non-admin rejection, and secondary-admin server permissions before claiming browser validation.
+- When Auto Panel Sign-In is enabled, persist the authorized Auth refresh session in the browser and refresh it on reload before checking the allowlist. Turning the toggle off must clear the persisted admin session. Never persist this session when the toggle is off.
