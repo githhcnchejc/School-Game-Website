@@ -281,3 +281,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - The public Games Library renderer remains based on the existing shared games collection and does not read creator draft records. Draft test builds are not inserted into the public game grid.
 - Frontend validation: all inline JavaScript and embedded JSON blocks parse; the new page/controls have unique IDs. Existing pre-existing duplicate id "c" remains unchanged.
 - Browser/mobile visual regression testing is still outstanding.
+
+
+## Creator save-compatibility review handoff — 2026-11-27
+
+- Added a **Copy Code for Save Review** button beside the Creator preview action. It copies the complete current HTML source (within the existing 200 KB limit) using the Clipboard API with a fallback; errors are reported in the Creator status area.
+- Publishing remains unchanged: the existing submit RPC snapshots the complete source code into the admin Creator Requests review queue. No save checkbox or new database field was added.
+- The website cannot automatically transmit private game source into a ChatGPT conversation. The creator must paste the copied code into ChatGPT for a manual YES/NO compatibility assessment.
+- Compatibility must be checked against `templates/game-with-autosave.html`: `devhub:load`, generation-aware `devhub:save`, force-save, reset/stale-generation handling and a JSON snapshot of all meaningful individual progress. Local storage alone is not cloud-save compatibility. Co-op/shared progress needs a separate intentional sharing design.
+- Validation: read-back confirms the button/handler exist and publishing still snapshots code. Browser clipboard interaction remains untested; Phase 0 browser round-trip release gate remains open.
