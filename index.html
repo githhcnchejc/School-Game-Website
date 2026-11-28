@@ -630,11 +630,11 @@
       const publicId = canManageGames() ? adminPublicId : visitorPublicId;
       if (el) el.textContent = message || ('Account ID: ' + (publicId || 'connecting…'));
       const copy = document.getElementById('copy-player-id-btn');
-      if (copy) copy.disabled = !/^\\d{15}$/.test(String(publicId || ''));
+      if (copy) copy.disabled = !/^\d{15}$/.test(String(publicId || ''));
     }
     window.copyPlayerId = async function () {
       const publicId = canManageGames() ? adminPublicId : visitorPublicId;
-      if (!/^\\d{15}$/.test(String(publicId || ''))) return;
+      if (!/^\d{15}$/.test(String(publicId || ''))) return;
       try { await navigator.clipboard.writeText(String(publicId)); showToast('Account ID copied.', 'success'); }
       catch { showToast('Clipboard unavailable. Select and copy the ID manually.', 'error'); }
     };
@@ -645,7 +645,7 @@
       }
       const rows = await supabaseRequest('/rest/v1/player_profiles?select=public_id&user_id=eq.' + encodeURIComponent(session.id), 'GET', undefined, session.token);
       const publicId = rows?.[0]?.public_id;
-      if (!/^\\d{15}$/.test(String(publicId || ''))) throw new Error('Your 15-digit account ID is not available yet.');
+      if (!/^\d{15}$/.test(String(publicId || ''))) throw new Error('Your 15-digit account ID is not available yet.');
       if (session.id === ADMIN_UID) adminPublicId = String(publicId);
       else if (visitorSession?.id === session.id) visitorPublicId = String(publicId);
       showPlayerIdentity();
@@ -728,7 +728,7 @@
     window.resetPlayerData = async function (all) {
       if(!canManageGames()||resetPending)return;
       const id=document.getElementById('reset-user-id').value.trim();
-      if(!all&&!/^\\d{15}$/.test(id)){showToast('Select a user or enter a valid 15-digit account ID.','error');return;}
+      if(!all&&!/^\d{15}$/.test(id)){showToast('Select a user or enter a valid 15-digit account ID.','error');return;}
       if(all ? prompt('Permanently erase saved game data for EVERY user? Type RESET ALL to confirm.')!=='RESET ALL' : !confirm('Permanently erase saved game data for '+id+'?'))return;
       if(!canManageGames())return;
       resetPending=true;
