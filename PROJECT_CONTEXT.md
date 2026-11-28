@@ -430,3 +430,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Restored a distinct administrator **Edit** button on game cards while the Admin Panel is unlocked. It loads the source directly through an administrator-only RPC and saves through a separate administrator-only RPC; both verify the designated admin UUID server-side.
 - Existing game access-code records, if any, are now ignored by game launch. The old private access-code tables/functions were left in place but are no longer used by the frontend or game-source read path. No player save rows were changed.
 - Verification: both Supabase migrations applied. Catalog checks confirmed the admin public RPCs are executable only by authenticated users, their private helpers are not directly executable by anon/authenticated, and the general game-source helper remains authenticated-only. Static frontend checks confirmed there is no Access Code button or launch prompt, Set Edit Code and player Edit Code remain, and the admin Edit button calls the new admin RPCs. GitHub Pages build #210 completed successfully. No real browser edit/play test has been performed.
+
+## User Data account and presence indicators — 2026-11-28
+
+- User Data displays Signed in / Signed out beside each public player ID.
+- Shared-account members show the number of Auth identities connected to the shared save owner (for example, “2 shared account connections”). This counts linked browser/device identities, not tabs.
+- The website sends an authenticated presence heartbeat every 30 seconds. User Data marks a player “Viewing website now” when their heartbeat is newer than 90 seconds; otherwise it displays “Not viewing website”. The list refreshes every 15 seconds while the panel is open.
+- Presence is stored in private.player_presence, with RLS enabled and direct table access revoked. public.admin_list_player_status() verifies the designated administrator UUID before returning status; public.heartbeat_player_presence() derives the caller from auth.uid().
+- Migration add_user_presence_and_admin_account_status applied. SQL invocation under the admin identity returned the expected status shape for all six existing profiles; no profile or player save rows were changed. Function grants verified: anon cannot execute either RPC; authenticated can invoke them, with admin authorization enforced inside the list RPC.
+- Not browser-tested: heartbeat behavior across multiple browsers/devices, stale/offline transitions, live panel refresh, and mobile layout.
