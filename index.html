@@ -622,10 +622,13 @@
     let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
     let visitorPublicId = null, adminPublicId = null;
     let playerListOffset = 0, playerListLoading = false, resetPending = false;
+    const nicknameByPublicId = new Map();
+    let currentProfilePublicId = null;
     function showPlayerIdentity(message) {
       const el = document.getElementById('visitor-id-display');
       const publicId = canManageGames() ? adminPublicId : visitorPublicId;
-      if (el) el.textContent = message || ('Account ID: ' + (publicId || 'connecting…'));
+      const nickname = nicknameByPublicId.get(String(publicId || ''));
+      if (el) el.textContent = message || ((nickname ? nickname + ' · ' : '') + 'Account ID: ' + (publicId || 'connecting…'));
       const copy = document.getElementById('copy-player-id-btn');
       if (copy) copy.disabled = !/^\d{15}$/.test(String(publicId || ''));
     }
@@ -640,8 +643,10 @@
         await supabaseRequest('/rest/v1/player_profiles?on_conflict=user_id', 'POST', {user_id:session.id}, session.token, 'resolution=ignore-duplicates,return=minimal');
         registeredPlayers.add(session.id);
       }
-      const rows = await supabaseRequest('/rest/v1/player_profiles?select=public_id&user_id=eq.' + encodeURIComponent(session.id), 'GET', undefined, session.token);
+      const rows = await supabaseRequest('/rest/v1/player_profiles?select=public_id,nickname,nickname_changed_at&user_id=eq.' + encodeURIComponent(session.id), 'GET', undefined, session.token);
       const publicId = rows?.[0]?.public_id;
+      if (publicId && rows?.[0]?.nickname) nicknameByPublicId.set(String(publicId), rows[0].nickname);
+      else if (publicId) nicknameByPublicId.delete(String(publicId));
       if (!/^\d{15}$/.test(String(publicId || ''))) throw new Error('Your 15-digit account ID is not available yet.');
       if (session.id === ADMIN_UID) adminPublicId = String(publicId);
       else if (visitorSession?.id === session.id) visitorPublicId = String(publicId);
@@ -687,7 +692,147 @@
       await registerPlayer(session);
       return session;
     }
-    function startVisitor() { ensureVisitor().catch(e=>{console.warn('Player sign-in:',e.message); if(!canManageGames()) showPlayerIdentity('Player ID unavailable — cloud saves require sign-in setup.');}); }
+    async function refreshNicknameDirectory() {
+      try {
+        const session = await ensureVisitor();
+        const rows = await supabaseRequest('/rest/v1/rpc/get_player_nicknames', 'POST', {}, session.token);
+        nicknameByPublicId.clear();
+        for (const row of (Array.isArray(rows) ? rows : [])) {
+          if (row.nickname) nicknameByPublicId.set(String(row.public_id), row.nickname);
+        }
+        showPlayerIdentity();
+      } catch (e) { console.warn('Nickname directory:', e.message); }
+    }
+    function startVisitor() {
+      ensureVisitor().then(() => refreshNicknameDirectory()).catch(e => {
+        console.warn('Player sign-in:', e.message);
+        if (!canManageGames()) showPlayerIdentity('Player ID unavailable — cloud saves require sign-in setup.');
+      });
+    }
+
+    window.toggleSettingsMenu = function () {
+      const menu = document.getElementById('settings-menu');
+      const button = document.getElementById('settings-menu-button');
+      const open = menu.classList.toggle('hidden') === false;
+      button?.setAttribute('aria-expanded', String(open));
+    };
+    function closeSettingsMenu() {
+      document.getElementById('settings-menu')?.classList.add('hidden');
+      document.getElementById('settings-menu-button')?.setAttribute('aria-expanded', 'false');
+    }
+    window.openProfileSettings = async function () {
+      closeSettingsMenu();
+      const modal = document.getElementById('profile-settings-modal');
+      const input = document.getElementById('profile-nickname-input');
+      const status = document.getElementById('profile-nickname-status');
+      const cooldown = document.getElementById('profile-nickname-cooldown');
+      const save = document.getElementById('save-profile-nickname');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      input.value = ''; status.textContent = 'Loading your profile…'; cooldown.textContent = ''; save.disabled = true;
+      try {
+        const session = await playerIdentity();
+        const rows = await supabaseRequest('/rest/v1/player_profiles?select=public_id,nickname,nickname_changed_at&user_id=eq.' + encodeURIComponent(session.id), 'GET', undefined, session.token);
+        const profile = rows?.[0];
+        if (!profile) throw new Error('Profile not found. Please reload and try again.');
+        currentProfilePublicId = String(profile.public_id);
+        input.value = profile.nickname || '';
+        if (profile.nickname) nicknameByPublicId.set(String(profile.public_id), profile.nickname);
+        else nicknameByPublicId.delete(String(profile.public_id));
+        const next = profile.nickname_changed_at ? Date.parse(profile.nickname_changed_at) + 86400000 : 0;
+        if (next > Date.now()) {
+          cooldown.textContent = 'You can change your nickname again after ' + new Date(next).toLocaleString() + '.';
+          save.disabled = true;
+        } else {
+          cooldown.textContent = 'You can change your nickname once every 24 hours.';
+          save.disabled = false;
+        }
+        status.textContent = profile.nickname ? 'Current nickname: ' + profile.nickname : 'You have not chosen a nickname yet.';
+        showPlayerIdentity();
+      } catch (e) { status.textContent = e.message; }
+    };
+    window.closeProfileSettings = function () {
+      const modal = document.getElementById('profile-settings-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      currentProfilePublicId = null;
+    };
+    window.saveMyNickname = async function () {
+      const input = document.getElementById('profile-nickname-input');
+      const status = document.getElementById('profile-nickname-status');
+      const save = document.getElementById('save-profile-nickname');
+      if (!currentProfilePublicId || save.disabled) return;
+      save.disabled = true; status.textContent = 'Saving nickname…';
+      try {
+        const session = await playerIdentity();
+        const result = await supabaseRequest('/rest/v1/rpc/set_player_nickname', 'POST',
+          {target_public_id: Number(currentProfilePublicId), new_nickname: input.value}, session.token);
+        if (!result?.ok) {
+          status.textContent = result?.error || 'Nickname could not be saved.';
+          const next = result?.next_change_at ? Date.parse(result.next_change_at) : 0;
+          if (next > Date.now()) document.getElementById('profile-nickname-cooldown').textContent = 'You can change your nickname again after ' + new Date(next).toLocaleString() + '.';
+          save.disabled = next > Date.now();
+          return;
+        }
+        nicknameByPublicId.set(currentProfilePublicId, result.nickname);
+        showPlayerIdentity();
+        status.textContent = 'Nickname saved!';
+        document.getElementById('profile-nickname-cooldown').textContent = result.next_change_at ? 'You can change it again after ' + new Date(result.next_change_at).toLocaleString() + '.' : 'Nickname updated.';
+        await refreshNicknameDirectory();
+      } catch (e) { status.textContent = e.message; save.disabled = false; }
+    };
+    window.openOtherProfiles = async function () {
+      closeSettingsMenu();
+      if (!canManageGames()) { showToast('Unlock the Admin Panel first.', 'error'); return; }
+      const modal = document.getElementById('other-profiles-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.getElementById('other-profiles-list').textContent = 'Loading profiles…';
+      try {
+        const rows = await supabaseRequest('/rest/v1/player_profiles?select=user_id,public_id,nickname&order=created_at.desc,user_id.asc&limit=1000', 'GET', undefined, adminSession.token);
+        if (!canManageGames()) return;
+        window.otherProfilesCache = rows.filter(row => row.user_id !== ADMIN_UID);
+        filterOtherProfiles();
+      } catch (e) { document.getElementById('other-profiles-list').textContent = 'Unable to load profiles: ' + e.message; }
+    };
+    window.closeOtherProfiles = function () {
+      const modal = document.getElementById('other-profiles-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      document.getElementById('other-profiles-list').replaceChildren();
+    };
+    window.filterOtherProfiles = function () {
+      const list = document.getElementById('other-profiles-list');
+      if (!Array.isArray(window.otherProfilesCache)) return;
+      const query = (document.getElementById('other-profiles-search').value || '').trim().toLowerCase();
+      const rows = window.otherProfilesCache.filter(row => String(row.public_id).includes(query) || String(row.nickname || '').toLowerCase().includes(query));
+      list.replaceChildren();
+      if (!rows.length) { list.textContent = 'No matching profiles.'; return; }
+      for (const row of rows) {
+        const card = document.createElement('div');
+        card.className = 'rounded-lg border border-[#383838] bg-[#252525] p-3 space-y-2';
+        const label = document.createElement('div');
+        label.className = 'text-xs text-neutral-300 font-semibold';
+        label.textContent = (row.nickname || 'No nickname') + ' · ID ' + row.public_id;
+        const input = document.createElement('input');
+        input.maxLength = 20; input.value = row.nickname || ''; input.placeholder = 'Set nickname';
+        input.className = 'w-full px-3 py-2 rounded bg-[#101010] border border-[#444] text-white text-sm';
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = 'Save Nickname';
+        button.className = 'px-3 py-2 rounded bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold';
+        button.onclick = async () => {
+          button.disabled = true; button.textContent = 'Saving…';
+          try {
+            const result = await supabaseRequest('/rest/v1/rpc/set_player_nickname', 'POST',
+              {target_public_id: Number(row.public_id), new_nickname: input.value}, adminSession.token);
+            if (!result?.ok) throw new Error(result?.error || 'Nickname could not be saved.');
+            row.nickname = result.nickname;
+            nicknameByPublicId.set(String(row.public_id), result.nickname);
+            label.textContent = result.nickname + ' · ID ' + row.public_id;
+            showToast('Nickname updated for account ' + row.public_id + '.', 'success');
+            button.textContent = 'Saved';
+          } catch (e) { showToast(e.message, 'error'); button.textContent = 'Save Nickname'; }
+          finally { button.disabled = false; }
+        };
+        card.append(label, input, button); list.appendChild(card);
+      }
+    };
 
     window.closeUserDataPanel = function () {
       const modal=document.getElementById('user-data-modal');
@@ -1051,6 +1196,8 @@
       const toggleBtn = document.getElementById('admin-toggle-btn');
       const toggleLabel = document.getElementById('admin-toggle-label');
       const playerDeleteBtn = document.getElementById('player-delete-game-btn');
+      const otherProfilesButton = document.getElementById('settings-other-profiles');
+      if (otherProfilesButton) otherProfilesButton.classList.toggle('hidden', !adminUnlocked);
       if (adminUnlocked) {
         if (locksBtn) { locksBtn.classList.remove('hidden'); locksBtn.classList.add('flex'); }
         if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
