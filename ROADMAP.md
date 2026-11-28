@@ -249,3 +249,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Enforce global case-insensitive uniqueness with a database unique index; collisions return a clear message.
 - [x] Apply migration `20261128130238_add_unique_player_nicknames`; verify RPC permissions, cooldown, unique index behavior, and JavaScript syntax. Rollback-only tests left real profile data unchanged.
 - [ ] Verify the settings menu and nickname editing flows visually on mobile and desktop browsers.
+
+
+## New game — Gunfire Slayers (2026-11-28)
+- [x] Add published game row with stable ID `game_gunfire_slayers`.
+- [x] Add original arcade arena gameplay with bot opponents, timed match, rounds, elimination streaks, shield and match results.
+- [x] Add desktop keyboard/mouse and mobile touch controls.
+- [x] Add settings board with horizontal/vertical sensitivity; moderate 1.0x defaults; smart aim assist OFF by default.
+- [x] Persist career stats and settings using the existing generation-aware cloud-save bridge.
+- [ ] Browser-test match flow, bot behavior, mobile touch, sensitivity settings, aim assist, reload restore, force save and two-player save isolation. No browser tests have been run yet.
+- [ ] Confirm the deployed library card and game launch on desktop and mobile.
