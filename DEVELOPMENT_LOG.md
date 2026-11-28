@@ -395,3 +395,15 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Cleared Monster Tale's previously written GitHub Pages image URL because the static-file approach was not wanted; its image field is blank until an administrator uploads the cover through the editor. Removed the temporary static asset from the repository. No game source or player save data changed.
 - Frontend commit: f6620e5a74eef10cefa3714ba304fca6679396e1. Temporary asset cleanup commit: 1f3cb63d9839c9c05d94681950c71d1b461dd43f. Storage policy migration commit: 6a806b60f23b49b3633c6d27cc3de279502379ef.
 - Validation: both executable inline JavaScript blocks pass V8 syntax compilation; no duplicate HTML IDs; verified the Storage bucket settings and resulting admin-only policy; verified Monster Tale image_url is blank and the temporary asset reference is absent. Real browser upload and visual rendering have not yet been tested.
+
+
+## 2026-11-28 — GTA Playground / Vice Horizon Kenney vehicle selection (development only)
+
+- User clarified that “Vice Horizon” is the GTA PLAYGROUND game. Database lookup confirmed `games.id = game_neon_dodge`, title `GTA PLAYGROUND`; the HTML title is `VICE HORIZON: NEON DRIVE`.
+- Read the existing game source from Supabase without writing to it. Added a separate copy at `games/gta-playground-vice-horizon.html` on `development` only.
+- Added Garage UI, `G` shortcut, Escape close, 22 Kenney vehicle choices, GLTFLoader + JSZip archive loading, in-memory embedding of the shared GLB colormap texture, and a procedural backup vehicle if model loading fails.
+- Added selected vehicle ID to the existing autosave snapshot and restore path. Existing cloud save protocol and game ID are preserved in the development copy.
+- Source commit: `728bd0344e86fce6e64895d6d078df628a55c91d`. Texture-loader fix commit: `452dbd0de02676930ee63445ebf23b27743dad59`.
+- Verification: read committed file back from `development`; inline JavaScript syntax passed; no duplicate HTML IDs; expected cloud-save hooks and selected-car snapshot field are present.
+- Browser/runtime tests were not available. Kenney cross-origin archive access, model rendering, controls, mobile layout, and selected-car cloud restore remain unverified. The uploaded kit is Kenney Car Kit 3.1 and includes a CC0 1.0 license.
+- No Supabase row/source, player save, other game, `main` branch, or deployment was changed. Next step: browser-preview this development copy and resolve any asset CORS/render issues before requesting permission for live application.
