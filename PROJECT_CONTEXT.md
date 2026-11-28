@@ -20,7 +20,7 @@ The application is a single-page HTML application titled **DevHub**, implemented
 
 - URL Runner with an embedded browser.
 - Games Library and HTML game player.
-- Game Manager for adding and managing games.
+- Game Access admin panel for managing published-game access codes and removal; a shared Owner Code editor lets code holders update published game source.
 - Admin authentication and controls.
 - Shared tab locks and timed restrictions.
 - Player identities and game-save functionality.
@@ -298,3 +298,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Removed the Creator Requests admin queue UI and its creator draft/submission client workflows, including code-copy review handoff. Existing Game Library, Game Manager, published game access controls, player identity and player save bridge were retained.
 - No Supabase tables, migrations, published games, player saves, profiles or other database records were deleted or modified. The previously deployed creator draft/submission schema and data are now unused by this frontend; any later database cleanup must be a separate, explicitly reviewed migration.
 - Read-back validation: all remaining inline JavaScript and embedded JSON blocks parse; Creator/Testing UI and client-workflow identifiers no longer appear. Browser visual regression remains untested.
+
+
+## Shared Owner Code game editing — 2026-11-27
+
+- Added the **Edit Code** action beside Play Now. It opens a separate Owner Code prompt and source editor; it no longer launches the game.
+- Added **Change Owner Code** to the admin Game Access panel. Only the designated administrator can set or replace the shared Owner Code. The code must be 8–64 characters; no default code is configured, so the admin must set one before editing is available.
+- Anyone with the shared Owner Code and a signed-in player session can load and replace the source of any published game. The editor changes only `games.code`; it preserves the game ID, title, description, publication state, and player save rows. Existing player **Game Save Code** and per-game **Access Code** flows remain separate.
+- Live migration `20261128035813_add_global_game_owner_code` adds private hash storage and failed-attempt tracking. The code is stored only as a bcrypt hash; the hash/settings tables have no client table grants. Narrow SECURITY INVOKER public RPC wrappers call private SECURITY DEFINER functions. Five incorrect attempts per user within 15 minutes trigger a 15-minute lockout.
+- Verification: rollback-only SQL test set a temporary Owner Code as admin, rejected a wrong code, loaded source with the correct code, and successfully submitted the unchanged source through the update RPC; transaction rolled back. Privilege checks confirmed anon cannot execute the RPCs and neither anon nor authenticated can read the Owner Code hash table.
+- Frontend validation: all 3 executable inline scripts compile successfully. Browser/mobile interaction, actual user-session Data API round trips, and deployed-site behavior remain unverified. No game rows or player saves were changed by testing.
