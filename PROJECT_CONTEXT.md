@@ -207,7 +207,7 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 
 ## 15-digit public account IDs — 2026-11-27
 
-- Live migration: `20261128030000_add_unique_15_digit_player_ids` on Supabase project `pqlywqqkdawrpxabnfmt`; matching SQL is committed at `supabase/migrations/20261128030000_add_unique_15_digit_player_ids.sql`.
+- Live migration: `20261128024629_add_unique_15_digit_player_ids` on Supabase project `pqlywqqkdawrpxabnfmt`; matching SQL is committed at `supabase/migrations/20261128024629_add_unique_15_digit_player_ids.sql`.
 - `public.player_profiles.public_id` is a database-generated `bigint` identity constrained to the inclusive 15-digit range 100000000000000–999999999999999 and protected by a unique constraint.
 - Existing Supabase Auth UUIDs remain the actual authentication and foreign-key identities. The public 15-digit ID is a stable display/reference ID only; it is not a password or login credential.
 - Existing four player profiles were backfilled automatically by the identity column. Verification returned 4 profiles, 4 distinct IDs and 4 IDs with exactly 15 digits.
