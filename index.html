@@ -1060,7 +1060,7 @@
     let sharedGames = [], gamesLoaded = false, gamesReading = false, gamesWriting = false, gamesRevision = 0;
     function getAllGames() { return sharedGames; }
     function gameFromRow(row) {
-      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '' };
+      return { id: row.id, title: row.title, imageUrl: row.image_url || '', description: row.description || '', code: row.code || '', sourceUpdatedAt: row.source_updated_at || null };
     }
     function validGame(game) {
       return game && typeof game.id === 'string' && /^[A-Za-z0-9_-]+$/.test(game.id) &&
@@ -1075,10 +1075,10 @@
       try {
         let data;
         try {
-          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,published&published=eq.true&order=id.asc');
+          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,published,source_updated_at&published=eq.true&order=id.asc');
         } catch (e) {
           if (e.status !== 400) throw e;
-          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description&order=id.asc');
+          data = await supabaseRequest('/rest/v1/games?select=id,title,image_url,description,source_updated_at&order=id.asc');
         }
         if (!Array.isArray(data)) throw new Error('Invalid game library response');
         if (revision !== gamesRevision) return false;
@@ -1383,6 +1383,7 @@
               <p class="text-xs text-[#a3a3a3] mt-1 line-clamp-2">${escapeHtml(game.description || 'HTML5 Web Game')}</p>
             </div>
             <div class="space-y-2">
+              <p class="text-[11px] text-neutral-400">${game.sourceUpdatedAt ? 'Last updated: ' + escapeHtml(new Date(game.sourceUpdatedAt).toLocaleString()) : 'Last updated: Unknown'}</p>
               <div class="flex gap-2">
                 <button
                   type="button"
