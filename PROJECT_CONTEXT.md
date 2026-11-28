@@ -324,3 +324,13 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Commit: `9c7169fc4324a9caec51ae3cb684f3ce187243c9`.
 - Read-back verification: one initializer and all seven references use `window.localRestores`; all three inline JavaScript blocks passed syntax compilation. No database, published game source, metadata, or player save records were changed.
 - Still unverified: real Safari/mobile Edit Code save roundtrip and whether the currently served site has refreshed to this commit. Ask the user to reload the site before retesting; do not claim the browser flow is confirmed.
+
+
+## Game last-updated display — 2026-11-27
+
+- Added `public.games.source_updated_at` (`timestamptz`, non-null, default `now()`). A private-schema trigger updates it with `clock_timestamp()` whenever `games.code` actually changes, including code-gated per-game edits. No client write privileges or new public RPCs were added.
+- Games Library cards display `Last updated: <localized date/time>` immediately above Play Now. The library fetch includes `source_updated_at` and maps it into each card model.
+- Migrations applied to Supabase project `pqlywqqkdawrpxabnfmt`: `20261128041456_add_game_source_last_updated_timestamp` and `20261128041533_use_wall_clock_for_game_source_updates`. Matching SQL files are in `supabase/migrations/`.
+- Validation: read-back confirmed frontend timestamp mapping, both REST select paths, and label rendering. All three inline JavaScript blocks passed syntax compilation. A synthetic game row was inserted, its source updated, the trigger's timestamp advancement asserted, and the synthetic row deleted; no real game or player save data was changed.
+- Existing games receive a baseline timestamp when the column is introduced; historical edit times were not previously stored, so that baseline is not a recoverable historical edit date. Future source edits are tracked accurately.
+- Browser/mobile visual verification and live-site deployment status remain unverified.
