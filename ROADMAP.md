@@ -214,3 +214,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 
 - [x] Replaced the editor/game restore cache's lexical binding with the explicit shared `window.localRestores` property after the user reproduced `Can't find variable: localRestores` in the Edit Code save screen. Read-back verified one initializer, seven references, and successful syntax compilation of all inline scripts. Commit: `9c7169fc4324a9caec51ae3cb684f3ce187243c9`.
 - [ ] Verify the actual served Safari/mobile Edit Code save flow after the site refreshes. Deployment/served revision remains unverified.
+
+
+## 2026-11-27 — Game last-updated display
+
+- [x] Add a source-update timestamp to each game and show `Last updated` above its Play Now button in the Games Library. Database trigger updates the timestamp only when source code changes; frontend displays the localized timestamp.
+- [x] Apply migrations `20261128041456_add_game_source_last_updated_timestamp` and `20261128041533_use_wall_clock_for_game_source_updates`; commit matching SQL files on `main`.
+- [x] Verify trigger advancement with a synthetic game row that was deleted after the test, confirm frontend field mapping/selects, and syntax-check all inline scripts.
+- [ ] Verify the display and timestamp refresh in a real mobile/desktop browser after deployment. Existing games' displayed starting time is the timestamp feature's introduction baseline, not a historical edit date.
