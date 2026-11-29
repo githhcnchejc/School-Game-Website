@@ -679,3 +679,16 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live SQL read-back confirmed source length 44,603 characters; JavaScript syntax passed; generator produced exactly 10,000 unique IDs across 10 categories; apple variants sum to the 500-billion estimate and Tesla Model Y variants sum to 7 million; bulk options and cloud snapshot/restore fields are present.
 - Browser visual, transaction, performance, mobile, and cloud save/reload testing remain pending.
 - Next: reload Clicker → Marketplace; test each bulk size, purchase/sale limits, rarity/category filters, and cloud save/reload without resetting player progress.
+
+
+## 2026-11-28 — Clicker marketplace catalog redesign
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Replaced the visible repetitive 10-family × 100-variant marketplace with exactly 10,000 distinct listings: 2,500 cars, 2,500 food products, 2,500 furniture items, and 2,500 other goods.
+- Car listings use 50 model families across model years 2017–2026 and five trim tiers. Food listings use 50 product types with package/treatment combinations. Furniture listings use 50 furniture types with material/size combinations. Other goods use 50 product families with brand/edition combinations.
+- Updated the visible categories to Cars, Food & Groceries, Furniture, and Other Goods. Prices are approximate U.S. retail estimates, not individually verified live quotes. A single banana starts at $0.22 and a bunch of about six starts at $3.
+- Preserved the original 10,000 marketplace entries at IDs 0–9,999 as legacy inventory references. The new 10,000 listings use IDs 10,000–19,999. Browse Market shows the new catalog; My Inventory can still display and sell old inventory. Existing save format, market state, six bulk-buy sizes, game ID, and cloud-save hooks remain unchanged.
+- No schema or migration change. No player save rows were inserted, updated, or deleted. A read-only count found three existing Clicker save rows.
+- Verification: source read back at 53,691 characters; one executable inline JavaScript block passed syntax compilation; generator test confirmed 10,000 new entries, 10,000 unique names, exactly 2,500 per category, preserved legacy IDs, and the $0.22 / $3 banana baselines. Required cloud load/save/force-save/reset hooks remain present.
+- Not tested: interactive browser rendering, buy/sell actions, market price movement, mobile layout, or cloud save/reload in a browser.
+- Next: reload Clicker and browser-test category counts, search/filter, all six bulk quantities, buy/sell caps, old inventory sale, and save/reload without resetting player data.
