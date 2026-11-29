@@ -427,3 +427,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: SQL read-back confirms `Invest Cash` appears at source position 6309, before `Invested Principal` at 6915, `Total Profit Earned` at 7041, and `Current Return Rate` at 7176. Source length is 23,377 characters.
 - Browser/mobile visual test and investment-action/cloud-save regression were not run. No player save rows or schema were modified.
 - Next: reload Clicker and visually verify the new mobile layout and investment actions.
+
+
+## 2026-11-28 — Clicker 300-upgrade expansion
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Replaced the four-item visible upgrade catalog with 300 unique generated upgrades priced from $15,000 to $1 trillion using a smooth geometric price curve.
+- Upgrade categories (60 each): career pay +2% per purchase; business income +2%; investment return +0.025 percentage points per 30 seconds; global income +0.5%; business purchase cost -0.25% (50% discount cap).
+- Retained the original four legacy upgrade IDs and their original effects for save compatibility. Existing cloud snapshot/restore path continues to store purchased upgrade IDs in the existing upgrades object; no new tables or columns.
+- Verification: live source read-back confirmed catalog/effect/restore hooks and replacement of old paycheck logic. SQL-generated price/category check returned 300 total, $15,000 minimum, $1,000,000,000,000 maximum, and exactly 60 upgrades per category. Source length 24,796 characters; source timestamp 2026-11-29 02:55:18 UTC.
+- Not tested: browser rendering, actual purchases, progression balance, save/reload, or mobile layout. No player save rows or schema changed.
+- Next: browser-test buying an upgrade, confirming its effect and persistence after reload; inspect the 300-card mobile layout.
