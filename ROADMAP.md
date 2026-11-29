@@ -422,3 +422,15 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test high-tier cards, actual purchases, effect calculations, mobile rendering, and cloud save/reload.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
 - Next: reload Clicker and test high-tier upgrades in-browser.
+
+
+## 2026-11-28 — Clicker career catalog expansion
+
+- [x] Add 300 additional careers (309 total), with prices from $500,000 to $1 quadrillion.
+- [x] Generate 300 distinct industry/role combinations.
+- [x] Scale each new career's work payout to 0.4% of its unlock price before existing career/global bonuses.
+- [x] Preserve the original nine career indices and existing save format.
+- [x] Verify catalog hooks, count, unique names and price/pay endpoints using live source read-back and SQL calculations.
+- [ ] Browser-test careers list, unlock, equip, work payout, mobile layout, autosave and reload persistence.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
+- Next: reload Clicker and test a new career purchase and save/reload.
