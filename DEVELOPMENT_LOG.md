@@ -576,3 +576,16 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Tests: live source read-back length 53,691; one executable inline JavaScript block compiled; catalog generator returned 10,000 entries, 10,000 unique names, and exactly 2,500 per category; banana prices returned $0.22 and $3; legacy IDs remained 0–9,999 and new IDs 10,000–19,999; cloud load/save/force-save/reset hooks remained present. Read-only query found three existing Clicker save rows.
 - Not tested: browser rendering, trade interactions, stock/demand changes, mobile layout, or browser cloud save/reload. No player save rows or schema were modified. No GitHub application code was changed and no website deployment was initiated.
 - Next: browser-test category counts, search/filter, all six bulk sizes, stock/cash/inventory caps, selling legacy inventory, and cloud save/reload without resetting player data.
+
+
+## 2026-11-28 — Clicker Marketplace removed; Mechanic special job added
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Removed Marketplace navigation/page, the catalog generator, market trade and filter functions, inventory/net-worth valuation, and market fields from the save snapshot.
+- Added a separate Mechanic Garage page, not an entry in the existing career array. This avoids changing career indexes and corrupting existing unlock/equip saves.
+- Added three illustrated vehicle choices (2025 Toyota Camry, 2025 Ford F-150, 2025 Tesla Model 3). The repair job has four clickable stages: inspect engine, replace oil/filter, inspect brakes, and final wheel/safety check.
+- Final-stage payout is 30% of cash balance at completion. No repair cost is deducted. Payout increments cash, earned, worked, and mechanicJobsCompleted.
+- Active repair vehicle/stage and completed mechanic job count are included in the existing version-1 cloud snapshot. Old version-1 snapshots without mechanic fields remain supported; legacy marketplace data is ignored and dropped on the next save.
+- Verification: live source readback length 37,659 characters; one executable inline JavaScript block compiled; no Marketplace UI/catalog/trading references remain; cloud load/save/force-save/reset hooks remain; isolated payout simulation confirmed $1,000 cash → $300 reward → $1,300 cash, with counters incremented and repair order cleared. Snapshot check confirmed mechanic count/progress fields and no market state.
+- Not tested: real iframe/browser rendering, car selection and repair buttons, mobile layout, or actual cloud save/reload. No player save rows or schema were modified; only `public.games.code` for the Clicker row was updated. No GitHub application code was changed and no website deployment was initiated.
+- Next: reload Clicker → Mechanic and test all three cars, all four repair steps, 30% payouts at multiple balances, resume after reload, and cloud save/reload without resetting player progress.
