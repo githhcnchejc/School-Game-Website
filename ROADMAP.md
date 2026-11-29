@@ -698,3 +698,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: compiled the complete live game script successfully; confirmed 309 total jobs, 300 generated jobs, first generated base pay $180,000,000, and final generated base pay $2,000,000,000,000,000,000. Live SQL update returned the Clicker game row and updated source length 40,524 characters.
 - The optional suggestion to reduce the total career count by 25% was not applied; doing so would change the agreed 309-career progression and could affect saved progress. Awaiting clarification before changing the count.
 - Next: reload Clicker and confirm the paycheck after career 10 no longer drops. No real browser session was available for an interactive test.
+
+
+## 2026-11-29 — Reduce active Clicker careers to 250
+
+- Contributor: Hunter (ChatGPT-assisted). Target: approved shared Supabase live Clicker source `public.games.id = clicker_mx111eko`.
+- Reduced the active career progression from 309 to 250 total careers (9 starter + 241 generated). Rebalanced the 241 active generated career unlock prices so they rise smoothly from $45,000,000,000 to the existing $500,000,000,000,000,000,000 endpoint. Active career prices were verified to be strictly increasing.
+- Kept all 309 underlying career definitions and their original array indices so existing cloud-save ownership, equipped-career IDs, and upgrade indices remain compatible. The 59 careers beyond the active 250 are retained as legacy definitions for old saves but cannot be newly unlocked. Existing paycheck calculations and 10-upgrade progression remain intact.
+- Updated career progress/stat counting to the active 250. Mechanic Garage is now locked until all 250 active careers are unlocked, matching the earlier requested unlock condition; both starting and completing a repair job enforce the gate.
+- No player save rows or balances were edited. Read-only verification found the same three existing save rows. Full live script syntax compilation passed; extracted career data confirmed 250 active careers, 241 generated active careers, increasing prices, preserved 59 legacy slots, and the mechanic gate. No live browser/iPhone test was available.
+- Next: reload Clicker and confirm the career progression ends at career 250 and the Mechanic Garage displays its 250-career unlock requirement.
