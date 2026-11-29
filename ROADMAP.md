@@ -476,3 +476,16 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Verify the live source retains `setInterval(gameTick,1)` and both labels are updated. No player save rows or schema changed.
 - [ ] Browser-test visible balance increments and earnings. Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source.
 - Next: reload Clicker and watch the invested balance accrue continuously.
+
+
+## 2026-11-28 — Clicker 2,000-business expansion
+
+- [x] Add 2,000 additional businesses across 50 industries × 40 business models (2,008 total including the original eight).
+- [x] Price new businesses geometrically from $1 to $1 octillion (10^27, U.S. short scale).
+- [x] Set each new business's base passive income to 0.05% of its purchase price per second.
+- [x] Preserve the original eight business indices and existing save compatibility; sort only the rendered card list.
+- [x] Update Businesses page description and precision for low-value passive income.
+- [x] Update the live Clicker source in shared Supabase; no player saves or schema changed.
+- [ ] Browser-test list ordering, purchases, income, mobile layout, and cloud save/reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Next: reload Businesses and test an early purchase and a high-tier card without resetting real-player progress.
