@@ -632,3 +632,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Preserved the original eight businesses, business array indices, existing save format, and all player progress. No player save rows or schema changed.
 - Verification: live SQL read-back confirms the decillion price formula and new payout formula are present, old formulas are absent, and the existing `devhub:load` / `devhub:save` hooks remain. Browser gameplay testing remains pending.
 - Next: reload Clicker → Businesses and verify the first business shows at least $1/second, then test purchases, higher-tier payouts, and cloud save/reload.
+
+
+## 2026-11-28 — Clicker business catalog reduced to 800 total
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project pqlywqqkdawrpxabnfmt, game clicker_mx111eko.
+- Reduced generated businesses from 2,000 to 792, for exactly 800 total including the original eight businesses. Preserved the original eight definitions and indices; generated businesses retain their existing order and save-index mapping.
+- Spread the same $1 to $1 decillion price range across 792 generated entries instead of 2,000, making the progression between businesses less crowded and harder to advance through. The generated-business payout remains 1% of purchase price per second, with a $1/second minimum.
+- Updated the Businesses page description to say 792 additional business types and $1 to $1 Decillion. Existing business ownership counts, cloud snapshot/restore format, and load/save handlers are unchanged.
+- Verification: SQL read-back confirmed 792 generated entries, 777 distinct rounded price points, exact $1 and $1e33 price endpoints, $1/second first payout, $1e31/second top payout, updated page text, and retained cloud load/save hooks. No player save rows, schema, or other games were changed.
+- Browser purchase, progression, display, and cloud save/reload tests remain pending.
+- Next: reload Clicker → Businesses and verify 800 total entries, the new price spacing, and purchases without resetting player progress.
