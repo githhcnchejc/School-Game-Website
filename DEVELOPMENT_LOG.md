@@ -671,3 +671,15 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live SQL read-back confirms the Careers nav/list and Browse Careers button are absent; dashboard progression panel, render refresh, next-career gating, 10-upgrade limit, +10% payout formula, and existing 1.18x upgrade price progression are present. No browser interaction test was available.
 - Blocker: actual visual layout and click-through progression still need in-game testing.
 - Next: open Clicker, test 10 upgrades, then purchase the next career and confirm progress autosaves.
+
+
+## 2026-11-29 — Repair Clicker career panel JavaScript parse error and restore cloud loading
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live Supabase Clicker source `public.games.id = clicker_mx111eko`.
+- User reported the progression upgrade button was missing and the displayed cash remained at the default $5,000; working did not increase cash.
+- Root cause: the inserted `renderJobs()` template literal contained literal backslash-escaped quote characters inside JavaScript template expressions, producing invalid JavaScript. This prevented the game script from executing, so cloud loading did not run, the default $5,000 markup remained visible, and `workJob()` returned because `cloudReady` was never set.
+- Corrected only the inserted progression-function region by converting those escaped quote sequences to normal JavaScript quotes. Verified the region contains no remaining escaped quote sequences, `render()` calls `renderJobs()`, the dashboard progression panel exists, and the Careers tab remains removed.
+- Checked `player_game_data` read-only: three Clicker save rows remain present; latest saved cash across the rows was $657,035.4483916756. No player save row was changed, deleted, or reset. The live source still gates work on cloud readiness, so once the script parses, normal cloud restore should supply each player their own saved balance.
+- Existing +10% payout and 1.18x upgrade price progression are unchanged; 10-upgrade cap remains.
+- Verification: SQL read-back confirms the corrected JavaScript quote sequences, render hook, panel markup, and preserved save rows. No actual browser runtime test available; user must reload to verify cloud restore and work button.
+- Next: fully close/reopen Clicker; confirm the previous saved balance loads and Work Job increases it, then confirm the progression card shows the upgrade button.
