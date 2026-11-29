@@ -417,3 +417,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - New unlock prices: $0, $450,000, $2,125,000, $8,750,000, $37,500,000, $200,000,000, $1,125,000,000, $6,250,000,000 and $37,500,000,000, in career order.
 - Tests: live row readback confirmed all nine updated job definitions, representative old values absent, and the source-update timestamp advanced. No schema change, player-save modification, or reset. Browser gameplay and cloud-save regression remain untested.
 - Next: verify the live career UI and payout/unlock behavior in a browser; do not reset player data.
+
+
+## 2026-11-28 — Clicker Investments card reordered
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project, game `clicker_mx111eko`.
+- Moved the complete **Invest Cash** panel above the three investment summary cards so the input and investment buttons appear first.
+- Kept all investment calculations, return behavior, withdrawal behavior, source game ID, and cloud-save code unchanged.
+- Verification: SQL read-back confirms `Invest Cash` appears at source position 6309, before `Invested Principal` at 6915, `Total Profit Earned` at 7041, and `Current Return Rate` at 7176. Source length is 23,377 characters.
+- Browser/mobile visual test and investment-action/cloud-save regression were not run. No player save rows or schema were modified.
+- Next: reload Clicker and visually verify the new mobile layout and investment actions.
