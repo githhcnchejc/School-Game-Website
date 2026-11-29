@@ -622,3 +622,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Updated the Businesses page description and show small passive-income amounts with precision. No new tables, schema changes, player save rows, or other games were modified.
 - Verification: live source updated and returned the expected Clicker row with source length 29,174 characters. The catalog formula has 2,000 entries, 50 × 40 distinct industry/model combinations, and exact $1 / $1e27 endpoints by construction. Browser rendering, purchases, passive income, mobile layout, and cloud save/reload regression remain untested.
 - Next: reload Clicker → Businesses and test the low-cost and high-tier cards, a purchase, passive income, and save/reload without resetting player progress.
+
+
+## 2026-11-28 — Clicker business payout and price-scale adjustment
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Extended the 2,000 generated-business price progression from $1–$1 octillion (10^27) to $1–$1 decillion (10^33, U.S. short scale).
+- Increased generated-business base passive income from 0.1% to 1% of purchase price per second, with a $1/second minimum. This makes the cheapest generated business pay $1/second; earnings scale with purchase price thereafter.
+- Preserved the original eight businesses, business array indices, existing save format, and all player progress. No player save rows or schema changed.
+- Verification: live SQL read-back confirms the decillion price formula and new payout formula are present, old formulas are absent, and the existing `devhub:load` / `devhub:save` hooks remain. Browser gameplay testing remains pending.
+- Next: reload Clicker → Businesses and verify the first business shows at least $1/second, then test purchases, higher-tier payouts, and cloud save/reload.
