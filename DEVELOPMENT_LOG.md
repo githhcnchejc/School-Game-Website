@@ -11,6 +11,7 @@
 
 
 ## 2026-11-27 — Gameplay persistence and roadmap handoff
+- Contributor: Hayley (ChatGPT-assisted).
 - Main: Force Save toolbar committed at aa5b3b39411e7120b7dde895d9c5fac069b17dbf; GTA adapter updated in Supabase. Four successful save requests and one persisted progress row observed at 8:07 PM EST. This verifies database saving, not every browser flow.
 - Development branch: gameplay-persistence-standard. Generation-aware host enforcement and reset polling commit cfd7a67721ce1660299e4fe314189d35cebb29eb; AGENTS.md and templates/game-with-autosave.html added. No deployment initiated.
 - Main PROJECT_CONTEXT.md documentation refreshed at bc258de199e6ab6aa124fc737b75c4ca39bb4e87.
@@ -397,4 +398,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Validation: both executable inline JavaScript blocks pass V8 syntax compilation; no duplicate HTML IDs; verified the Storage bucket settings and resulting admin-only policy; verified Monster Tale image_url is blank and the temporary asset reference is absent. Real browser upload and visual rendering have not yet been tested.
 
 ## Clicker cloud persistence — 2026-11-28
+Contributor: Hayley (ChatGPT-assisted). Target: shared Supabase.
+
 Updated published game `clicker_mx111eko` directly in Hunter's shared Supabase games table; no GitHub application code changes or Pages deployment. The existing game layout and financial mechanics are unchanged. Embedded game now loads before accepting progress, saves changed snapshots every 5 seconds through devhub:save with generation, supports toolbar Force Save, handles admin reset and stale generation, and checks generation periodically when idle. Snapshot includes cash, invested principal, profits, total earned, work count, unlocked/equipped careers, businesses and upgrades. Standalone local save and manual JSON export/import retained. Verified stored game contains load/save/force/reset handlers; zero Clicker save rows at verification. Browser tests pending (earn cash, force save, reopen same-origin tab, reset disposable player). Both main and development use the same live Supabase games table; this game update is immediately available when reopened. No other games modified.
+
+
+## 2026-11-28 — Shared contributor tracking
+Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
+
+Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
