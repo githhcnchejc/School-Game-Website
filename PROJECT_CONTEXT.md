@@ -705,3 +705,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: updated live game source read back at 37,659 characters; one executable JavaScript block passed syntax compilation; no Marketplace UI, catalog, inventory, or trading code references remain; all four cloud message hooks remain. A logic simulation with $1,000 cash verified a final-stage payout of $300, cash becomes $1,300, worked/completed counters increment, and the repair order clears. Cloud snapshot includes mechanic progress/count and excludes marketplace state.
 - Not tested: interactive browser rendering, car selection, all four button clicks in a real iframe, visual appearance on mobile, or live cloud save/reload/force-save/reset. No player save rows or schema were changed; only the Clicker game's source row was updated.
 - Next: reload Clicker → Mechanic; test each car, four repair stages, 30% payout at different balances, reload during an active repair, and cloud save/reload. Do not reset player progress.
+
+
+## 2026-11-28 — Clicker top balance display repair
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Fixed the Cash Balance, Net Worth, and Passive Income summary cards: values stay on one line, use tabular numerals, and no longer split digits vertically. On narrow/mobile screens the three summary cards stack full-width with the label and complete value on one row.
+- Preserved the existing cash, passive-income, and net-worth calculations and all game/save logic. No player save rows, schema, or other games were changed.
+- Verification: live source read back; the executable inline JavaScript block parsed successfully; read-back checks confirmed all three original value renderers remain and the responsive no-wrap layout is present.
+- Not tested: actual browser rendering on iPhone/desktop. Reload Clicker and confirm the three summary values display correctly at mobile width.
+- Next: browser-check the balance cards on mobile and desktop; adjust only if a real device still clips the values.
