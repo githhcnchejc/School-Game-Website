@@ -875,3 +875,11 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Real-estate purchases ask how many homes to buy. The home on the selected card is included first; any additional homes are selected from the least expensive remaining unowned listings. The confirmation lists the first eight properties and the full total before purchase.
 - All purchase flows validate positive quantities, available cash, and quantity limits. Cancelling the prompt or confirmation does not purchase anything. Existing selling, holdings, market prices, and cloud save fields are unchanged.
 - Verification: live source read back; embedded JavaScript syntax passed; mocked runtime test confirmed buying 2 AAPL shares for $500.84, 0.5 BTC for $46,714.50, and 2 homes for $123,000 after showing each quote and confirmation. Holdings and cash changed only after confirmations. No live browser/iPhone test was available.
+
+
+## Live Clicker update — 2026-11-29
+
+- Removed the Stocks and Cryptocurrency tabs, pages, catalogs, buy/sell handlers, simulated price updates, and portfolio valuation from the live Clicker game (`public.games.id = clicker_mx111eko`).
+- Kept the original Investments system and Real Estate (300 homes, rental income, and property upgrades) intact.
+- Existing saved stock and crypto holdings are converted once into cash at their last saved simulated prices when an older save is loaded. Existing cash, investments, businesses, careers, property ownership/upgrades, and mechanic progress are preserved. New cloud snapshots no longer contain stock/crypto data.
+- Embedded JavaScript syntax check passed; static checks confirmed removed market features have no remaining references and the retained features/cloud-save bridge remain present. No real player save rows were edited. No interactive browser test was available.
