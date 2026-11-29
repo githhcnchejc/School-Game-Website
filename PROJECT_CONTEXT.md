@@ -664,3 +664,18 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - SQL verification: 792 generated entries and 792 distinct income tiers; first base price $25; top base price $2.5e31; first repeat prices $30 and $36; cloud load/save hooks preserved. No player save rows, schema, or other games changed.
 - Browser display, purchase, and cloud save/reload tests remain pending.
 - Next: reload Clicker → Businesses and test an early business purchase and its next-copy price without resetting player progress.
+
+
+## 2026-11-28 — Clicker global marketplace and bulk trading
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Added a dedicated Marketplace tab without replacing existing Clicker pages or changing game IDs.
+- Added a deterministic 10,000-item catalog: 10 categories × 10 product families × 100 product variants. Includes groceries, electronics, phones/computing, furniture, vehicles, clothing, appliances, collectibles/art, tools, and sports/outdoors.
+- Added Common, Uncommon, Rare, Epic, Legendary, and Mythic rarity labels; searchable/filterable catalog; sorting; paginated item cards; and a player inventory view.
+- Added bulk buy/sell quantities of 1, 100, 1,000, 10,000, 100,000, and 1,000,000. Purchases are limited by available supply and current cash; sales are limited by owned inventory.
+- Added estimated real-world reference prices and estimated worldwide quantities. Current reference examples include approximately 500 billion apples across variants, 7 million Tesla Model Y vehicles, and 2.3 billion iPhones; these are estimates, not a live global inventory feed.
+- Each player's marketplace stock, demand, inventory, and transactions are stored inside the existing Clicker cloud snapshot. Prices respond to that player's purchases and sales; this is a per-player simulation, not a shared cross-player global exchange.
+- Inventory value now contributes to net worth. Existing save version 1 remains compatible; older saves initialize empty marketplace fields. No new tables/schema, player save rows, or other games were changed.
+- Verification: live SQL read-back confirmed source length 44,603 characters; JavaScript syntax passed; generator produced exactly 10,000 unique IDs across 10 categories; apple variants sum to the 500-billion estimate and Tesla Model Y variants sum to 7 million; bulk options and cloud snapshot/restore fields are present.
+- Browser visual, transaction, performance, mobile, and cloud save/reload testing remain pending.
+- Next: reload Clicker → Marketplace; test each bulk size, purchase/sale limits, rarity/category filters, and cloud save/reload without resetting player progress.
