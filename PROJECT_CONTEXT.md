@@ -527,3 +527,14 @@ Updated published game `clicker_mx111eko` directly in Hunter's shared Supabase g
 Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
 
 Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
+
+
+## Clicker career balance update — 2026-11-28
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Reduced every career's job payout to 20% of its previous value (multiply by 0.20) and increased each non-starter career unlock price by 150% (multiply by 2.5). Starter Burger Flipper remains free.
+- New payouts: Burger Flipper $288; Delivery Driver $1,520; Dog Walker $6,720; Lawn Care Owner $28,000; Real Estate Agent $136,000; Software Developer $768,000; Investment Banker $4,480,000; Tech Company CEO $25,600,000; Global Business Mogul $160,000,000.
+- New unlock prices: Burger Flipper $0; Delivery Driver $450,000; Dog Walker $2,125,000; Lawn Care Owner $8,750,000; Real Estate Agent $37,500,000; Software Developer $200,000,000; Investment Banker $1,125,000,000; Tech Company CEO $6,250,000,000; Global Business Mogul $37,500,000,000.
+- Updated only the Clicker game's `games.code` source. Investment returns, business income, game ID, cloud-save adapter and player progress were not changed. No save rows were modified or reset.
+- Verification: read back the live source and confirmed all nine new career definitions; checked that representative old payout/cost pairs were absent; database returned the updated source timestamp and 23,350-character source. Browser gameplay and autosave regression were not run.
+- Next: reload Clicker and verify the career cards, unlock requirements and job payouts in-browser; then test autosave without resetting any real player data.
