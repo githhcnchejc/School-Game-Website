@@ -438,3 +438,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live source read-back confirmed catalog/effect/restore hooks and replacement of old paycheck logic. SQL-generated price/category check returned 300 total, $15,000 minimum, $1,000,000,000,000 maximum, and exactly 60 upgrades per category. Source length 24,796 characters; source timestamp 2026-11-29 02:55:18 UTC.
 - Not tested: browser rendering, actual purchases, progression balance, save/reload, or mobile layout. No player save rows or schema changed.
 - Next: browser-test buying an upgrade, confirming its effect and persistence after reload; inspect the 300-card mobile layout.
+
+
+## 2026-11-28 — Clicker high-tier upgrade rebalance
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Rebalanced all 300 upgrades using a quadratic power curve `1 + (index / 30)^2`, tied to the existing ascending $15,000–$1T price progression. This makes most upgrades above $1M meaningfully stronger and the highest-tier purchases dramatically stronger.
+- Effect strengths scale by category: career pay, business income, investment return percentage points per 30 seconds, global income, and business purchase discounts. Business discounts are capped at 90%.
+- Upgrade descriptions show each item's actual scaled effect. Existing four legacy upgrade flags/effects and cloud save IDs remain supported.
+- Verification: live source read-back confirms scaled catalog power, effect summation, updated descriptions, discount cap, and legacy save compatibility. Browser rendering, purchase/effect checks, economic balance, and cloud persistence regression not run. No player save rows or schema changed.
+- Next: browser-test the $1M+ upgrades and verify purchase persistence after reload.
