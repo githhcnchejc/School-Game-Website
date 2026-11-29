@@ -511,3 +511,15 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test business listing, purchases, passive income, and cloud save/reload. No player save rows or schema were modified.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game clicker_mx111eko.
 - Next: reload Businesses and verify the 800-entry progression without resetting real-player progress.
+
+
+## 2026-11-28 — Clicker business price/payout progression repair
+
+- [x] Fix independent price and income curves that allowed cheap businesses to pay disproportionately high income.
+- [x] Set the first ten generated payouts to $1, $10, $30, $60, $100, $150, $250, $400, $600, and $1,000 per second.
+- [x] Scale later payouts geometrically and set every generated purchase price to 1,000 times its base per-second income, retaining the $1 decillion top price.
+- [x] Preserve original business indices, 800 total catalog entries, save compatibility, and player progress.
+- [x] Verify live source formula and page description through SQL readback; no schema or player-save changes.
+- [ ] Browser-test early and later business cards, purchase price, passive income, and cloud save/reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game clicker_mx111eko.
+- Next: reload Businesses and verify the tier progression without resetting player progress.
