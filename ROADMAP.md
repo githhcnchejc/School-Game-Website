@@ -500,3 +500,14 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test first-business payout, purchases, higher-tier passive income, mobile layout and cloud save/reload.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`; no player saves or schema modified.
 - Next: reload Businesses and verify the first business pays at least $1/second.
+
+
+## 2026-11-28 — Clicker 800-business catalog
+
+- [x] Reduce generated businesses from 2,000 to 792, retaining the original eight for 800 total.
+- [x] Spread the $1 to $1 decillion progression across 792 generated businesses; keep the existing 1% purchase-price-per-second payout and $1/second minimum.
+- [x] Preserve original business indices, existing save format, and cloud load/save handlers.
+- [x] Update the Businesses page description and verify count, endpoints, payout endpoints, and cloud hooks by SQL read-back.
+- [ ] Browser-test business listing, purchases, passive income, and cloud save/reload. No player save rows or schema were modified.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game clicker_mx111eko.
+- Next: reload Businesses and verify the 800-entry progression without resetting real-player progress.
