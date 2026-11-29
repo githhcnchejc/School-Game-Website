@@ -611,3 +611,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 
 - The 3% base investment return is accrued continuously in tiny increments on the game's approximately 1 ms game tick; it is not paid as one lump sum every 30 seconds. The 30-second period is the rate's reference period. The Strategy bonus remains 4.5% per 30 seconds, accrued continuously. Updated the dashboard wording to make this clear.
 - Verification: live SQL read-back confirmed the 1 ms tick remains enabled and both initial and dynamic labels now say payouts are continuous. No player saves or schema changed. Browser timing/visual verification remains pending.
+
+
+## 2026-11-28 — Clicker adds 2,000 businesses
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Added 2,000 generated business types across 50 industries and 40 business models, in addition to the original eight businesses (2,008 total).
+- New business prices follow a geometric progression from $1 to $1 octillion (10^27, U.S. short scale). Each generated business earns passive income equal to 0.05% of its purchase price per second before existing business/global bonuses.
+- Business cards display in ascending price order without changing the underlying business indices. Existing eight business definitions and save indices remain unchanged; old save arrays safely default new business counts to zero through the existing restore mapping.
+- Updated the Businesses page description and show small passive-income amounts with precision. No new tables, schema changes, player save rows, or other games were modified.
+- Verification: live source updated and returned the expected Clicker row with source length 29,174 characters. The catalog formula has 2,000 entries, 50 × 40 distinct industry/model combinations, and exact $1 / $1e27 endpoints by construction. Browser rendering, purchases, passive income, mobile layout, and cloud save/reload regression remain untested.
+- Next: reload Clicker → Businesses and test the low-cost and high-tier cards, a purchase, passive income, and save/reload without resetting player progress.
