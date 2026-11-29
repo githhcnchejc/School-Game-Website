@@ -529,3 +529,9 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Static verification: fetched the committed file back; the inline JavaScript passes V8 syntax compilation; no duplicate HTML IDs; confirmed the game still contains `devhub:load`, `devhub:force-save`, and selected-car snapshot data.
 - Not yet verified: browser launch, cross-origin download/CORS from Kenney, visual GLB orientation/scale, actual car selection while driving/on foot, mobile layout, or cloud-save restore round-trip for a changed car. The source snapshot is not wired into the live site's Supabase game row; no Supabase data, live game source, other game, `main` branch, or deployment was changed.
 - Next: preview this development source in a browser, test the archive request and all garage flows, then only after approval decide whether/how to apply it to the live game.
+
+
+## 2026-11-28 — Shared contributor tracking
+Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
+
+Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
