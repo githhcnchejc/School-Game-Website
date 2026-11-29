@@ -11,6 +11,7 @@
 
 
 ## 2026-11-27 — Gameplay persistence and roadmap handoff
+- Contributor: Hayley (ChatGPT-assisted).
 - Main: Force Save toolbar committed at aa5b3b39411e7120b7dde895d9c5fac069b17dbf; GTA adapter updated in Supabase. Four successful save requests and one persisted progress row observed at 8:07 PM EST. This verifies database saving, not every browser flow.
 - Development branch: gameplay-persistence-standard. Generation-aware host enforcement and reset polling commit cfd7a67721ce1660299e4fe314189d35cebb29eb; AGENTS.md and templates/game-with-autosave.html added. No deployment initiated.
 - Main PROJECT_CONTEXT.md documentation refreshed at bc258de199e6ab6aa124fc737b75c4ca39bb4e87.
@@ -407,3 +408,9 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 - Verification: read committed file back from `development`; inline JavaScript syntax passed; no duplicate HTML IDs; expected cloud-save hooks and selected-car snapshot field are present.
 - Browser/runtime tests were not available. Kenney cross-origin archive access, model rendering, controls, mobile layout, and selected-car cloud restore remain unverified. The uploaded kit is Kenney Car Kit 3.1 and includes a CC0 1.0 license.
 - No Supabase row/source, player save, other game, `main` branch, or deployment was changed. Next step: browser-preview this development copy and resolve any asset CORS/render issues before requesting permission for live application.
+
+
+## 2026-11-28 — Shared contributor tracking
+Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
+
+Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
