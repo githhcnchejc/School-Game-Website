@@ -750,3 +750,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Added holdings, property ownership/upgrades, and market prices to the existing cloud snapshot/restore data. Existing version-1 saves remain compatible; no database schema change was needed. Rental income is included in passive income, and stock/crypto/property values are included in net worth. No player save rows or balances were directly edited.
 - Verification: live source read back after update; embedded JavaScript syntax passed; mocked runtime verified 200 unique stocks, 25 unique crypto assets, and 300 unique properties; stock/crypto buy and sell paths passed; property purchase, upgrade, and rent-credit tick passed; cloud snapshot/restore preserved new holdings; old version-1 saves restored with defaults; purchased upgrade disappeared from the menu.
 - Limitation: no real browser/iPhone session was available, so final visual layout and live host autosave behavior still need a player-side check. Next: reload the live Clicker, open each new page, and verify that purchases persist after reload.
+
+
+## 2026-11-29 — Add quantity and price confirmation before market purchases
+
+- Contributor: Hunter (ChatGPT-assisted). Updated live Clicker source `public.games.id = clicker_mx111eko`.
+- Stock purchases now ask for the share quantity, calculate the current share price and total, and require explicit confirmation before cash or holdings change. Fractional shares are supported to six decimal places.
+- Cryptocurrency purchases now ask for coin quantity, display current per-coin price and total, and require confirmation. Fractional coin quantities are supported.
+- Real-estate purchases ask how many homes to buy. The home on the selected card is included first; any additional homes are selected from the least expensive remaining unowned listings. The confirmation lists the first eight properties and the full total before purchase.
+- All purchase flows validate positive quantities, available cash, and quantity limits. Cancelling the prompt or confirmation does not purchase anything. Existing selling, holdings, market prices, and cloud save fields are unchanged.
+- Verification: live source read back; embedded JavaScript syntax passed; mocked runtime test confirmed buying 2 AAPL shares for $500.84, 0.5 BTC for $46,714.50, and 2 homes for $123,000 after showing each quote and confirmation. Holdings and cash changed only after confirmations. No live browser/iPhone test was available.
