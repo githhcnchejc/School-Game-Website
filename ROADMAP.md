@@ -561,3 +561,16 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Preserve legacy marketplace IDs 0–9,999 and append new catalog IDs 10,000–19,999, keeping old saved inventory references intact.
 - [x] Verify catalog counts, unique names, banana prices, JavaScript syntax, and cloud persistence hooks.
 - [ ] Browser-test marketplace rendering, filters, trading, bulk sizes, old inventory, and save/reload. Phase 0 remains the first unfinished roadmap phase; this task does not close its release gate.
+
+
+## 2026-11-28 — Clicker Marketplace removed; Mechanic special job added
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live shared Supabase game `clicker_mx111eko`.
+- [x] Remove the Marketplace navigation item and page, 10,000-item generator, trade controls, market state/inventory code, and marketplace net-worth valuation.
+- [x] Add a separate Mechanic Garage page without changing the existing careers array or job indexes.
+- [x] Add three selectable illustrated vehicles (Toyota Camry, Ford F-150, Tesla Model 3) and a four-stage repair sequence.
+- [x] Pay 30% of current cash when the final repair step is completed; count the job in earned/worked stats.
+- [x] Persist active mechanic repair progress and completed-job count in the existing version-1 save snapshot; accept older saves that lack these fields.
+- [x] Verify live source readback, JavaScript syntax, absence of marketplace code, cloud hooks, and a $1,000 → $1,300 final-stage payout simulation.
+- [ ] Browser-test vehicle selection, repair-step interactions, payout at multiple balances, active-job reload, mobile layout, and cloud save/reload/force-save/reset. Phase 0 remains the first unfinished roadmap phase.
+- No player save rows or schema were modified; only the live Clicker game source was updated.
