@@ -549,3 +549,18 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: SQL readback confirms 792 generated entries and 792 distinct income tiers, $1/sec → $25 first base price, $1e30/sec → $2.5e31 top base price, and repeat prices of $25, $30, then $36 for the first business. Cloud load/save hooks remain present. No player save rows, schema, or other games changed.
 - Browser purchase/display and cloud save/reload tests remain pending.
 - Next: reload Clicker → Businesses and test an early purchase and its next-copy price without resetting player progress.
+
+
+## 2026-11-28 — Clicker global marketplace and bulk trading
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Added a dedicated Marketplace page and navigation item to Clicker.
+- Generated 10,000 unique entries from 10 categories, 10 base product families per category, and 100 variants per family. Product families include apples, bananas, iPhones, Tesla Model Y/Model 3 vehicles, electronics, furniture, home appliances, clothing, collectibles, tools, and sports equipment.
+- Added six rarity levels, item search, category/rarity filters, price/rarity/name sorting, pagination, and a separate inventory view.
+- Added estimated retail reference values and estimated worldwide quantities. Examples in the generated catalog total about 500 billion apples, 7 million Tesla Model Y vehicles, and 2.3 billion iPhones across their variants. Counts and prices are estimates, not exact live inventory figures.
+- Added bulk trade sizes of 1, 100, 1,000, 10,000, 100,000, and 1,000,000. Buying is capped by current cash and remaining stock; selling is capped by inventory. Buying reduces remaining stock and raises local demand; selling replenishes stock and eases demand. Sales pay 92% of the current market price.
+- Marketplace inventory and per-player market stock/demand are saved as fields in the existing version-1 Clicker cloud snapshot. Existing saves without marketplace fields remain valid. Owned inventory value is included in net worth.
+- The simulation is per player to avoid adding shared global market tables or allowing one player's trading to change every other player's market. No player save rows, database schema, other games, or GitHub game source were changed.
+- Verification: Supabase update returned the live Clicker row with source length 44,592 characters; subsequent read-back showed 44,603 characters. JavaScript syntax passed. Catalog runtime test returned 10,000 unique IDs and 10 categories; apple variant supply sums to 500,000,000,000, Tesla Model Y to 7,000,000, and bulk-size list is exact. Cloud snapshot/restore fields and net-worth inclusion verified.
+- Not tested: actual browser rendering, buy/sell clicks, live price movement, mobile layout, marketplace performance, or cloud save/reload in a browser.
+- Next: reload the live Clicker game and test 1/100/1,000/10,000/100,000/1,000,000 trades, affordability/stock caps, inventory value, and save/reload without resetting player data.
