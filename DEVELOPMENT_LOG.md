@@ -630,3 +630,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Testing: SQL read-back confirmed the 900px breakpoint, wrapping styles, all three balance elements, and compact cash rendering. No player save rows or schema were changed. Actual iPhone/browser visual retest remains pending until the page is reloaded by the user.
 - Blocker: no interactive browser/device session available to verify the rendered result directly.
 - Next step: reload the Clicker game and confirm the three cards fit; if needed, use a fresh screenshot for a final viewport-specific adjustment.
+
+
+## 2026-11-28 — Correct the remaining mobile balance overflow
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase live Clicker source (`public.games.id = clicker_mx111eko`).
+- The previous mobile CSS still contained `overflow:visible` on balance values, so long amounts could extend outside their cards despite the earlier compact formatter. Replaced that rule with a single-line, width-constrained value style and ellipsis; reduced label sizing and constrained labels as well. Kept the three balance cards in one horizontal row at the top.
+- Preserved money calculations, compact formatter, autosave/cloud persistence, and all player data. No save rows or schema changed.
+- Verification: live SQL read-back confirms the mobile `overflow:visible` rule is gone, both labels and values are constrained, and the three-column top row remains. Actual iPhone/browser visual test is still pending.
+- Blocker: no live browser session to inspect the rendered page.
+- Next: reload the game and visually check the top row; if any specific card still looks wrong, use a screenshot to make a viewport-specific adjustment.
