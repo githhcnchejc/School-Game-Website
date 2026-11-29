@@ -567,3 +567,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Upgrade cards now display the actual scaled effect. The existing four legacy upgrade effects and saved upgrade IDs remain compatible. No save schema, player save rows, or other game data changed.
 - Verification: live source read-back confirms the scaled power formula, effect aggregation, visible amount formatting, 90% discount cap, and legacy save compatibility. Browser UI, purchase, balance, and cloud-save regression tests remain pending.
 - Next: reload Clicker → Upgrades, inspect high-price effects, and test one purchase/save/reload without resetting player progress.
+
+
+## 2026-11-28 — Clicker adds 300 careers
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Added 300 new careers to the existing nine, for 309 total. New unlock prices span $500,000 to $1,000,000,000,000,000 (one quadrillion) on a geometric progression.
+- Generated 300 distinct career names across 30 industries and 10 roles. New career paychecks scale at 0.4% of unlock cost, from $2,000 at the entry end to $4,000,000,000,000 at the top end, before existing career/global upgrade multipliers.
+- Preserved the original nine career definitions and their array indices, so existing owned/equipped career IDs remain valid. Existing unlock handler, career rendering, and cloud snapshot/restore use the expanded jobs array; no save schema or player save rows were changed.
+- Verification: live source read-back confirms expanded array, price formula, career UI/unlock handler and restore validation hooks. Independent SQL calculation confirms 300 new entries, 300 unique names, $500,000 minimum, $1 quadrillion maximum, and paycheck range $2,000–$4 trillion. Source length 26,124 characters; source timestamp 2026-11-29 03:09:15 UTC.
+- Browser testing of rendering, unlocks, equip/work payouts, mobile layout and cloud save/reload remains pending. No player save rows or schema changed.
+- Next: reload Clicker → Careers and test a new career unlock and save/reload without resetting real player progress.
