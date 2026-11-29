@@ -551,3 +551,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Contributor: Hunter (ChatGPT-assisted). Target: live shared Supabase game `clicker_mx111eko`.
 - Note: worldwide quantities and retail values are labeled estimates; the market simulation is per player, not a shared global player-to-player market.
 - Next: reload Clicker → Marketplace and test purchases/sales without resetting real-player progress.
+
+
+### Clicker marketplace catalog redesign — 2026-11-28
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`; main documentation.
+- [x] Replace the repetitive visible catalog with 10,000 uniquely named listings split evenly across 2,500 cars, 2,500 food products, 2,500 furniture items, and 2,500 other goods.
+- [x] Use approximate U.S. retail price baselines; single banana $0.22 and a bunch of about six $3.
+- [x] Preserve legacy marketplace IDs 0–9,999 and append new catalog IDs 10,000–19,999, keeping old saved inventory references intact.
+- [x] Verify catalog counts, unique names, banana prices, JavaScript syntax, and cloud persistence hooks.
+- [ ] Browser-test marketplace rendering, filters, trading, bulk sizes, old inventory, and save/reload. Phase 0 remains the first unfinished roadmap phase; this task does not close its release gate.
