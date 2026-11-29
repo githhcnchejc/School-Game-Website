@@ -489,3 +489,14 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test list ordering, purchases, income, mobile layout, and cloud save/reload.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
 - Next: reload Businesses and test an early purchase and a high-tier card without resetting real-player progress.
+
+
+## 2026-11-28 — Clicker business payout and scale correction
+
+- [x] Extend generated-business price progression from $1 to $1 decillion (10^33, U.S. short scale).
+- [x] Increase generated-business base income to 1% of purchase price per second, with a $1/second minimum.
+- [x] Preserve the original eight business indices, generated-business indices, existing save format and player progress.
+- [x] Verify live source contains the decillion and updated payout formulas, removes the old formulas, and retains cloud load/save hooks.
+- [ ] Browser-test first-business payout, purchases, higher-tier passive income, mobile layout and cloud save/reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`; no player saves or schema modified.
+- Next: reload Businesses and verify the first business pays at least $1/second.
