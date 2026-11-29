@@ -601,3 +601,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
 - Fixed the previously reported top-card overflow by compact-formatting the Cash Balance, Net Worth, and Passive Income values and constraining the value text inside each card. The three cards remain in one top row.
 - Database read-back and standalone formatter tests passed; actual browser/iPhone rendering remains pending. No player saves or schema changed.
+
+
+## 2026-11-28 — Clicker mobile balance-card layout correction
+- Contributor: Hunter (ChatGPT-assisted).
+- Target: shared Supabase live Clicker source (`public.games.id = clicker_mx111eko`).
+- Screenshot diagnosis: the game was still using its desktop two-column layout at the iPhone's embedded viewport width because the responsive breakpoint was only 650px; this left the balance cards squeezed into a narrow right-hand column. The card labels were forced onto one line and clipped.
+- Change: raised the responsive breakpoint to 900px so the sidebar becomes a horizontal navigation row on this viewport; balance labels and values can wrap instead of being cut off. Existing compact balance formatting and game/save logic were preserved.
+- Testing: SQL read-back confirmed the 900px breakpoint, wrapping styles, all three balance elements, and compact cash rendering. No player save rows or schema were changed. Actual iPhone/browser visual retest remains pending until the page is reloaded by the user.
+- Blocker: no interactive browser/device session available to verify the rendered result directly.
+- Next step: reload the Clicker game and confirm the three cards fit; if needed, use a fresh screenshot for a final viewport-specific adjustment.
