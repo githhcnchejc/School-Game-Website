@@ -621,3 +621,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: live SQL read-back confirms the mobile `overflow:visible` rule is gone, both labels and values are constrained, and the three-column top row remains. Actual iPhone/browser visual test is still pending.
 - Blocker: no live browser session to inspect the rendered page.
 - Next: reload the game and visually check the top row; if any specific card still looks wrong, use a screenshot to make a viewport-specific adjustment.
+
+
+## 2026-11-28 — Fix Clicker embedded mobile viewport layout
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live Supabase Clicker game `clicker_mx111eko`.
+- User screenshot showed the game still rendering the desktop two-column sidebar/main layout inside the DevHub player, leaving the dashboard compressed to the right and all three balance cards too narrow. The previous 900px media breakpoint was not activating in the embedded iPhone view.
+- Raised the responsive breakpoint to 1200px so the game switches to its single-column page layout and horizontal navigation in the embedded viewport. Preserved the three balance cards in a single horizontal row at the top, with constrained card text.
+- Preserved game logic, balance values, and cloud autosave. No player save rows, schema, or other games changed.
+- Verification: live SQL read-back confirms the 1200px breakpoint exists, the old 900px breakpoint is absent, and the responsive single-column layout is present. Actual iPhone visual retest remains unverified.
+- Next: reload the Clicker page on the iPhone and confirm the sidebar is horizontal and the dashboard uses the full available width.
