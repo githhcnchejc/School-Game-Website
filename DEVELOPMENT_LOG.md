@@ -458,3 +458,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Left all nine existing careers in their original positions, preserving saved owned/equipped job indices. Existing unlock, equip, render, snapshot and restore code continues to reference the expanded `jobs` array; no cloud-save schema change.
 - Verification: source read-back confirms starter + generated catalog and existing unlock/render/restore hooks. Independent SQL calculation returned 300 new careers, 300 unique names, $500,000 minimum unlock, $1,000,000,000,000,000 maximum, and $2,000–$4,000,000,000,000 paycheck range. Browser rendering, unlock/equip, payout and cloud-save regression not run. No player save rows/schema modified.
 - Next: browser-test the Careers page, new unlock and work payout, then verify save/reload.
+
+
+## 2026-11-28 — Clicker career price/payout ordering fix
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Career cards now render in ascending unlock-price order (payout as secondary sort) without changing their underlying array indices, so existing owned/equipped job IDs remain valid.
+- All paid jobs now use a consistent payout formula of 0.4% of unlock cost, rounded; the free starter career remains $288. This corrects mismatched payout progression between the original starter jobs and the 300 generated jobs.
+- Verification: source read-back confirms sort and payout formula; SQL sample confirms payouts do not decrease as prices rise. Browser display, unlock/equip, and cloud-save regression not tested. No player saves or schema modified.
+- Next: visually verify career order and test an unlock/equip/save/reload in browser.
