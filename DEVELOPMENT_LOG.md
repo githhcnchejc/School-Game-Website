@@ -538,3 +538,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Preserved the original eight businesses, all 792 generated-business indices, save format, and player progress. No player save rows, schema, or other games changed.
 - Verification: SQL update/readback confirmed the linked price formula, requested payout tiers, updated $1,000–$1 decillion page description, and source length 29,318 characters. Browser purchase/payout display and cloud save/reload tests remain pending.
 - Next: reload Clicker → Businesses and check the first generated cards and a later-tier purchase. Do not reset player progress.
+
+
+## 2026-11-28 — Clicker business pricing linked to 25× income
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Set every business's base price to 25 times its base income per second. This applies to the original eight businesses and all 792 generated businesses; income values, catalog order, and save indices remain unchanged.
+- Kept the existing 1.2× repeat-purchase formula, so each additional copy costs 20% more than the prior copy. Existing business discounts and income upgrades remain active.
+- Updated the Businesses page description to show the new $25–$25 nonillion base-price range.
+- Verification: SQL readback confirms 792 generated entries and 792 distinct income tiers, $1/sec → $25 first base price, $1e30/sec → $2.5e31 top base price, and repeat prices of $25, $30, then $36 for the first business. Cloud load/save hooks remain present. No player save rows, schema, or other games changed.
+- Browser purchase/display and cloud save/reload tests remain pending.
+- Next: reload Clicker → Businesses and test an early purchase and its next-copy price without resetting player progress.
