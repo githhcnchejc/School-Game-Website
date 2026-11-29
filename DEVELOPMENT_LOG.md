@@ -695,3 +695,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - No player save rows, schema, game calculations outside career progression, business/investment systems, or autosave bridge were modified.
 - Blocker: no connected live browser session to confirm the iPhone page and actual account's cloud response.
 - Next: user should fully reload Clicker; verify that their own saved balance is restored, the Upgrade Job button appears, and Work Job increases cash. If cloud loading still fails, inspect the parent DevHub message bridge and request/response logs next.
+
+
+## 2026-11-29 — Sequential 15-purchase progression for all 800 businesses
+
+- Contributor: Hunter (ChatGPT-assisted). Target: approved live Supabase Clicker source `public.games.id = clicker_mx111eko`.
+- Replaced the Businesses tab's 800-card list with a single active business card. The businesses follow their existing configured array order, beginning with Lemonade Stand. The player can purchase the current business until its owned count reaches 15; then it disappears from the purchase list and the next business becomes available. The purchase handler rejects attempts to buy a non-current business or exceed 15 for the current business.
+- Shows current business position out of 800, owned count out of 15, completed-business count, 15-step progress indicator, current per-unit passive income, and next purchase price. After all 800 businesses reach 15, the tab shows a completion message.
+- Preserved existing configured business names, base costs, income, escalating 1.2x purchase cost formula, business multipliers, passive income calculation, net worth calculation, and existing `businessCounts` save array. Existing counts were not reset or rewritten; businesses with 15 or more existing purchases are treated as completed and retain their passive income.
+- Updated Businesses tab description to explain the 15-purchase unlock rule. No player save rows, schema, career logic, investment logic, or cloud save/load code modified.
+- Verification: fetched live source after update; full JavaScript syntax check passed. Extracted business definitions and confirmed exactly 800 businesses. Simulated all 12,000 purchases in sequence: each business became current only after the prior one reached 15, and the progression completed all 800. Renderer simulation confirmed exactly one business card is shown initially (Lemonade Stand, 0/15) and purchase button disables when cash is insufficient. No actual iPhone browser interaction test available.
+- Next: reload the live Clicker game and open Businesses to confirm the first unfinished business and existing owned counts display correctly.
