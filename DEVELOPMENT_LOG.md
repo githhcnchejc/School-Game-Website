@@ -467,3 +467,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - All paid jobs now use a consistent payout formula of 0.4% of unlock cost, rounded; the free starter career remains $288. This corrects mismatched payout progression between the original starter jobs and the 300 generated jobs.
 - Verification: source read-back confirms sort and payout formula; SQL sample confirms payouts do not decrease as prices rise. Browser display, unlock/equip, and cloud-save regression not tested. No player saves or schema modified.
 - Next: visually verify career order and test an unlock/equip/save/reload in browser.
+
+
+## 2026-11-28 — Clicker per-career payout upgrades
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Added repeatable payout upgrades for each unlocked career. Every level increases that career's base paycheck by 10%; the equipped career's display and Work Job calculation both use the upgraded payout.
+- Upgrade level 1 costs 25% of the career's original unlock price. Each following level costs 1.18 times the previous level. The free Burger Flipper uses a $1,000 minimum first-upgrade cost.
+- Added `jobUpgrades` to default state and cloud snapshot/restore. Missing values in older saves safely restore as zero; existing career indices and other save fields remain unchanged.
+- Verification: read back live source and confirmed price/payout formulas, purchase button, equipped payout display, actual work payout, and snapshot/restore hooks. JavaScript syntax compilation passed. Example: a $1,000,000 career costs $250,000 then $295,000; three levels yield +30% base pay. No player save rows or schema were changed.
+- Browser UI, purchase, actual payout, and cloud persistence after reload remain untested.
+- Next: reload Clicker, buy an upgrade for an owned career, use Work Job, and confirm the upgrade persists after reload.
