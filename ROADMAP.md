@@ -534,3 +534,20 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test early and high-tier cards, repeat-purchase pricing, income, and cloud save/reload. No player save rows or schema were modified.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
 - Next: reload Businesses and verify a purchase plus the increased next-copy price without resetting player progress.
+
+
+## 2026-11-28 — Clicker marketplace expansion
+
+- [x] Add a separate Marketplace navigation tab and page; preserve all existing game pages and IDs.
+- [x] Generate 10,000 unique catalog entries across 10 real-world product categories.
+- [x] Add rarity tiers, search, category/rarity filters, sorting, pagination, and inventory view.
+- [x] Add estimated real-world unit prices and estimated worldwide quantities for products, including apples, iPhones, and Tesla models.
+- [x] Add bulk purchase/sale quantities: 1, 100, 1,000, 10,000, 100,000, and 1,000,000; cap purchases by available stock/cash and sales by owned quantity.
+- [x] Make purchases reduce remaining market stock and move per-player prices through supply/demand; credit sale proceeds to cash.
+- [x] Persist marketplace inventory and market state through the existing version-1 cloud save format; preserve backward compatibility and include inventory value in net worth.
+- [x] Update live Clicker source in shared Supabase. No player saves or schema changed.
+- [x] Verify JavaScript syntax, exactly 10,000 unique generated items, 10 categories, example global quantity totals, bulk sizes, and save/restore integration.
+- [ ] Browser-test marketplace UI, all bulk sizes, buy/sell limits, price changes, mobile layout, and cloud save/reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: live shared Supabase game `clicker_mx111eko`.
+- Note: worldwide quantities and retail values are labeled estimates; the market simulation is per player, not a shared global player-to-player market.
+- Next: reload Clicker → Marketplace and test purchases/sales without resetting real-player progress.
