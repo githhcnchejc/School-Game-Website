@@ -643,3 +643,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: SQL read-back confirmed 792 generated entries, 777 distinct rounded price points, exact $1 and $1e33 price endpoints, $1/second first payout, $1e31/second top payout, updated page text, and retained cloud load/save hooks. No player save rows, schema, or other games were changed.
 - Browser purchase, progression, display, and cloud save/reload tests remain pending.
 - Next: reload Clicker → Businesses and verify 800 total entries, the new price spacing, and purchases without resetting player progress.
+
+
+## Latest Clicker business progression repair — 2026-11-28
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game clicker_mx111eko.
+- Corrected a mismatch where generated business prices were based on one curve and payouts on another, so a very cheap business could pay far too much.
+- The first ten generated payouts are $1, $10, $30, $60, $100, $150, $250, $400, $600, and $1,000 per second. Later payouts rise geometrically to $1e30/second.
+- Generated purchase price is now payout × 1,000: $1,000 for the first $1/sec business through $1e33 ($1 decillion) for the top $1e30/sec business. Existing repeat-purchase multiplier, upgrade bonuses, original eight businesses, indices, save format, and player progress are preserved.
+- SQL readback verified the formula, payout tier list, and page description. Browser UI/purchase and cloud save/reload testing remain pending. No player save rows or schema changed.
+- Next: reload Clicker → Businesses and verify the displayed early-tier prices and payouts, then test one purchase without resetting player progress.
