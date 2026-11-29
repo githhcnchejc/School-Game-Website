@@ -538,3 +538,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Updated only the Clicker game's `games.code` source. Investment returns, business income, game ID, cloud-save adapter and player progress were not changed. No save rows were modified or reset.
 - Verification: read back the live source and confirmed all nine new career definitions; checked that representative old payout/cost pairs were absent; database returned the updated source timestamp and 23,350-character source. Browser gameplay and autosave regression were not run.
 - Next: reload Clicker and verify the career cards, unlock requirements and job payouts in-browser; then test autosave without resetting any real player data.
+
+
+## 2026-11-28 — Clicker Investments layout
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project, game `clicker_mx111eko`.
+- Moved the **Invest Cash** card (amount field, Invest Money, Invest Maximum, Withdraw All, and no-offline-earnings note) above the investment summary cards for easier access on mobile.
+- Kept the existing investment summary values, calculations, actions, game ID, and player progress format unchanged.
+- Verification: live source read-back confirms the Invest Cash heading occurs before Invested Principal, Total Profit Earned, and Current Return Rate. Browser/mobile visual and cloud-save regression tests remain pending.
+- No player save rows or database schema were changed. Next: reload Clicker on mobile and verify the new order and investment actions.
