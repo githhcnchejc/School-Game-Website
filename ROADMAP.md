@@ -467,3 +467,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test displayed return, investment earnings, and cloud save/reload. No player save rows or schema were modified.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
 - Next: reload Clicker and verify the 3% return in-game.
+
+
+## 2026-11-28 — Clarify continuous investment payouts
+
+- [x] Keep investment earnings accruing in tiny increments on the existing approximately 1 ms game tick; no 30-second lump-sum payout.
+- [x] Clarify dashboard text: 3% per 30-second rate period, paid continuously.
+- [x] Verify the live source retains `setInterval(gameTick,1)` and both labels are updated. No player save rows or schema changed.
+- [ ] Browser-test visible balance increments and earnings. Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source.
+- Next: reload Clicker and watch the invested balance accrue continuously.
