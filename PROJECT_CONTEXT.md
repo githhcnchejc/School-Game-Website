@@ -653,3 +653,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Generated purchase price is now payout × 1,000: $1,000 for the first $1/sec business through $1e33 ($1 decillion) for the top $1e30/sec business. Existing repeat-purchase multiplier, upgrade bonuses, original eight businesses, indices, save format, and player progress are preserved.
 - SQL readback verified the formula, payout tier list, and page description. Browser UI/purchase and cloud save/reload testing remain pending. No player save rows or schema changed.
 - Next: reload Clicker → Businesses and verify the displayed early-tier prices and payouts, then test one purchase without resetting player progress.
+
+
+## 2026-11-28 — Clicker business pricing set to 25× income
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Linked every business's base purchase price to 25 times its base income per second, including the original eight and all 792 generated entries. Kept all business incomes and array indices unchanged.
+- Preserved the existing 1.2× repeat-purchase multiplier: each additional copy of the same business costs 20% more than the previous one. Existing purchase discounts and business/global income upgrades remain active.
+- Updated the Businesses page price-range description. Generated catalog now ranges from $25 for $1/sec to $25 nonillion for $1e30/sec.
+- SQL verification: 792 generated entries and 792 distinct income tiers; first base price $25; top base price $2.5e31; first repeat prices $30 and $36; cloud load/save hooks preserved. No player save rows, schema, or other games changed.
+- Browser display, purchase, and cloud save/reload tests remain pending.
+- Next: reload Clicker → Businesses and test an early business purchase and its next-copy price without resetting player progress.
