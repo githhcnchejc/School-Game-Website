@@ -434,3 +434,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test careers list, unlock, equip, work payout, mobile layout, autosave and reload persistence.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
 - Next: reload Clicker and test a new career purchase and save/reload.
+
+
+## 2026-11-28 — Clicker career progression ordering fix
+
+- [x] Sort career cards by ascending unlock price, then payout, without changing career array indices.
+- [x] Normalize paid career payouts to 0.4% of unlock cost; preserve the free starter payout at $288.
+- [x] Verify source hooks and sample non-decreasing payout progression with SQL read-back.
+- [ ] Browser-test card order, unlock/equip, payout and cloud save/reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
+- Next: reload Clicker and visually verify the career list.
