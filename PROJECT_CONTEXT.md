@@ -775,3 +775,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live SQL read-back confirms there are no remaining literal backslash-n sequences in the Clicker style block and confirms the 1200px media rule plus horizontal sidebar/single-column declarations are present. No interactive iPhone browser test is available, so visual success is not yet confirmed.
 - Blocker: must be visually checked in the embedded iPhone player after reloading the game.
 - Next step: reload Clicker and verify the sidebar becomes horizontal and the dashboard uses the full width.
+
+
+## 2026-11-29 — Replace the Careers list with dashboard career progression
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase live Clicker source (`public.games.id = clicker_mx111eko`).
+- Removed the Careers navigation tab, the separate Careers page/list of 309 jobs, and the Browse Careers shortcut. Added a Career Progression card directly beside the Work Job card on the dashboard.
+- Progression now offers up to 10 upgrades for the currently equipped job. Each upgrade raises that job's paycheck by 10%; the existing upgrade price formula is preserved: 25% of the job's base unlock price (minimum $1,000), increasing by 18% per upgrade. After level 10, the panel offers the next unowned career at its existing configured unlock price; buying it equips that career. Career unlocks are sequential after the currently equipped career. Existing job ownership and upgrade records are preserved.
+- Added a 10-step progress display and a hard cap preventing an 11th upgrade. Existing work payouts, investments, businesses, autosave, and cloud save format are unchanged. No player save rows or schema changed.
+- Verification: live SQL read-back confirms the Careers nav/list and Browse Careers button are absent; dashboard progression panel, render refresh, next-career gating, 10-upgrade limit, +10% payout formula, and existing 1.18x upgrade price progression are present. No browser interaction test was available.
+- Blocker: actual visual layout and click-through progression still need in-game testing.
+- Next: open Clicker, test 10 upgrades, then purchase the next career and confirm progress autosaves.
