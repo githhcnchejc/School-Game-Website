@@ -444,3 +444,16 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test card order, unlock/equip, payout and cloud save/reload.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
 - Next: reload Clicker and visually verify the career list.
+
+
+## 2026-11-28 — Clicker per-career payout upgrades
+
+- [x] Add repeatable upgrades to each unlocked career.
+- [x] Set the first upgrade price to 25% of the career's original unlock price; compound each subsequent price by 18%.
+- [x] Increase that career's base paycheck by 10% per upgrade level and apply it to the displayed and actual work payout.
+- [x] Persist per-career upgrade levels through the existing cloud snapshot/restore format while keeping older saves compatible.
+- [x] Verify live source formulas, UI hooks, paycheck use, save/restore hooks and JavaScript syntax.
+- [ ] Browser-test buying upgrades, work payouts, and cloud save/reload. No player save rows or schema were modified.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Note: the free Burger Flipper uses a $1,000 minimum first-upgrade price because 25% of its $0 unlock price would otherwise be free.
+- Next: reload Clicker and test an upgrade on an owned career.
