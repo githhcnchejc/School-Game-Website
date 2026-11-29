@@ -380,3 +380,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Cleared Monster Tale's previously written GitHub Pages image URL because the static-file approach was not wanted; its image field is blank until an administrator uploads the cover through the editor. Removed the temporary static asset from the repository. No game source or player save data changed.
 - Frontend commit: f6620e5a74eef10cefa3714ba304fca6679396e1. Temporary asset cleanup commit: 1f3cb63d9839c9c05d94681950c71d1b461dd43f. Storage policy migration commit: 6a806b60f23b49b3633c6d27cc3de279502379ef.
 - Validation: both executable inline JavaScript blocks pass V8 syntax compilation; no duplicate HTML IDs; verified the Storage bucket settings and resulting admin-only policy; verified Monster Tale image_url is blank and the temporary asset reference is absent. Real browser upload and visual rendering have not yet been tested.
+
+
+## 2026-11-28 — Clicker career balance adjustment
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project, game `clicker_mx111eko`.
+- [x] Reduce all career payouts to 20% of their previous values.
+- [x] Increase paid career unlock prices by 150% (2.5x); keep the starter career free.
+- [x] Verify the updated career definitions by reading back the live game source and confirming old representative values are absent.
+- [ ] Browser-test career cards, payout amounts, unlock thresholds and cloud-save regression. No player data was reset or modified.
+- Next: reload Clicker and perform the browser checks without using real-player resets.
