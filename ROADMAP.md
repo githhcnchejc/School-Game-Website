@@ -523,3 +523,14 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test early and later business cards, purchase price, passive income, and cloud save/reload.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game clicker_mx111eko.
 - Next: reload Businesses and verify the tier progression without resetting player progress.
+
+
+## 2026-11-28 — Clicker business prices linked to income
+
+- [x] Set every business's base purchase price to 25× its base income per second, including all eight original and 792 generated businesses.
+- [x] Keep income tiers and business indices unchanged; preserve existing save compatibility.
+- [x] Retain 1.2× repeat-purchase pricing (20% increase for each additional copy) and existing upgrade/discount multipliers.
+- [x] Update the Businesses page price-range description and verify formulas/endpoints by SQL readback.
+- [ ] Browser-test early and high-tier cards, repeat-purchase pricing, income, and cloud save/reload. No player save rows or schema were modified.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Next: reload Businesses and verify a purchase plus the increased next-copy price without resetting player progress.
