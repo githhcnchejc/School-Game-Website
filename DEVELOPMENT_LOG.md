@@ -448,3 +448,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Upgrade descriptions show each item's actual scaled effect. Existing four legacy upgrade flags/effects and cloud save IDs remain supported.
 - Verification: live source read-back confirms scaled catalog power, effect summation, updated descriptions, discount cap, and legacy save compatibility. Browser rendering, purchase/effect checks, economic balance, and cloud persistence regression not run. No player save rows or schema changed.
 - Next: browser-test the $1M+ upgrades and verify purchase persistence after reload.
+
+
+## 2026-11-28 — Clicker 300-career expansion
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Added 300 new career entries (309 total) with unlock prices geometrically distributed from $500,000 to $1 quadrillion.
+- Created 300 unique names from 30 industry groups × 10 professional roles. Each new career pays 0.4% of its unlock price per work click: $2,000–$4 trillion before career/global bonuses.
+- Left all nine existing careers in their original positions, preserving saved owned/equipped job indices. Existing unlock, equip, render, snapshot and restore code continues to reference the expanded `jobs` array; no cloud-save schema change.
+- Verification: source read-back confirms starter + generated catalog and existing unlock/render/restore hooks. Independent SQL calculation returned 300 new careers, 300 unique names, $500,000 minimum unlock, $1,000,000,000,000,000 maximum, and $2,000–$4,000,000,000,000 paycheck range. Browser rendering, unlock/equip, payout and cloud-save regression not run. No player save rows/schema modified.
+- Next: browser-test the Careers page, new unlock and work payout, then verify save/reload.
