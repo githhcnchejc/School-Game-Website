@@ -574,3 +574,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Verify live source readback, JavaScript syntax, absence of marketplace code, cloud hooks, and a $1,000 → $1,300 final-stage payout simulation.
 - [ ] Browser-test vehicle selection, repair-step interactions, payout at multiple balances, active-job reload, mobile layout, and cloud save/reload/force-save/reset. Phase 0 remains the first unfinished roadmap phase.
 - No player save rows or schema were modified; only the live Clicker game source was updated.
+
+
+## 2026-11-28 — Clicker top balance display repair
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Fixed the Cash Balance, Net Worth, and Passive Income summary cards: values stay on one line, use tabular numerals, and no longer split digits vertically. On narrow/mobile screens the three summary cards stack full-width with the label and complete value on one row.
+- Preserved the existing cash, passive-income, and net-worth calculations and all game/save logic. No player save rows, schema, or other games were changed.
+- Verification: live source read back; the executable inline JavaScript block parsed successfully; read-back checks confirmed all three original value renderers remain and the responsive no-wrap layout is present.
+- Not tested: actual browser rendering on iPhone/desktop. Reload Clicker and confirm the three summary values display correctly at mobile width.
+- Next: browser-check the balance cards on mobile and desktop; adjust only if a real device still clips the values.
