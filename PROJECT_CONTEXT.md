@@ -557,3 +557,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Preserved compatibility with the four previously existing upgrade flags so older player saves retain their existing effects. Existing career/business/investment progress and cloud-save format remain intact; new purchases use the existing upgrades object and save adapter.
 - Verification: source read-back confirms generated 300-upgrade catalog and effect hooks; SQL independently calculated exactly 300 entries, minimum $15,000, maximum $1,000,000,000,000, and 60 in each category. Confirmed old upgrade save IDs are retained in cloud restore logic and old job payout logic is replaced.
 - Browser testing, actual purchase testing, visual review, and cloud-save regression remain pending. No player save rows or schema were changed. Next: reload Clicker → Upgrades and test buying a low-cost upgrade, reload, and confirm it remains owned.
+
+
+## 2026-11-28 — Clicker upgrade strength rebalance
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase, game `clicker_mx111eko`.
+- Increased the effect strength of the 300-upgrade catalog based on each upgrade's position on the $15,000–$1 trillion price curve. Power now scales as `1 + (index / 30)^2`, so upgrades in the $1M–$1T range become substantially stronger rather than remaining flat bonuses.
+- Career and business upgrades now grant a scaled percentage bonus; investment upgrades add a scaled percentage-point return bonus per 30 seconds; global upgrades grant a scaled all-income bonus; business discounts scale upward with a 90% maximum discount.
+- Upgrade cards now display the actual scaled effect. The existing four legacy upgrade effects and saved upgrade IDs remain compatible. No save schema, player save rows, or other game data changed.
+- Verification: live source read-back confirms the scaled power formula, effect aggregation, visible amount formatting, 90% discount cap, and legacy save compatibility. Browser UI, purchase, balance, and cloud-save regression tests remain pending.
+- Next: reload Clicker → Upgrades, inspect high-price effects, and test one purchase/save/reload without resetting player progress.
