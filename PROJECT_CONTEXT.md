@@ -597,3 +597,11 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Added per-career upgrade levels to the existing cloud snapshot/restore payload and default game state. Older saves without this field load with zero job upgrades; existing career indices and all player progress remain compatible.
 - Verification: live source read-back confirms pricing, +10% payout, purchase UI, equipped display, actual paycheck calculation, and save/restore support. JavaScript syntax compilation passed. Example: a $1,000,000 career costs $250,000 for level 1 and $295,000 for level 2; level 3 produces +30% base pay. No player save rows or schema were changed.
 - Browser purchase, UI, and cloud save/reload tests remain pending. Next: reload Clicker, upgrade an owned career, work it, then reload and confirm its upgrade level persists.
+
+
+## 2026-11-28 — Clicker investment return rate
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Increased the base investment return from 1% to 3% every 30 seconds. The existing Strategy legacy upgrade remains a 50% bonus over base, so it now gives 4.5%; purchased investment upgrades continue to add their existing percentage-point bonuses.
+- Verified the live source contains the new rate formula and no longer contains the old 1% formula. No player save rows or schema were changed. Browser investment tick and cloud-save regression remain untested.
+- Next: reload Clicker and verify the displayed rate and investment earnings.
