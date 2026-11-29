@@ -410,3 +410,15 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Browser-test upgrade display, purchase/effect calculations, mobile layout, cloud autosave, and persistence after reload.
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
 - Next: reload Clicker and verify the upgrade page and a test purchase.
+
+
+## 2026-11-28 — Clicker high-tier upgrade strength
+
+- [x] Scale upgrade power with its position on the existing price curve so $1M–$1T upgrades provide substantially larger effects.
+- [x] Make upgrade descriptions show the actual scaled bonus for each purchase.
+- [x] Apply scaled effects to careers, businesses, investment returns, global income, and business discounts; cap discounts at 90%.
+- [x] Preserve legacy upgrade IDs/effects and existing save structure.
+- [x] Verify updated effect formulas and legacy save compatibility in the live source.
+- [ ] Browser-test high-tier cards, actual purchases, effect calculations, mobile rendering, and cloud save/reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
+- Next: reload Clicker and test high-tier upgrades in-browser.
