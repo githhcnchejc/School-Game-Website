@@ -741,3 +741,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Real-estate purchases ask how many homes to buy. The home on the selected card is included first; any additional homes are selected from the least expensive remaining unowned listings. The confirmation lists the first eight properties and the full total before purchase.
 - All purchase flows validate positive quantities, available cash, and quantity limits. Cancelling the prompt or confirmation does not purchase anything. Existing selling, holdings, market prices, and cloud save fields are unchanged.
 - Verification: live source read back; embedded JavaScript syntax passed; mocked runtime test confirmed buying 2 AAPL shares for $500.84, 0.5 BTC for $46,714.50, and 2 homes for $123,000 after showing each quote and confirmation. Holdings and cash changed only after confirmations. No live browser/iPhone test was available.
+
+
+## Live Clicker update — 2026-11-29
+
+- [x] Remove Stocks and Cryptocurrency from the live Clicker game while retaining Investments and Real Estate.
+- [x] Convert legacy stock/crypto holdings to cash once at their last saved simulated prices when older saves load; preserve other saved progress and cloud autosave.
+- [x] Validate embedded JavaScript syntax and confirm removed market UI/functions are absent. Browser testing remains outstanding.
