@@ -578,3 +578,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live source read-back confirms expanded array, price formula, career UI/unlock handler and restore validation hooks. Independent SQL calculation confirms 300 new entries, 300 unique names, $500,000 minimum, $1 quadrillion maximum, and paycheck range $2,000–$4 trillion. Source length 26,124 characters; source timestamp 2026-11-29 03:09:15 UTC.
 - Browser testing of rendering, unlocks, equip/work payouts, mobile layout and cloud save/reload remains pending. No player save rows or schema changed.
 - Next: reload Clicker → Careers and test a new career unlock and save/reload without resetting real player progress.
+
+
+## 2026-11-28 — Clicker career ordering correction
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase, game `clicker_mx111eko`.
+- Corrected the Careers display to sort by ascending unlock cost, then ascending payout, while retaining each original jobs-array index in button handlers. This preserves existing owned/equipped career save indices.
+- Unified all paid career payouts to 0.4% of unlock cost (rounded), while keeping the free starter career's $288 payout. This makes pay increase in step with career unlock price rather than the old nine starter payouts disrupting the expanded career progression.
+- Verification: live source read-back confirms the payout normalization, sorted display, and existing unlock/equip handlers. SQL sample check confirms payout is non-decreasing as cost rises. Browser testing and real in-game save/equip regression remain pending. No player save rows or schema changed.
+- Next: reload Clicker → Careers and confirm both cost and payout rise from top to bottom; test unlock/equip and save/reload.
