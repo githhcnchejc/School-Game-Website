@@ -760,3 +760,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Real-estate purchases ask how many homes to buy. The home on the selected card is included first; any additional homes are selected from the least expensive remaining unowned listings. The confirmation lists the first eight properties and the full total before purchase.
 - All purchase flows validate positive quantities, available cash, and quantity limits. Cancelling the prompt or confirmation does not purchase anything. Existing selling, holdings, market prices, and cloud save fields are unchanged.
 - Verification: live source read back; embedded JavaScript syntax passed; mocked runtime test confirmed buying 2 AAPL shares for $500.84, 0.5 BTC for $46,714.50, and 2 homes for $123,000 after showing each quote and confirmation. Holdings and cash changed only after confirmations. No live browser/iPhone test was available.
+
+
+## 2026-11-29 — Removed Stocks and Cryptocurrency from Live Clicker
+
+- Updated live `public.games` row `clicker_mx111eko` in Supabase; code length is now 49,179 characters.
+- Removed Stocks and Cryptocurrency navigation, pages, catalogs, trading handlers, simulated price movement, and portfolio-value calculations.
+- Preserved Investments, Real Estate, 300-property ownership/upgrades/rental income, businesses, careers, mechanic progress, and the cloud save/load system.
+- Added one-time backward-compatible liquidation of any legacy stock/crypto holdings into cash using their last saved simulated prices. New snapshots omit the removed market fields and mark the conversion complete to prevent repeat crediting.
+- Validation: embedded JavaScript syntax passed; static removal/preservation checks passed; legacy liquidation arithmetic test passed ($5,000 cash + 2 AAPL shares at $250.42 + 0.5 BTC at $93,429 = $52,215.34). No player save rows were directly edited. No live browser test was available.
