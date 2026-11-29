@@ -842,3 +842,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Updated career progress/stat counting to the active 250. Mechanic Garage is now locked until all 250 active careers are unlocked, matching the earlier requested unlock condition; both starting and completing a repair job enforce the gate.
 - No player save rows or balances were edited. Read-only verification found the same three existing save rows. Full live script syntax compilation passed; extracted career data confirmed 250 active careers, 241 generated active careers, increasing prices, preserved 59 legacy slots, and the mechanic gate. No live browser/iPhone test was available.
 - Next: reload Clicker and confirm the career progression ends at career 250 and the Mechanic Garage displays its 250-career unlock requirement.
+
+
+## 2026-11-29 — Fix Clicker business price reset after starter businesses
+
+- Contributor: Hunter (ChatGPT-assisted). Updated live Clicker source `public.games.id = clicker_mx111eko`.
+- Root cause: generated businesses used a small hard-coded `incomeSteps` array beginning at $1, then fell back to a separately scaled formula. This caused generated business prices to drop sharply below the final starter business.
+- Replaced the generated business income/price progression with one smooth exponential curve across all 792 generated businesses. The first generated business now costs $5.6 billion (12% above the final starter business at $5 billion); generated business prices increase strictly through the final business. The final generated income endpoint remains $1e30, with purchase price calculated consistently as 25x income.
+- Preserved all 800 business names/order, the existing 15-purchases-per-business progression and 1.2x repeat-purchase scaling, and all player save data. No player save rows or balances were modified.
+- Verification: complete live script syntax passed; extracted all 800 business definitions and confirmed strictly increasing base prices from the final starter through the final generated business. No live browser test was available.
+- Next: reload Clicker and confirm the business purchase price no longer resets after the starter businesses.
