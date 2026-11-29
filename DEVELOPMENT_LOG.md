@@ -487,3 +487,11 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: SQL read-back confirms the new formula is present and the former 1% formula is absent. No player save rows, database schema, or other games were changed.
 - Not tested: browser display, real investment tick earnings, and cloud save/reload regression.
 - Next: reload Clicker and verify the 3% return and earnings in-game.
+
+
+## 2026-11-28 — Clicker continuous investment payout clarification
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Clarified the investment mechanic: the 3% rate is accrued as tiny increments on the existing approximately 1 ms game tick, rather than paid as a single lump sum every 30 seconds. The 30-second period is the rate reference window. Updated both initial and live dashboard wording to say payouts are continuous.
+- Verification: SQL read-back confirms the 1 ms game tick remains enabled and both dashboard labels were updated. No player save rows or schema changed. Browser timing/visual verification remains pending.
+- Next: reload Clicker and verify the cash balance rises continuously while invested funds remain.
