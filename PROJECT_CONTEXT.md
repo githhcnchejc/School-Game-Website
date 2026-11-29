@@ -765,3 +765,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Preserved game logic, balance values, and cloud autosave. No player save rows, schema, or other games changed.
 - Verification: live SQL read-back confirms the 1200px breakpoint exists, the old 900px breakpoint is absent, and the responsive single-column layout is present. Actual iPhone visual retest remains unverified.
 - Next: reload the Clicker page on the iPhone and confirm the sidebar is horizontal and the dashboard uses the full available width.
+
+
+## 2026-11-29 — Repair malformed Clicker mobile stylesheet
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase live Clicker source (`public.games.id = clicker_mx111eko`).
+- Investigation of the user's iPhone screenshot showed the desktop sidebar was still active. The actual cause was literal backslash-n escape text inside the embedded `<style>` block around the media-query rules, making the responsive CSS malformed; changing the breakpoint alone could not fix it.
+- Normalized the literal escaped newline sequences to real line breaks within the Clicker stylesheet only. This preserves the existing 1200px mobile breakpoint, single-column layout, horizontal navigation, and three-card balance row. No game logic, balance calculations, cloud saving, player save rows, schema, or other games were changed.
+- Verification: live SQL read-back confirms there are no remaining literal backslash-n sequences in the Clicker style block and confirms the 1200px media rule plus horizontal sidebar/single-column declarations are present. No interactive iPhone browser test is available, so visual success is not yet confirmed.
+- Blocker: must be visually checked in the embedded iPhone player after reloading the game.
+- Next step: reload Clicker and verify the sidebar becomes horizontal and the dashboard uses the full width.
