@@ -589,3 +589,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live source readback length 37,659 characters; one executable inline JavaScript block compiled; no Marketplace UI/catalog/trading references remain; cloud load/save/force-save/reset hooks remain; isolated payout simulation confirmed $1,000 cash → $300 reward → $1,300 cash, with counters incremented and repair order cleared. Snapshot check confirmed mechanic count/progress fields and no market state.
 - Not tested: real iframe/browser rendering, car selection and repair buttons, mobile layout, or actual cloud save/reload. No player save rows or schema were modified; only `public.games.code` for the Clicker row was updated. No GitHub application code was changed and no website deployment was initiated.
 - Next: reload Clicker → Mechanic and test all three cars, all four repair steps, 30% payouts at multiple balances, resume after reload, and cloud save/reload without resetting player progress.
+
+
+## 2026-11-28 — Clicker top balance display repair
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Fixed the Cash Balance, Net Worth, and Passive Income summary cards: values stay on one line, use tabular numerals, and no longer split digits vertically. On narrow/mobile screens the three summary cards stack full-width with the label and complete value on one row.
+- Preserved the existing cash, passive-income, and net-worth calculations and all game/save logic. No player save rows, schema, or other games were changed.
+- Verification: live source read back; the executable inline JavaScript block parsed successfully; read-back checks confirmed all three original value renderers remain and the responsive no-wrap layout is present.
+- Not tested: actual browser rendering on iPhone/desktop. Reload Clicker and confirm the three summary values display correctly at mobile width.
+- Next: browser-check the balance cards on mobile and desktop; adjust only if a real device still clips the values.
