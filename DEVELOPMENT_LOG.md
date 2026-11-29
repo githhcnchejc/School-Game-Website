@@ -683,3 +683,15 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Existing +10% payout and 1.18x upgrade price progression are unchanged; 10-upgrade cap remains.
 - Verification: SQL read-back confirms the corrected JavaScript quote sequences, render hook, panel markup, and preserved save rows. No actual browser runtime test available; user must reload to verify cloud restore and work button.
 - Next: fully close/reopen Clicker; confirm the previous saved balance loads and Work Job increases it, then confirm the progression card shows the upgrade button.
+
+
+## 2026-11-29 — Full Clicker startup and career progression audit
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase live Clicker source `public.games.id = clicker_mx111eko`.
+- Audited the complete 39 KB game source, including markup, all script code, render functions, job handlers, cloud save/load bridge, and boot sequence. The progression renderer had a nested template-literal expression that failed JavaScript parsing (`Missing } in template expression`). Since the browser parses the whole script before executing it, none of the startup code ran: the progression card stayed blank, cloud loading never started, and Work Job returned because `cloudReady` stayed false.
+- Rewrote only `renderJobs()` using straightforward string concatenation (no nested template literals). Kept the progression panel next to Work Job, 10 upgrades, +10% paycheck per level, existing upgrade cost formula (25% of base career price, minimum $1,000, compounded by 1.18x), and sequential next-career unlock after level 10.
+- Verification: fetched the entire updated source and compiled the full script with V8 (`new Function`) successfully. Executed the startup sequence in a mocked iframe/browser environment: it issued `devhub:load`, rendered the upgrade button at level 0, restored a sample cloud snapshot, and a Work Job test raised cash by $288 and incremented worked/earned. Progression simulation completed all 10 upgrades (payout $288 -> $576), then successfully unlocked the next career. This is a code/runtime simulation, not a real iPhone browser test.
+- Read-only save inspection found three existing `player_game_data` rows for this game; none were changed. Their saved balances included $657,035.4483916756, $20,840, and $19,400. The correct account-specific record is selected by the DevHub load bridge; do not manually copy another player's balance.
+- No player save rows, schema, game calculations outside career progression, business/investment systems, or autosave bridge were modified.
+- Blocker: no connected live browser session to confirm the iPhone page and actual account's cloud response.
+- Next: user should fully reload Clicker; verify that their own saved balance is restored, the Upgrade Job button appears, and Work Job increases cash. If cloud loading still fails, inspect the parent DevHub message bridge and request/response logs next.
