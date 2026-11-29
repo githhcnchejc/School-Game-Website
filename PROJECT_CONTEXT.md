@@ -605,3 +605,9 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Increased the base investment return from 1% to 3% every 30 seconds. The existing Strategy legacy upgrade remains a 50% bonus over base, so it now gives 4.5%; purchased investment upgrades continue to add their existing percentage-point bonuses.
 - Verified the live source contains the new rate formula and no longer contains the old 1% formula. No player save rows or schema were changed. Browser investment tick and cloud-save regression remain untested.
 - Next: reload Clicker and verify the displayed rate and investment earnings.
+
+
+### Investment payout timing clarification — 2026-11-28
+
+- The 3% base investment return is accrued continuously in tiny increments on the game's approximately 1 ms game tick; it is not paid as one lump sum every 30 seconds. The 30-second period is the rate's reference period. The Strategy bonus remains 4.5% per 30 seconds, accrued continuously. Updated the dashboard wording to make this clear.
+- Verification: live SQL read-back confirmed the 1 ms tick remains enabled and both initial and dynamic labels now say payouts are continuous. No player saves or schema changed. Browser timing/visual verification remains pending.
