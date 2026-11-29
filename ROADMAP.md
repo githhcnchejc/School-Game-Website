@@ -594,3 +594,10 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: live source read back; mobile three-column CSS and all three existing balance renderers confirmed; executable JavaScript block parsed successfully.
 - Not tested: actual iPhone/browser visual rendering. Reload the Clicker page to verify the top-row balance bar on the device.
 - Next: only make further sizing adjustments if the actual phone display still clips a specific value.
+
+
+### 2026-11-28 — Clicker balance display follow-up
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Fixed the previously reported top-card overflow by compact-formatting the Cash Balance, Net Worth, and Passive Income values and constraining the value text inside each card. The three cards remain in one top row.
+- Database read-back and standalone formatter tests passed; actual browser/iPhone rendering remains pending. No player saves or schema changed.
