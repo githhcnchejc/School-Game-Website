@@ -852,3 +852,16 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Preserved all 800 business names/order, the existing 15-purchases-per-business progression and 1.2x repeat-purchase scaling, and all player save data. No player save rows or balances were modified.
 - Verification: complete live script syntax passed; extracted all 800 business definitions and confirmed strictly increasing base prices from the final starter through the final generated business. No live browser test was available.
 - Next: reload Clicker and confirm the business purchase price no longer resets after the starter businesses.
+
+
+## 2026-11-29 — Clicker upgrade menu and market simulation
+
+- Contributor: Hunter (ChatGPT-assisted). Updated the live Clicker source in `public.games` (`id = clicker_mx111eko`). No GitHub Pages deployment or branch merge was performed.
+- Upgrade menu: purchased permanent upgrade cards now disappear immediately; remaining cards move up. Existing upgrade prices, powers, and purchase rules are unchanged.
+- Added separate Stocks, Real Estate, and Cryptocurrency pages while leaving the original Investments deposit/return calculations intact.
+- Stocks: 200 distinct listed-company tickers with static 2024 historical reference closes where available and rounded reference estimates for the remaining entries. Prices move locally in a simulated market every 10 seconds; there are no API keys, live quotes, or real-money trades. Public historical-price archive used for covered symbols: https://github.com/securities-js/market-data.
+- Cryptocurrency: 25 named assets, including Bitcoin, Ethereum, XRP, Solana, Dogecoin, and others. Starting prices are approximate 2024 reference values; local simulated movement is used instead of live market feeds. Purchases use game cash only.
+- Real estate: 300 generated homes across 20 city markets, with prices from approximately $53,000 to $61.38 million and annual rental yields from 3.5% to 5.9%. Rent is paid on an accelerated game clock (one game second represents one rental day). Each home supports 10 upgrades, each adding 5% to its rent yield; upgrade costs increase by 1.2x per level.
+- Added holdings, property ownership/upgrades, and market prices to the existing cloud snapshot/restore data. Existing version-1 saves remain compatible; no database schema change was needed. Rental income is included in passive income, and stock/crypto/property values are included in net worth. No player save rows or balances were directly edited.
+- Verification: live source read back after update; embedded JavaScript syntax passed; mocked runtime verified 200 unique stocks, 25 unique crypto assets, and 300 unique properties; stock/crypto buy and sell paths passed; property purchase, upgrade, and rent-credit tick passed; cloud snapshot/restore preserved new holdings; old version-1 saves restored with defaults; purchased upgrade disappeared from the menu.
+- Limitation: no real browser/iPhone session was available, so final visual layout and live host autosave behavior still need a player-side check. Next: reload the live Clicker, open each new page, and verify that purchases persist after reload.
