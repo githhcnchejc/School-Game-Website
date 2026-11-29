@@ -390,3 +390,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Verify the updated career definitions by reading back the live game source and confirming old representative values are absent.
 - [ ] Browser-test career cards, payout amounts, unlock thresholds and cloud-save regression. No player data was reset or modified.
 - Next: reload Clicker and perform the browser checks without using real-player resets.
+
+
+## 2026-11-28 — Clicker Investments usability follow-up
+
+- [x] Move the **Invest Cash** panel above Invested Principal, Total Profit Earned, and Current Return Rate.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- [x] Verify the live source order with SQL read-back.
+- [ ] Browser-test mobile/desktop layout, invest amount, Invest Maximum, Withdraw All, and cloud-save regression.
+- Next: visually verify the updated Investments page in Clicker. No player data was reset or modified.
