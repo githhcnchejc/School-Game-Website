@@ -457,3 +457,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
 - Note: the free Burger Flipper uses a $1,000 minimum first-upgrade price because 25% of its $0 unlock price would otherwise be free.
 - Next: reload Clicker and test an upgrade on an owned career.
+
+
+## 2026-11-28 — Clicker investment rate increase
+
+- [x] Increase base investment return from 1% to 3% every 30 seconds.
+- [x] Keep the legacy Strategy upgrade as a 50% bonus over base (4.5% total) and preserve additive investment-upgrade bonuses.
+- [x] Verify the updated live formula and absence of the old formula by SQL read-back.
+- [ ] Browser-test displayed return, investment earnings, and cloud save/reload. No player save rows or schema were modified.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`.
+- Next: reload Clicker and verify the 3% return in-game.
