@@ -725,3 +725,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: live source read back; mobile three-column CSS and all three existing balance renderers confirmed; executable JavaScript block parsed successfully.
 - Not tested: actual iPhone/browser visual rendering. Reload the Clicker page to verify the top-row balance bar on the device.
 - Next: only make further sizing adjustments if the actual phone display still clips a specific value.
+
+
+## 2026-11-28 — Clicker balance values fit their cards
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game `clicker_mx111eko`.
+- Corrected the three top summary values (Cash Balance, Net Worth, Passive Income) to use compact currency notation for large amounts, including K/M/B/T and higher suffixes through Vg. This prevents extremely long balances from extending outside the cards.
+- Replaced the prior mobile overflow-visible rule with constrained text sizing and hidden overflow; kept all three cards in one horizontal row.
+- Preserved underlying money calculations, game progress, and cloud-save format. No player save rows, schema, or other games were changed.
+- Verification: live database read-back confirmed all three summary renderers use compact formatting, the high-number suffix scaling is present, overflow-visible is absent, and the three-column top row remains. Standalone formatter tests passed for values from zero through 1e60 and negative balances.
+- Not tested: actual iPhone/browser rendering. Reload Clicker and check the three cards at the same screen width where the digits previously overflowed.
