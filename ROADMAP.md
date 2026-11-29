@@ -584,3 +584,13 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: live source read back; the executable inline JavaScript block parsed successfully; read-back checks confirmed all three original value renderers remain and the responsive no-wrap layout is present.
 - Not tested: actual browser rendering on iPhone/desktop. Reload Clicker and confirm the three summary values display correctly at mobile width.
 - Next: browser-check the balance cards on mobile and desktop; adjust only if a real device still clips the values.
+
+
+## 2026-11-28 — Correct mobile balance bar layout
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase Clicker game `clicker_mx111eko`.
+- Correction to the earlier balance display adjustment: restored the three summary cards (Cash Balance, Net Worth, Passive Income) to one horizontal row on mobile instead of stacking them vertically. Reduced mobile card padding and value font size so complete values have more room while staying on one line.
+- The earlier vertical-stack adjustment was not the intended UI; this change restores the top-row arrangement. Money calculations, formatters, save logic, and player data were not changed.
+- Verification: live source read back; mobile three-column CSS and all three existing balance renderers confirmed; executable JavaScript block parsed successfully.
+- Not tested: actual iPhone/browser visual rendering. Reload the Clicker page to verify the top-row balance bar on the device.
+- Next: only make further sizing adjustments if the actual phone display still clips a specific value.
