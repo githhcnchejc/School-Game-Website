@@ -821,3 +821,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Updated Businesses tab description to explain the 15-purchase unlock rule. No player save rows, schema, career logic, investment logic, or cloud save/load code modified.
 - Verification: fetched live source after update; full JavaScript syntax check passed. Extracted business definitions and confirmed exactly 800 businesses. Simulated all 12,000 purchases in sequence: each business became current only after the prior one reached 15, and the progression completed all 800. Renderer simulation confirmed exactly one business card is shown initially (Lemonade Stand, 0/15) and purchase button disables when cash is insufficient. No actual iPhone browser interaction test available.
 - Next: reload the live Clicker game and open Businesses to confirm the first unfinished business and existing owned counts display correctly.
+
+
+## 2026-11-29 — Fix career paycheck reset at career 10
+
+- Contributor: Hunter (ChatGPT-assisted). Target: live Supabase Clicker source, `public.games.id = clicker_mx111eko`.
+- Fixed the sharp paycheck drop when progressing from the ninth starter career to the first generated career. The first generated job previously had a $500,000 unlock price and a $2,000 base paycheck, despite the last starter job paying $160,000,000.
+- Adjusted the generated-career unlock-price curve to begin at $45,000,000,000 and retain the $500,000,000,000,000,000,000 final endpoint. Since generated career pay is 0.4% of unlock price, the first generated career now pays $180,000,000, a 12.5% increase over the preceding starter career. Subsequent generated career payouts rise smoothly instead of resetting to a tiny amount.
+- Preserved all 309 career slots (9 starter + 300 generated), career names/industry-role sequence, existing saved ownership and upgrade indices, 10 upgrades per career, business and investment logic, and cloud save/load. No player save rows or balances were changed.
+- Verification: compiled the complete live game script successfully; confirmed 309 total jobs, 300 generated jobs, first generated base pay $180,000,000, and final generated base pay $2,000,000,000,000,000,000. Live SQL update returned the Clicker game row and updated source length 40,524 characters.
+- The optional suggestion to reduce the total career count by 25% was not applied; doing so would change the agreed 309-career progression and could affect saved progress. Awaiting clarification before changing the count.
+- Next: reload Clicker and confirm the paycheck after career 10 no longer drops. No real browser session was available for an interactive test.
