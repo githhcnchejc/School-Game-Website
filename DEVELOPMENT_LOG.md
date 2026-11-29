@@ -407,3 +407,13 @@ Updated published game `clicker_mx111eko` directly in Hunter's shared Supabase g
 Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
 
 Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
+
+
+## 2026-11-28 — Clicker career balance adjustment
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Updated live Clicker source: all nine job payouts are now 20% of their previous amounts; all eight paid career unlock prices are 2.5x their previous amounts (+150%). Burger Flipper remains free.
+- New payouts: $288, $1,520, $6,720, $28,000, $136,000, $768,000, $4,480,000, $25,600,000 and $160,000,000, in career order.
+- New unlock prices: $0, $450,000, $2,125,000, $8,750,000, $37,500,000, $200,000,000, $1,125,000,000, $6,250,000,000 and $37,500,000,000, in career order.
+- Tests: live row readback confirmed all nine updated job definitions, representative old values absent, and the source-update timestamp advanced. No schema change, player-save modification, or reset. Browser gameplay and cloud-save regression remain untested.
+- Next: verify the live career UI and payout/unlock behavior in a browser; do not reset player data.
