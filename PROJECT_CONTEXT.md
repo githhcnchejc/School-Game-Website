@@ -587,3 +587,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Unified all paid career payouts to 0.4% of unlock cost (rounded), while keeping the free starter career's $288 payout. This makes pay increase in step with career unlock price rather than the old nine starter payouts disrupting the expanded career progression.
 - Verification: live source read-back confirms the payout normalization, sorted display, and existing unlock/equip handlers. SQL sample check confirms payout is non-decreasing as cost rises. Browser testing and real in-game save/equip regression remain pending. No player save rows or schema changed.
 - Next: reload Clicker → Careers and confirm both cost and payout rise from top to bottom; test unlock/equip and save/reload.
+
+
+## 2026-11-28 — Clicker per-career payout upgrades
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Added repeatable payout upgrades to every unlocked career. Each upgrade increases that career's base paycheck by 10% (additive per level); the equipped career's displayed and actual Work Job payout use the upgraded amount.
+- First upgrade costs 25% of the career's original unlock price; each next level costs 18% more than the previous level (compounded). Because Burger Flipper is free, its first upgrade uses a $1,000 minimum price.
+- Added per-career upgrade levels to the existing cloud snapshot/restore payload and default game state. Older saves without this field load with zero job upgrades; existing career indices and all player progress remain compatible.
+- Verification: live source read-back confirms pricing, +10% payout, purchase UI, equipped display, actual paycheck calculation, and save/restore support. JavaScript syntax compilation passed. Example: a $1,000,000 career costs $250,000 for level 1 and $295,000 for level 2; level 3 produces +30% base pay. No player save rows or schema were changed.
+- Browser purchase, UI, and cloud save/reload tests remain pending. Next: reload Clicker, upgrade an owned career, work it, then reload and confirm its upgrade level persists.
