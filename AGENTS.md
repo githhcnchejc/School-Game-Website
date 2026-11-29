@@ -16,7 +16,7 @@ Read PROJECT_CONTEXT.md, ROADMAP.md and DEVELOPMENT_LOG.md before changes. Resum
 Read documentation on main by default; Phase 0 website changes are on gameplay-persistence-standard. Keep main documentation current; do not merge application code or deploy without permission.
 
 ## Updated branch workflow
-Hunter prefers working on main. Do not create new development branches unless explicitly requested. Before changing application code on main, check automatic deployment implications and obtain permission if deployment would result. Keep main documentation current.
+Use the existing `development` branch for coding/testing and `main` for approved production changes. Do not create additional branches unless explicitly requested. Before changing application code on main, check automatic deployment implications and obtain permission if deployment would result. Keep main documentation current.
 
 
 - Each published game has its own unique, administrator-configured editing code. The admin sets or replaces codes per game in the Games Manager; duplicate code values across games are rejected. Store only bcrypt hashes in the private schema; never expose hashes or add direct client table grants.
@@ -60,3 +60,14 @@ Hunter prefers working on main. Do not create new development branches unless ex
 - Manage Locks and Lock Admin controls live inside Admin Panel. Do not leave duplicate unlocked-state controls on the Games page.
 - Test admin grant/revoke, refresh with auto enabled/disabled, non-admin rejection, and secondary-admin server permissions before claiming browser validation.
 - When Auto Panel Sign-In is enabled, persist the authorized Auth refresh session in the browser and refresh it on reload before checking the allowlist. Turning the toggle off must clear the persisted admin session. Never persist this session when the toggle is off.
+
+
+## Contributor tracking (required)
+
+Hayley and Hunter both work on this project, sometimes through their own ChatGPT accounts. Attribute work to the person directing it, not the shared GitHub connector's commit identity.
+
+- Use `Hayley`, `Hunter`, `Hayley + Hunter`, or `Unverified` as the contributor label. Never guess based on commit author, file name, or game ownership; if the person is not established in the conversation, ask or mark Unverified.
+- Every new PROJECT_CONTEXT.md and DEVELOPMENT_LOG.md entry must include date, contributor, target (main / development / shared Supabase), changes, actual testing, blockers, and next step. Note AI assistance where relevant.
+- Example: `2026-11-28 | Hayley (ChatGPT-assisted) | Shared Supabase | Clicker cloud autosave | Browser test pending`.
+- Main is the authoritative shared handoff log. Read the latest main logs even when coding on development. Keep the development branch documentation aware of the same rule; avoid overwriting newer entries from either contributor.
+- Use the existing development branch for coding and preview, and main for approved production changes. No additional branches without explicit request. Shared Supabase is live for both branches; explicitly confirm live game or database changes before performing them.
