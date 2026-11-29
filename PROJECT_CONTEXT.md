@@ -547,3 +547,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Kept the existing investment summary values, calculations, actions, game ID, and player progress format unchanged.
 - Verification: live source read-back confirms the Invest Cash heading occurs before Invested Principal, Total Profit Earned, and Current Return Rate. Browser/mobile visual and cloud-save regression tests remain pending.
 - No player save rows or database schema were changed. Next: reload Clicker on mobile and verify the new order and investment actions.
+
+
+## 2026-11-28 — Clicker expanded upgrade catalog
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Expanded the Upgrades page to generate 300 distinct one-time purchases, with prices progressing from $15,000 through $1,000,000,000,000.
+- Added five upgrade types, 60 each: career paycheck boosts (+2% each), business income boosts (+2% each), investment return boosts (+0.025 percentage points each per 30 seconds), global income boosts (+0.5% each), and business purchase discounts (-0.25% each, capped at 50% total discount).
+- Preserved compatibility with the four previously existing upgrade flags so older player saves retain their existing effects. Existing career/business/investment progress and cloud-save format remain intact; new purchases use the existing upgrades object and save adapter.
+- Verification: source read-back confirms generated 300-upgrade catalog and effect hooks; SQL independently calculated exactly 300 entries, minimum $15,000, maximum $1,000,000,000,000, and 60 in each category. Confirmed old upgrade save IDs are retained in cloud restore logic and old job payout logic is replaced.
+- Browser testing, actual purchase testing, visual review, and cloud-save regression remain pending. No player save rows or schema were changed. Next: reload Clicker → Upgrades and test buying a low-cost upgrade, reload, and confirm it remains owned.
