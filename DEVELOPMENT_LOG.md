@@ -478,3 +478,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: read back live source and confirmed price/payout formulas, purchase button, equipped payout display, actual work payout, and snapshot/restore hooks. JavaScript syntax compilation passed. Example: a $1,000,000 career costs $250,000 then $295,000; three levels yield +30% base pay. No player save rows or schema were changed.
 - Browser UI, purchase, actual payout, and cloud persistence after reload remain untested.
 - Next: reload Clicker, buy an upgrade for an owned career, use Work Job, and confirm the upgrade persists after reload.
+
+
+## 2026-11-28 — Clicker investment return increased to 3%
+
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase project `pqlywqqkdawrpxabnfmt`, game `clicker_mx111eko`.
+- Updated the base investment return from 1% to 3% every 30 seconds. Existing Strategy legacy upgrade now yields 4.5% total (50% above base); investment-category upgrades continue adding their existing percentage-point bonuses.
+- Verification: SQL read-back confirms the new formula is present and the former 1% formula is absent. No player save rows, database schema, or other games were changed.
+- Not tested: browser display, real investment tick earnings, and cloud save/reload regression.
+- Next: reload Clicker and verify the 3% return and earnings in-game.
