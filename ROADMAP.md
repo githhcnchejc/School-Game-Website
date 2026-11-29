@@ -399,3 +399,14 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Verify the live source order with SQL read-back.
 - [ ] Browser-test mobile/desktop layout, invest amount, Invest Maximum, Withdraw All, and cloud-save regression.
 - Next: visually verify the updated Investments page in Clicker. No player data was reset or modified.
+
+
+## 2026-11-28 — Clicker upgrade catalog expansion
+
+- [x] Add 300 distinct purchasable upgrades, with costs spanning $15,000 to $1 trillion.
+- [x] Add five upgrade categories: career pay, business income, investment returns, global income, and business purchase discounts (60 upgrades per category).
+- [x] Preserve the four previous upgrade IDs/effects for existing save compatibility.
+- [x] Verify catalog count, price endpoints, category distribution, and live source hooks with SQL read-back.
+- [ ] Browser-test upgrade display, purchase/effect calculations, mobile layout, cloud autosave, and persistence after reload.
+- Contributor: Hunter (ChatGPT-assisted). Target: shared Supabase game source, `clicker_mx111eko`. No player saves or schema modified.
+- Next: reload Clicker and verify the upgrade page and a test purchase.
