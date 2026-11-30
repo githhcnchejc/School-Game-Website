@@ -702,7 +702,22 @@
         <div><h2 class="font-bold text-lg text-white">Your Profile</h2><p class="text-xs text-neutral-400">Choose a nickname people can recognize.</p></div>
         <button type="button" onclick="closeProfileSettings()" class="text-neutral-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-5 space-y-3">
+      <div class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+        <div class="rounded-lg border border-[#3b82f6]/40 bg-[#172033] p-3 space-y-2">
+          <div class="text-xs font-semibold text-blue-200">Your automatic Account ID</div>
+          <div class="flex items-center justify-between gap-2"><strong id="profile-account-id" class="font-mono text-sm tracking-wider text-white">Loading…</strong><span id="profile-account-status" class="text-[11px] text-neutral-300">Guest account</span></div>
+          <p class="text-xs text-neutral-400">An ID is created automatically. Set a password to use this same account and saved game progress on other devices.</p>
+          <label for="profile-account-password" class="block text-xs font-semibold text-neutral-300">Set account password (5–15 digits)</label>
+          <div class="flex gap-2"><input id="profile-account-password" type="password" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="New password" class="min-w-0 flex-1 px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest"><button type="button" onclick="togglePlayerAccountPassword()" id="toggle-player-account-password" class="px-3 rounded bg-[#374151] text-xs">Show</button></div>
+          <button type="button" id="create-player-login" onclick="createPlayerLogin()" class="w-full px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold">Set Password / Save Account</button>
+          <div class="border-t border-[#34415a] pt-2 space-y-2">
+            <div class="text-xs font-semibold text-neutral-200">Sign in to an existing account</div>
+            <input id="profile-login-id" inputmode="numeric" maxlength="15" placeholder="15-digit Account ID" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm font-mono">
+            <input id="profile-login-password" type="password" inputmode="numeric" maxlength="15" placeholder="Account password" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest">
+            <div class="flex gap-2"><button type="button" onclick="signInPlayerAccount()" class="flex-1 px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Sign In</button><button type="button" onclick="signOutPlayerAccount()" class="px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold">Sign Out</button></div>
+          </div>
+          <p id="profile-login-status" class="text-xs text-neutral-300" aria-live="polite"></p>
+        </div>
         <label for="profile-nickname-input" class="block text-xs font-semibold text-neutral-300">Nickname</label>
         <input id="profile-nickname-input" maxlength="20" autocomplete="nickname" placeholder="Enter a unique nickname" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm focus:outline-none focus:border-blue-500">
         <p class="text-xs text-neutral-400">2–20 characters. Letters, numbers, spaces, underscores and hyphens. Nicknames must be unique, including capitalization differences.</p>
@@ -915,7 +930,7 @@
     });
     function normalizedSession(data) {
       if (!data?.user?.id || !data.access_token || !data.refresh_token) throw new Error('Unable to establish player identity.');
-      return {id:data.user.id, token:data.access_token, refresh:data.refresh_token, expires:Date.now()+(data.expires_in||3600)*1000};
+      return {id:data.user.id, token:data.access_token, refresh:data.refresh_token, expires:Date.now()+(data.expires_in||3600)*1000, isAnonymous:data.user.is_anonymous !== false};
     }
     async function acquireVisitor() {
       let saved = visitorSession;
@@ -1005,6 +1020,12 @@
         const profile = rows?.[0];
         if (!profile) throw new Error('Profile not found. Please reload and try again.');
         currentProfilePublicId = String(profile.public_id);
+        document.getElementById('profile-account-id').textContent = currentProfilePublicId;
+        document.getElementById('profile-account-status').textContent = session.isAnonymous === false ? 'Signed in' : 'Guest · not signed in';
+        document.getElementById('profile-login-id').value = '';
+        document.getElementById('profile-login-password').value = '';
+        document.getElementById('profile-login-status').textContent = session.isAnonymous === false ? 'You are signed in. Your cloud saves follow this Account ID.' : 'Set a password to protect this automatic ID, or sign in to an existing ID.';
+        document.getElementById('profile-account-password').value = '';
         input.value = profile.nickname || '';
         const sharedPassword = document.getElementById('profile-shared-password');
         const sharedStatus = document.getElementById('profile-shared-status');
@@ -1071,6 +1092,36 @@
         document.getElementById('profile-nickname-cooldown').textContent = result.next_change_at ? 'You can change it again after ' + new Date(result.next_change_at).toLocaleString() + '.' : 'Nickname updated.';
         await refreshNicknameDirectory();
       } catch (e) { status.textContent = e.message; save.disabled = false; }
+    };
+    async function callPlayerAccount(action, payload = {}) {
+      const session = await ensureVisitor();
+      const response = await fetch(SUPABASE_URL + '/functions/v1/player-id-account', {method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Account request failed.');
+      return result;
+    }
+    function applyPlayerAccountSession(result) {
+      const oldId = visitorSession?.id, session = normalizedSession({...result.session,user:result.user});
+      visitorSession=session;visitorPending=null;try{localStorage.setItem(PLAYER_SESSION_KEY,JSON.stringify(session));}catch{}
+      if(oldId)registeredPlayers.delete(oldId);registerPlayer(session);startPresenceHeartbeat(session);return session;
+    }
+    window.togglePlayerAccountPassword=function(){const input=document.getElementById('profile-account-password'),button=document.getElementById('toggle-player-account-password');input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Show':'Hide';};
+    window.createPlayerLogin=async function(){
+      const button=document.getElementById('create-player-login'),status=document.getElementById('profile-login-status'),password=document.getElementById('profile-account-password').value;
+      if(!/^\\d{5,15}$/.test(password)){status.textContent='Password must contain 5–15 digits.';return;}
+      button.disabled=true;status.textContent='Securing your Account ID and moving your saves…';
+      try{const result=await callPlayerAccount('setup',{password});applyPlayerAccountSession(result);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Password set. Your Account ID and existing game progress are protected for sign-in on other devices.';showPlayerIdentity();}
+      catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+    };
+    window.signInPlayerAccount=async function(){
+      const status=document.getElementById('profile-login-status'),id=document.getElementById('profile-login-id').value.trim(),password=document.getElementById('profile-login-password').value;status.textContent='Signing in…';
+      try{const result=await callPlayerAccount('login',{public_id:id,password});applyPlayerAccountSession(result);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Signed in. Your saved game progress is connected to this Account ID.';showPlayerIdentity();await refreshNicknameDirectory();}
+      catch(e){status.textContent=e.message;}
+    };
+    window.signOutPlayerAccount=async function(){
+      const status=document.getElementById('profile-login-status');status.textContent='Signing out…';
+      try{const current=await ensureVisitor();if(current.isAnonymous===false)await fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+current.token}});try{localStorage.removeItem(PLAYER_SESSION_KEY);}catch{}visitorSession=null;visitorPending=null;registeredPlayers.clear();window.location.reload();}
+      catch(e){status.textContent='Could not sign out: '+e.message;}
     };
     window.toggleSharedPasswordVisibility = function () {
       const input = document.getElementById('profile-shared-password');
@@ -1169,7 +1220,10 @@
           } catch (e) { showToast(e.message, 'error'); button.textContent = 'Save Nickname'; }
           finally { button.disabled = false; }
         };
-        card.append(label, input, button); list.appendChild(card);
+        const deleteButton=document.createElement('button');
+        deleteButton.type='button';deleteButton.textContent='Delete ID + Saves';deleteButton.className='ml-2 px-3 py-2 rounded bg-red-800 hover:bg-red-700 text-white text-xs font-semibold';
+        deleteButton.onclick=async()=>{if(!confirm('Delete Account ID '+row.public_id+' and permanently delete its saved game progress? This cannot be undone.'))return;deleteButton.disabled=true;deleteButton.textContent='Deleting…';try{await callPlayerAccount('delete',{public_id:String(row.public_id)});window.otherProfilesCache=window.otherProfilesCache.filter(item=>String(item.public_id)!==String(row.public_id));card.remove();showToast('Account ID and its game saves were deleted.','success');}catch(e){showToast('Could not delete account: '+e.message,'error');deleteButton.disabled=false;deleteButton.textContent='Delete ID + Saves';}};
+        card.append(label,input,button,deleteButton);list.appendChild(card);
       }
     };
 
@@ -2415,6 +2469,11 @@
       if (!game) return;
       try {
         const session = await playerIdentity();
+        if (session.isAnonymous !== false) {
+          showToast('Sign in with your Account ID and password to save game progress. Open Settings → Profile to set a password or sign in.', 'error');
+          window.openProfileSettings();
+          return;
+        }
         const result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
         if(!result?.ok){showToast(result?.error||'This game could not be opened.','error');return;}
         const restored=window.localRestores.get(gameId);
