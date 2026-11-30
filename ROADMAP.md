@@ -814,3 +814,16 @@ Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project
 - [ ] Confirm the published Pages site refreshes and test an actual guest launch in a browser.
 
 Contributor: Hunter (ChatGPT-assisted). Target: main. Frontend commit: 5e69a972ce7ca80a4cc57bfef76f13f5ba48c206. No database changes or data deletion/reset.
+
+
+## 2026-11-29 — Restore player registration and 15-digit Account IDs
+
+- [x] Identify and repair the missing server-side Account ID assignment that caused fresh player profile registration to fail.
+- [x] Apply a private 15-digit sequence and BEFORE INSERT trigger for new player profiles.
+- [x] Track the applied SQL in `database/restore_15_digit_player_account_ids.sql`.
+- [x] Verify the signup/profile trigger path in a rolled-back synthetic Auth-user transaction and confirm the generated ID is exactly 15 digits.
+- [x] Revalidate application JavaScript syntax, inline button-handler references, and duplicate HTML IDs.
+- [ ] Test fresh visitor registration, ID display/copy, nickname saving, game launch, and autosave in a real browser.
+- [ ] Re-establish Admin Panel access only after explicit direction; admin rows were intentionally deleted at the user's request.
+
+Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`. SQL migration commit: `a2afe30b1f282b3dd9064d30ec1c148ff4041f8c`.
