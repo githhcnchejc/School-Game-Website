@@ -399,3 +399,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
 - Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
 - Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
+
+
+## 2026-11-29 — Game description editing restoration (development only)
+- [x] Restore the description field in the shared editor for both Admin Edit and per-game Edit Code.
+- [x] Load existing descriptions and wire description saving to separate permission-checked RPC endpoints.
+- [x] Add the required SQL definitions at `database/restore_game_description_editors.sql`.
+- [ ] Apply and verify the SQL on Supabase, then test both editor modes and confirm the Games Library card refreshes.
+- [ ] Obtain approval before merging or deploying. No live data or player saves may be reset or altered.
