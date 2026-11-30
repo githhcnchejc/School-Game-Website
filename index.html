@@ -703,21 +703,40 @@
         <button type="button" onclick="closeProfileSettings()" class="text-neutral-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
-        <div class="rounded-lg border border-[#3b82f6]/40 bg-[#172033] p-3 space-y-2">
-          <div class="text-xs font-semibold text-blue-200">Your automatic Account ID</div>
-          <div class="flex items-center justify-between gap-2"><strong id="profile-account-id" class="font-mono text-sm tracking-wider text-white">Loading…</strong><span id="profile-account-status" class="text-[11px] text-neutral-300">Guest account</span></div>
-          <p class="text-xs text-neutral-400">An ID is created automatically. Set a password to use this same account and saved game progress on other devices.</p>
-          <label for="profile-account-password" class="block text-xs font-semibold text-neutral-300">Set account password (5–15 digits)</label>
-          <p class="text-[11px] text-neutral-400">Visible while you enter it. Write it down somewhere private; the website cannot reveal a password after it has been securely saved.</p>
-          <input id="profile-account-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="New password" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest">
-          <button type="button" id="create-player-login" onclick="createPlayerLogin()" class="hidden">Set Password / Save Account</button>
-          <div class="border-t border-[#34415a] pt-2 space-y-2">
+        <div class="rounded-lg border border-[#3b82f6]/40 bg-[#172033] p-3 space-y-3">
+          <section class="space-y-2">
+            <div class="text-xs font-semibold text-blue-200">Account overview</div>
+            <div class="flex items-center justify-between gap-2"><strong id="profile-account-id" class="font-mono text-sm tracking-wider text-white">Loading…</strong><span id="profile-account-status" class="text-[11px] text-neutral-300">Guest account</span></div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Account password</div><div id="profile-account-password-state" class="text-white font-semibold">Not set</div></div>
+              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Shared account</div><div id="profile-shared-password-state" class="text-white font-semibold">Not connected</div></div>
+            </div>
+          </section>
+          <section class="border-t border-[#34415a] pt-3 space-y-2">
+            <div class="text-xs font-semibold text-neutral-200">Create account</div>
+            <p class="text-xs text-neutral-400">Protect this automatic Account ID with a password. Your existing progress stays with this ID.</p>
+            <input id="profile-account-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="Create account password · 5–15 digits" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest">
+            <button type="button" id="create-player-login" onclick="createPlayerLogin()" class="w-full px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold">Create Account / Set Password</button>
+            <p class="text-[11px] text-neutral-400">The password you enter stays visible in this field. Saved passwords are securely hashed and cannot be retrieved later.</p>
+          </section>
+          <section class="border-t border-[#34415a] pt-3 space-y-2">
             <div class="text-xs font-semibold text-neutral-200">Sign in to an existing account</div>
             <input id="profile-login-id" inputmode="numeric" maxlength="15" placeholder="15-digit Account ID" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm font-mono">
             <input id="profile-login-password" type="text" inputmode="numeric" maxlength="15" placeholder="Account password" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest">
-            <button type="button" id="profile-auth-toggle" onclick="togglePlayerAccountSession()" class="w-full px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Sign In</button>
-          </div>
-          <p id="profile-login-status" class="text-xs text-neutral-300" aria-live="polite"></p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="profile-sign-in-button" onclick="signInPlayerAccount()" class="px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Sign In</button>
+              <button type="button" id="profile-sign-out-button" onclick="signOutPlayerAccount()" class="px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold">Sign Out</button>
+            </div>
+            <p id="profile-login-status" class="text-xs text-neutral-300" aria-live="polite"></p>
+          </section>
+          <section class="border-t border-[#34415a] pt-3 space-y-2">
+            <div class="flex items-center justify-between gap-2"><div class="text-xs font-semibold text-neutral-200">Shared account connections</div><button type="button" onclick="refreshProfileAccountDetails()" class="text-[11px] text-blue-300 hover:text-white">Refresh</button></div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Other connected accounts</div><div id="profile-shared-connections" class="text-white text-lg font-bold">0</div></div>
+              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Online now</div><div id="profile-shared-online" class="text-white text-lg font-bold">0</div></div>
+            </div>
+            <p class="text-[11px] text-neutral-400">Counts other player profiles linked to your shared account, excluding you. Online means active in the last 90 seconds.</p>
+          </section>
         </div>
         <label for="profile-nickname-input" class="block text-xs font-semibold text-neutral-300">Nickname</label>
         <input id="profile-nickname-input" maxlength="20" autocomplete="nickname" placeholder="Enter a unique nickname" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm focus:outline-none focus:border-blue-500">
@@ -725,10 +744,10 @@
         <p id="profile-nickname-cooldown" class="text-xs text-amber-300"></p>
         <div class="border-t border-[#333] pt-3 mt-3 space-y-2">
           <label for="profile-shared-password" class="block text-xs font-semibold text-neutral-300">Shared account password</label>
-          <input id="profile-shared-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="5–15 digits" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-blue-500">
-          <p class="text-xs text-neutral-400">Create or join a shared account with this password. It remains visible while this page is open. Saved passwords are securely hashed and cannot be displayed again.</p>
+          <input id="profile-shared-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="Set or change shared password · 5–15 digits" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-blue-500">
+          <p class="text-xs text-neutral-400">The saved password is hashed and cannot be shown again. Enter a new one here to create/join or update your shared account password.</p>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="save-shared-account" onclick="saveSharedPlayerAccount()" class="hidden">Create / Join Account</button>
+            <button type="button" id="save-shared-account" onclick="saveSharedPlayerAccount()" class="px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Create / Join / Update Shared Account</button>
             <button type="button" id="leave-shared-account" onclick="leaveSharedPlayerAccount()" class="hidden px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold">Leave Shared Account</button>
           </div>
           <p id="profile-shared-status" class="text-xs text-neutral-300" aria-live="polite"></p>
