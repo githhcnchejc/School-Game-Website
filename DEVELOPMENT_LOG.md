@@ -871,3 +871,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Shared connection-count SQL was tested by simulating both the owner and a member against the existing shared account. Both views correctly reported two other connected profiles and one online connection. RPC execute privileges were checked: authenticated can execute the account/profile RPCs; anon cannot.
 - Verified Edge Function is ACTIVE at version 5 with JWT verification enabled; static checks on the updated frontend are still required. No player saves were reset or deleted. No production test account was created.
 - Contributor: Hunter (ChatGPT-assisted). Target: main.
+
+
+## 2026-11-29 — Verification results for account/profile repair
+
+- Ran 10 isolated handler tests against the current frontend function bodies with mocked Supabase responses: Sign In/Sign Out button states; profile load and separate nickname/shared username; Create Account handler; Sign In handler; shared-account create; shared-account join fallback; nickname save independent of shared account; Sign Out cleanup/logout/reload; Save Everything success path; and derived Auth credential character-policy check. All 10 passed.
+- Re-ran frontend static validation on main: both inline scripts compile, there are no duplicate HTML IDs, and the Create Account, Sign In, Sign Out, shared username/password, Save Everything, and connection-count controls are present.
+- Supabase checks: Edge Function player-id-account is ACTIVE at version 5 with JWT verification enabled; password_scheme column is present; authenticated role can execute account/profile RPCs and anon cannot. Shared-connection function test passed for both an owner and a member, each receiving two other profiles and one online connection for the current test account.
+- Production logs showed the previous version-4 Account ID setup requests returning HTTP 400. Version 5 is deployed with a derived internal Auth credential and clean Auth client; no version-5 end-to-end request has yet appeared in logs.
+- Limitation: a live browser session against GitHub Pages could not be run from this test environment, so this is handler/database verification, not a full browser-to-Auth end-to-end sign-in test. GitHub Pages publish status remains unconfirmed.
+- No production test accounts were created; no player saves were reset or deleted.
