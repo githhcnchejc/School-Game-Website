@@ -541,3 +541,8 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Development branch `index.html` now converts YouTube watch, youtu.be, Shorts, live, embed, and playlist URLs into official privacy-enhanced embeds. Other URLs remain unchanged.
 - Code-level URL conversion and JavaScript syntax checks passed. Real browser playback and restricted-video fallback still need testing.
 - This is development-only. Main application code and deployment were not changed.
+## 2026-11-29 — Restore game descriptions in both editors
+- The development branch now includes a Game Description textarea in the shared game editor used by both Admin Edit and per-game Edit Code.
+- Existing descriptions are loaded into the field; saves update the shared Games Library card description (2,000-character limit).
+- The frontend calls separate admin-authenticated and per-game-edit-code-authenticated description RPCs. Their SQL definitions are in `database/restore_game_description_editors.sql` and must be applied to Supabase before the feature can save descriptions.
+- This is development-only. No Supabase schema/data, player saves, main application code, or deployment was changed. Static syntax/duplicate-ID checks passed; browser flow and RPC execution remain untested.
