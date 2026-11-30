@@ -423,3 +423,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
 - Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
 - Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
+
+
+## 2026-11-29 — Restore game descriptions in both editors
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` branch only.
+- Added a **Game Description** field (2,000-character limit) to the shared editor modal used by both Admin Edit and per-game Edit Code. Existing description text is prefilled; saving updates the in-memory Games Library entry so the card refreshes after the server confirms the change.
+- Added `database/restore_game_description_editors.sql` with separate server-side update functions: admin updates require `private.is_site_admin()`; per-game updates require a signed-in player and a valid game-specific edit code. The SQL has not been applied to Supabase yet.
+- Commits: frontend `48bf46cac893b3579b40687a126bf26463b987b7`; SQL script `7d29bf099ecd2a759b5158339da846f167136334`.
+- Verification: fetched the committed frontend back from GitHub; both executable inline JavaScript blocks passed syntax compilation; no duplicate HTML IDs; confirmed the field and both RPC call paths are present.
+- Not verified: browser behavior, database RPC execution, description persistence, or card refresh in a live browser. No Supabase changes, player data changes, main-branch application changes, merge, or deployment were made.
+- Next: apply the SQL after approval, test Admin Editor and Edit Code flows, then request permission before merge/deployment.
