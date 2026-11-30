@@ -1086,7 +1086,7 @@
       modal.classList.remove('hidden'); modal.classList.add('flex');
       document.getElementById('other-profiles-list').textContent = 'Loading profiles…';
       try {
-        const rows = await supabaseRequest('/rest/v1/player_profiles?select=user_id,public_id,nickname&order=created_at.desc,user_id.asc&limit=1000', 'GET', undefined, adminSession.token);
+        const rows = await supabaseRequest('/rest/v1/rpc/admin_list_player_status', 'POST', {}, adminSession.token);
         if (!canManageGames()) return;
         window.otherProfilesCache = rows.filter(row => row.user_id !== ADMIN_UID);
         filterOtherProfiles();
@@ -1109,9 +1109,9 @@
         card.className = 'rounded-lg border border-[#383838] bg-[#252525] p-3 space-y-2';
         const label = document.createElement('div');
         label.className = 'text-xs text-neutral-300 font-semibold';
-        label.textContent = (row.nickname || 'No nickname') + ' · ID ' + row.public_id;
+        label.textContent = (row.display_name || row.nickname || 'No nickname') + ' · ID ' + row.public_id;
         const input = document.createElement('input');
-        input.maxLength = 20; input.value = row.nickname || ''; input.placeholder = 'Set nickname';
+        input.maxLength = 20; input.value = row.nickname || ''; input.placeholder = 'Enter a new nickname';
         input.className = 'w-full px-3 py-2 rounded bg-[#101010] border border-[#444] text-white text-sm';
         const button = document.createElement('button');
         button.type = 'button'; button.textContent = 'Save Nickname';
@@ -1192,7 +1192,8 @@
       try{
         let targetUserId=null;
         if(!all){
-          const matches=await supabaseRequest('/rest/v1/player_profiles?select=user_id&public_id=eq.'+encodeURIComponent(id),'GET',undefined,adminSession.token);
+          const profiles=await supabaseRequest('/rest/v1/rpc/admin_list_player_status','POST',{},adminSession.token);
+          const matches=Array.isArray(profiles)?profiles.filter(row=>String(row.public_id)===id):[];
           targetUserId=matches?.[0]?.user_id;
           if(!targetUserId)throw new Error('No account found with that 15-digit ID.');
         }
