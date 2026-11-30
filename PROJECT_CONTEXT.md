@@ -1006,3 +1006,15 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: both executable inline scripts compile; no duplicate HTML IDs; account/shared-account profile controls are absent; nickname editor remains; guest launch passed a mocked anonymous-session handler test.
 - Live browser test and Pages publish confirmation remain pending.
 - Frontend commit: 5e69a972ce7ca80a4cc57bfef76f13f5ba48c206.
+
+
+## 2026-11-29 — Player registration and Account ID repair
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`.
+- Root cause: the Auth signup trigger inserted `player_profiles.user_id` but the required `public_id` column had no default or profile trigger to generate it. New anonymous signups therefore failed when creating the player profile, which blocked profile-dependent actions and game launch.
+- Added a private sequence and SECURITY DEFINER BEFORE INSERT trigger to assign each new profile a unique 15-digit public Account ID. The ID is generated server-side and cannot be selected by the browser.
+- Applied migration `restore_15_digit_player_account_ids`; SQL is tracked in `database/restore_15_digit_player_account_ids.sql`.
+- Verification: transaction-scoped synthetic Auth signup created a profile with Account ID `100000000000000`, passed the 15-digit range check, and was rolled back. The main inline app script compiles; all 77 inline onclick handlers reference functions present in the application script; no duplicate HTML IDs.
+- Limitation: no real browser session or GitHub Pages deployment test was available. Existing Admin Panel authorization was intentionally deleted at the user's request and has not been recreated; admin-only buttons remain unavailable until an administrator is deliberately re-established.
+- Next: verify fresh anonymous signup, Account ID display/copy, nickname save, game launch, and cloud save in a real browser; separately ask before restoring any admin access.
+- Migration commit: `a2afe30b1f282b3dd9064d30ec1c148ff4041f8c`.
