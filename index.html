@@ -830,7 +830,7 @@
       const raw = await response.text();
       let data = null;
       try { data = raw ? JSON.parse(raw) : null; } catch { data = { message: raw }; }
-      if (!response.ok) { const e = new Error(data?.message || data?.msg || data?.error_description || 'Request failed'); e.status = response.status; throw e; }
+      if (!response.ok) { const e = new Error(data?.message || data?.msg || data?.error_description || 'Request failed'); e.status = response.status; e.code = data?.code || data?.error_code || null; throw e; }
       return data;
     }
 
@@ -941,7 +941,22 @@
         visitorPending = (async () => {
           visitorSession = navigator.locks?.request ? await navigator.locks.request('devhub-player-auth',acquireVisitor) : await acquireVisitor();
           showPlayerIdentity();
-          try { await registerPlayer(visitorSession); startPresenceHeartbeat(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
+          try {
+            await registerPlayer(visitorSession);
+          } catch (e) {
+            const staleAnonymousUser = visitorSession?.isAnonymous !== false &&
+              (e.code === '23503' || /player_profiles_user_id_fkey|violates foreign key constraint/i.test(e.message || ''));
+            if (!staleAnonymousUser) throw e;
+            console.warn('Replacing a deleted anonymous player session:', e.message);
+            try { localStorage.removeItem(PLAYER_SESSION_KEY); } catch {}
+            visitorSession = null;
+            visitorSession = navigator.locks?.request
+              ? await navigator.locks.request('devhub-player-auth', acquireVisitor)
+              : await acquireVisitor();
+            showPlayerIdentity();
+            await registerPlayer(visitorSession);
+          }
+          startPresenceHeartbeat(visitorSession);
           startSiteAnnouncementRealtime(visitorSession);
           if(adminAutoPanelEnabled()){
             const restored=await restoreAutoAdminSession();
