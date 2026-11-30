@@ -1043,6 +1043,7 @@
         sharedAccountState = sharedState?.username ? sharedState : null;
         input.value = sharedAccountState?.username || profile.nickname || '';
         currentProfileNickname = input.value.trim();
+        currentProfileNickname = input.value.trim();
 
         sharedStatus.textContent = sharedAccountState ? (sharedAccountState.owner ? 'This is your shared account. Other players can join with its password.' : 'You are using the shared account "' + sharedAccountState.username + '".') : 'No shared account joined.';
         leaveShared.classList.toggle('hidden', !sharedAccountState || sharedAccountState.owner);
@@ -1098,8 +1099,9 @@
       const input = document.getElementById('profile-nickname-input');
       const status = document.getElementById('profile-nickname-status');
       const save = document.getElementById('save-profile-nickname');
-      if (!currentProfilePublicId || save.disabled) return false;
+      if (!currentProfilePublicId) return false;
       if (input.value.trim() === currentProfileNickname) return false;
+      if (save.disabled) throw new Error('Your nickname is still on its 24-hour change cooldown.');
       save.disabled = true; status.textContent = 'Saving nickname…';
       try {
         const session = await playerIdentity();
