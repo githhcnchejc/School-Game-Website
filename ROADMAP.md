@@ -827,3 +827,6 @@ Contributor: Hunter (ChatGPT-assisted). Target: main. Frontend commit: 5e69a972c
 - [ ] Re-establish Admin Panel access only after explicit direction; admin rows were intentionally deleted at the user's request.
 
 Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`. SQL migration commit: `a2afe30b1f282b3dd9064d30ec1c148ff4041f8c`.
+
+
+- [x] Recover mobile/browser game launches when a stale deleted Auth session causes `player_profiles_user_id_fkey`; replace only the stale visitor session and retry registration. Live mobile browser verification remains outstanding.
