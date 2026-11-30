@@ -889,3 +889,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Development branch `index.html` now converts YouTube watch, youtu.be, Shorts, live, embed, and playlist URLs into official privacy-enhanced embeds. Other URLs remain unchanged.
 - Code-level URL conversion and JavaScript syntax checks passed. Real browser playback and restricted-video fallback still need testing.
 - This is development-only. Main application code and deployment were not changed.
+
+
+## 2026-11-29 — Restore game descriptions in both editors
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main website frontend and shared Supabase database.
+- Restored the Game Description field in the shared editor used by both Admin Edit and the per-game Edit Code button. Existing descriptions load into the field; descriptions are limited to 2,000 characters and update the Games Library card after the server confirms the save.
+- Added `database/restore_game_description_editors.sql` with separate admin and per-game-code RPC paths. Admin changes are checked with `private.is_site_admin()`; per-game changes require a signed-in player and a valid game-specific editing code. Public wrappers are SECURITY INVOKER, private helpers are permission-limited, and no description data or player save rows were reset.
+- GitHub main frontend commit: `32f94975932ab62a3f6db2f917be5d58b8e5aabf`. SQL migration applied to Supabase project `pqlywqqkdawrpxabnfmt` and consolidated migration file committed as `9bcba57eec094d6f3e0bd1028b162ed249f5ae54`.
+- Verification: read back the main `index.html`; both executable inline JavaScript blocks compiled successfully; no duplicate HTML IDs; confirmed description field and both RPC paths. Database read-back confirmed both public RPCs are SECURITY INVOKER and executable by authenticated only, with the private helper grants restricted to authenticated. Security advisor no longer flags the new description RPCs; pre-existing unrelated advisor findings remain.
+- Browser test of both editor modes and live GitHub Pages cache/deployment completion remain unverified in this session. No player data was modified.
+- Next: reload the live site, test Admin Edit and Edit Code separately, save a description, and verify the Games Library card shows it after reload.
