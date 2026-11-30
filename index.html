@@ -944,10 +944,10 @@
           try {
             await registerPlayer(visitorSession);
           } catch (e) {
-            const staleAnonymousUser = visitorSession?.isAnonymous !== false &&
+            const staleDeletedUser = visitorSession?.id && visitorSession.id !== ADMIN_UID &&
               (e.code === '23503' || /player_profiles_user_id_fkey|violates foreign key constraint/i.test(e.message || ''));
-            if (!staleAnonymousUser) throw e;
-            console.warn('Replacing a deleted anonymous player session:', e.message);
+            if (!staleDeletedUser) throw e;
+            console.warn('Replacing a deleted player session:', e.message);
             try { localStorage.removeItem(PLAYER_SESSION_KEY); } catch {}
             visitorSession = null;
             visitorSession = navigator.locks?.request
