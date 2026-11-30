@@ -800,3 +800,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: development `index.html` read back from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed the public entry point, 300-character validation, submit endpoint, and admin-only loading guard. Live database table/policies were not changed or applied. Browser submission/admin viewing not tested.
 - Blocker: the shared Supabase schema is production data infrastructure. The SQL migration is prepared but requires explicit approval before application. The frontend is on `development` only; main/live deployment has not been changed.
 - Next: obtain approval to apply the migration to shared Supabase, test visitor submission and admin-only viewing, then request separate approval before merging/deploying.
+
+
+## 2026-11-29 — Visitor game problem reports (main)
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main website frontend and shared Supabase project `pqlywqqkdawrpxabnfmt`.
+- Added a public **Report Problem** button to the Games tab. Visitors choose a game and submit a plain-text report limited to 300 characters; the game ID, title, message, and timestamp are stored.
+- Added **Admin Panel → Problem Reports**, showing the 100 newest reports with the game name, message, and submission time. Only authorized site administrators can read reports. Visitors can submit but cannot read, edit, or delete reports. Report content is inserted/rendered as text, not HTML.
+- Added `database/game_problem_reports.sql` and applied Supabase migration `add_game_problem_reports`. The table has RLS enabled, authenticated visitor INSERT policy, admin-only SELECT policy, and no foreign key to games so historical reports are retained if a game is removed. No existing player/game data was changed.
+- Frontend commit: `e12e53b66e749d3823b34da8d8c5e4a2cc3d9427`; SQL file commit: `4f863c3cab5cd98143fa8a48351daade4ef8bae6`.
+- Verification: main `index.html` static JavaScript syntax check and duplicate-ID check passed; database table/policy/grant read-back and actual browser submission/admin display remain to be checked. No sample report was inserted.
+- Next: test the live website as a visitor and an authorized admin, including the 300-character limit and admin-only report visibility.
