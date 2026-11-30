@@ -1110,7 +1110,7 @@
     window.togglePlayerAccountPassword=function(){const input=document.getElementById('profile-account-password'),button=document.getElementById('toggle-player-account-password');input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Show':'Hide';};
     window.createPlayerLogin=async function(){
       const button=document.getElementById('create-player-login'),status=document.getElementById('profile-login-status'),password=document.getElementById('profile-account-password').value;
-      if(!/^\\d{5,15}$/.test(password)){status.textContent='Password must contain 5–15 digits.';return;}
+      if(!/^\d{5,15}$/.test(password)){status.textContent='Password must contain 5–15 digits.';return;}
       button.disabled=true;status.textContent='Securing your Account ID and moving your saves…';
       try{const result=await callPlayerAccount('setup',{password});applyPlayerAccountSession(result);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Password set. Your Account ID and existing game progress are protected for sign-in on other devices.';showPlayerIdentity();}
       catch(e){status.textContent=e.message;}finally{button.disabled=false;}
