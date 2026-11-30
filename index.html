@@ -274,6 +274,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2" style="max-width:100%;min-width:0;flex-wrap:wrap">
+          <button type="button" id="report-problem-open-btn" onclick="openProblemReportModal()" class="px-3 py-2 rounded-md bg-amber-700 hover:bg-amber-600 text-white text-xs font-semibold"><i class="fa-solid fa-flag mr-1"></i>Report Problem</button>
           <button type="button" id="open-manager-btn" onclick="switchPage('manager')" class="px-3 py-2 rounded-md bg-[#2a2a2a] text-white text-xs font-semibold hidden">Admin Panel</button>
           
           <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()" class="px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
@@ -377,6 +378,7 @@
         <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="hidden px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
         <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
         <button type="button" id="manager-information-tab" onclick="switchManagerTab('information')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Information</button>
+        <button type="button" id="manager-problem-reports-tab" onclick="switchManagerTab('problem-reports')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Problem Reports</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
         <button type="button" onclick="readSharedGames()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Refresh</button>
         <button type="button" onclick="toggleAdminMode()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Lock Admin</button>
@@ -426,7 +428,30 @@
         <p class="text-xs text-neutral-500">Maximum 20,000 characters. Text is displayed as plain text, so links and markup are not executed.</p>
       </div>
     </section>
+    <section id="manager-problem-reports-panel" class="hidden flex-1 overflow-y-auto p-4 sm:p-6" style="min-height:0">
+      <div class="mx-auto w-full max-w-4xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 class="text-lg sm:text-xl font-bold text-white">Problem Reports</h2><p class="mt-1 text-sm text-neutral-400">Reports submitted by visitors about games on the website.</p></div>
+          <button type="button" onclick="loadProblemReports()" class="rounded-lg bg-[#374151] px-3 py-2 text-xs font-semibold text-white hover:bg-[#4b5563]"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+        </div>
+        <p id="problem-reports-status" role="status" aria-live="polite" class="text-xs text-neutral-400">Open this tab to load reports.</p>
+        <div id="problem-reports-list" class="space-y-3"></div>
+      </div>
+    </section>
   </section>
+
+  <div id="problem-report-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-lg rounded-xl border border-[#444] bg-[#1e1e1e] p-5 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between gap-3"><h2 class="text-lg font-bold text-white">Report a Problem</h2><button type="button" onclick="closeProblemReportModal()" class="rounded bg-[#374151] px-3 py-1.5 text-sm text-white">Close</button></div>
+      <p class="mb-3 text-xs text-neutral-400">Choose the game and briefly describe the problem. Maximum 300 characters.</p>
+      <label for="problem-report-game" class="mb-1 block text-xs font-semibold text-neutral-200">Game</label>
+      <select id="problem-report-game" class="mb-3 w-full rounded-lg border border-[#444] bg-[#121212] p-3 text-sm text-white"></select>
+      <label for="problem-report-message" class="mb-1 block text-xs font-semibold text-neutral-200">What went wrong?</label>
+      <textarea id="problem-report-message" maxlength="300" rows="4" oninput="updateProblemReportCount()" placeholder="Describe the problem…" class="w-full resize-y rounded-lg border border-[#444] bg-[#121212] p-3 text-sm text-white placeholder:text-neutral-500 focus:border-blue-500 focus:outline-none"></textarea>
+      <div class="mt-1 flex items-center justify-between gap-2"><span id="problem-report-count" class="text-xs text-neutral-400">0 / 300</span><span id="problem-report-status" role="status" aria-live="polite" class="text-xs text-neutral-300"></span></div>
+      <div class="mt-4 flex justify-end"><button type="button" id="submit-problem-report" onclick="submitProblemReport()" class="rounded-lg bg-amber-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-600">Submit Report</button></div>
+    </div>
+  </div>
 
   <div id="user-data-modal" class="fixed inset-0 bg-black/80 z-50 p-4 items-center justify-center hidden">
     <div class="w-full max-w-lg max-h-[90vh] bg-[#1e1e1e] rounded-xl border border-[#444] p-4 flex flex-col gap-3 overflow-y-auto">
@@ -1598,6 +1623,118 @@
     }
     function canManageGames() { return adminUnlocked && adminSessionValid(); }
 
+    window.openProblemReportModal = function () {
+      const modal = document.getElementById('problem-report-modal');
+      const select = document.getElementById('problem-report-game');
+      const status = document.getElementById('problem-report-status');
+      if (!modal || !select) return;
+      select.replaceChildren();
+      getAllGames().filter(game => game.published !== false).forEach(game => {
+        const option = document.createElement('option');
+        option.value = game.id;
+        option.textContent = game.title;
+        select.append(option);
+      });
+      if (!select.options.length) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No games are currently available';
+        select.append(option);
+      }
+      document.getElementById('problem-report-message').value = '';
+      document.getElementById('problem-report-count').textContent = '0 / 300';
+      if (status) status.textContent = '';
+      const submit = document.getElementById('submit-problem-report');
+      if (submit) submit.disabled = !select.options.length || !select.value;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeProblemReportModal = function () {
+      const modal = document.getElementById('problem-report-modal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+    };
+
+    window.updateProblemReportCount = function () {
+      const input = document.getElementById('problem-report-message');
+      const count = document.getElementById('problem-report-count');
+      if (input && count) count.textContent = input.value.length + ' / 300';
+    };
+
+    let problemReportSubmitting = false;
+    window.submitProblemReport = async function () {
+      if (problemReportSubmitting) return;
+      const gameSelect = document.getElementById('problem-report-game');
+      const messageInput = document.getElementById('problem-report-message');
+      const status = document.getElementById('problem-report-status');
+      const button = document.getElementById('submit-problem-report');
+      const game = getAllGames().find(item => item.id === gameSelect?.value && item.published !== false);
+      const message = String(messageInput?.value || '').trim();
+      if (!game) { if (status) status.textContent = 'Choose an available game first.'; return; }
+      if (!message || message.length > 300) { if (status) status.textContent = 'Enter a message between 1 and 300 characters.'; return; }
+      problemReportSubmitting = true;
+      if (button) button.disabled = true;
+      if (status) status.textContent = 'Submitting…';
+      try {
+        const session = await playerIdentity();
+        await supabaseRequest('/rest/v1/game_problem_reports', 'POST', {
+          game_id: game.id,
+          game_title: game.title,
+          message
+        }, session.token, 'return=minimal');
+        if (status) status.textContent = 'Report submitted. Thank you!';
+        messageInput.value = '';
+        window.updateProblemReportCount();
+        setTimeout(() => window.closeProblemReportModal(), 900);
+      } catch (e) {
+        if (status) status.textContent = 'Could not submit report: ' + e.message;
+      } finally {
+        problemReportSubmitting = false;
+        if (button) button.disabled = false;
+      }
+    };
+
+    window.loadProblemReports = async function () {
+      if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
+      const list = document.getElementById('problem-reports-list');
+      const status = document.getElementById('problem-reports-status');
+      if (!list || !status) return;
+      status.textContent = 'Loading reports…';
+      list.replaceChildren();
+      try {
+        const rows = await supabaseRequest('/rest/v1/game_problem_reports?select=id,game_id,game_title,message,created_at&order=created_at.desc&limit=100', 'GET', undefined, adminSession.token);
+        if (!Array.isArray(rows) || !rows.length) {
+          status.textContent = 'No problem reports have been submitted.';
+          return;
+        }
+        status.textContent = rows.length === 100 ? 'Showing the 100 most recent reports.' : rows.length + ' report(s).';
+        rows.forEach(report => {
+          const card = document.createElement('article');
+          card.className = 'rounded-xl border border-[#333] bg-[#1e1e1e] p-4';
+          const heading = document.createElement('div');
+          heading.className = 'flex flex-wrap items-center justify-between gap-2';
+          const title = document.createElement('h3');
+          title.className = 'text-sm font-bold text-white';
+          title.textContent = report.game_title || report.game_id || 'Unknown game';
+          const date = document.createElement('time');
+          date.className = 'text-[11px] text-neutral-500';
+          date.textContent = report.created_at ? new Date(report.created_at).toLocaleString() : 'Date unavailable';
+          heading.append(title, date);
+          const gameId = document.createElement('p');
+          gameId.className = 'mt-1 text-[10px] text-neutral-500';
+          gameId.textContent = 'Game ID: ' + String(report.game_id || '');
+          const body = document.createElement('p');
+          body.className = 'mt-3 whitespace-pre-wrap break-words text-sm text-neutral-200';
+          body.textContent = report.message || '';
+          card.append(heading, gameId, body);
+          list.append(card);
+        });
+      } catch (e) {
+        status.textContent = 'Could not load reports: ' + e.message;
+      }
+    };
+
     window.loadSiteAdminSettings=async function(){
       const auto=document.getElementById('admin-auto-panel-toggle');if(auto)auto.checked=adminAutoPanelEnabled();
       const status=document.getElementById('site-admin-status'),list=document.getElementById('site-admin-list'),manager=document.getElementById('site-admin-management');
@@ -1642,17 +1779,19 @@
 
     window.switchManagerTab = function (tab) {
       if (!canManageGames()) { showToast('Admin sign-in is required.', 'error'); return; }
-      const showAnnouncements = tab === 'announcements', showAdmin = tab === 'admin', showInformation = tab === 'information';
-      const showOtherPanel = showAnnouncements || showAdmin || showInformation;
+      const showAnnouncements = tab === 'announcements', showAdmin = tab === 'admin', showInformation = tab === 'information', showProblemReports = tab === 'problem-reports';
+      const showOtherPanel = showAnnouncements || showAdmin || showInformation || showProblemReports;
       document.getElementById('manager-games-list')?.classList.toggle('hidden', showOtherPanel);
       document.getElementById('manager-add-game-btn')?.classList.toggle('hidden', tab !== 'games');
       document.getElementById('manager-announcements-panel')?.classList.toggle('hidden', !showAnnouncements);
       document.getElementById('manager-admin-panel')?.classList.toggle('hidden', !showAdmin);
       document.getElementById('manager-information-panel')?.classList.toggle('hidden', !showInformation);
-      [['manager-games-tab',!showOtherPanel],['manager-announcements-tab',showAnnouncements],['manager-admin-tab',showAdmin],['manager-information-tab',showInformation]].forEach(([id,on])=>{const el=document.getElementById(id);if(el)el.className='px-3 py-2 rounded-md '+(on?'bg-blue-600 text-white':'bg-[#374151] text-white')+' text-xs font-semibold';});
+      document.getElementById('manager-problem-reports-panel')?.classList.toggle('hidden', !showProblemReports);
+      [['manager-games-tab',!showOtherPanel],['manager-announcements-tab',showAnnouncements],['manager-admin-tab',showAdmin],['manager-information-tab',showInformation],['manager-problem-reports-tab',showProblemReports]].forEach(([id,on])=>{const el=document.getElementById(id);if(el)el.className='px-3 py-2 rounded-md '+(on?'bg-blue-600 text-white':'bg-[#374151] text-white')+' text-xs font-semibold';});
       if (showAnnouncements) loadSiteAnnouncementEditor();
       if (showAdmin) loadSiteAdminSettings();
       if (showInformation) loadSiteInformationEditor();
+      if (showProblemReports) loadProblemReports();
     };
 
     async function loadSiteAnnouncementEditor() {
