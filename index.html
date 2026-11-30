@@ -1042,6 +1042,7 @@
         const sharedState = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
         sharedAccountState = sharedState?.username ? sharedState : null;
         input.value = sharedAccountState?.username || profile.nickname || '';
+        currentProfileNickname = input.value.trim();
 
         sharedStatus.textContent = sharedAccountState ? (sharedAccountState.owner ? 'This is your shared account. Other players can join with its password.' : 'You are using the shared account "' + sharedAccountState.username + '".') : 'No shared account joined.';
         leaveShared.classList.toggle('hidden', !sharedAccountState || sharedAccountState.owner);
@@ -1076,14 +1077,14 @@
         let changed=false;
         if(accountPassword){
           status.textContent='Saving Account ID password…';
-          await window.createPlayerLogin();
-          if(!document.getElementById('profile-account-status').textContent.includes('Signed in'))throw new Error(status.textContent||'Account password was not saved.');
+          const accountSaved = await window.createPlayerLogin();
+          if(!accountSaved)throw new Error(status.textContent||'Account password was not saved.');
           changed=true;
         }
         if(sharedPassword){
           status.textContent='Saving shared account…';
-          await window.saveSharedPlayerAccount();
-          if(!document.getElementById('profile-shared-status').textContent.match(/created|joined|owner|updated|signed in/i))throw new Error(document.getElementById('profile-shared-status').textContent||'Shared account was not saved.');
+          const sharedSaved = await window.saveSharedPlayerAccount();
+          if(!sharedSaved)throw new Error(document.getElementById('profile-shared-status').textContent||'Shared account was not saved.');
           changed=true;
         }
         const nickSaved=await window.saveMyNickname();
@@ -1098,12 +1099,13 @@
       const status = document.getElementById('profile-nickname-status');
       const save = document.getElementById('save-profile-nickname');
       if (!currentProfilePublicId || save.disabled) return false;
+      if (input.value.trim() === currentProfileNickname) return false;
       save.disabled = true; status.textContent = 'Saving nickname…';
       try {
         const session = await playerIdentity();
         if (sharedAccountState?.owner) {
           const renamed = await supabaseRequest('/rest/v1/rpc/rename_shared_player_account', 'POST', {target_username:input.value}, session.token);
-          if (!renamed?.ok) { status.textContent = renamed?.error || 'Shared account name could not be changed.'; save.disabled = false; return; }
+          if (!renamed?.ok) { status.textContent = renamed?.error || 'Shared account name could not be changed.'; save.disabled = false; return false; }
           sharedAccountState.username = renamed.username;
         } else if (sharedAccountState) {
           await supabaseRequest('/rest/v1/rpc/leave_shared_player_account', 'POST', {}, session.token);
@@ -1119,6 +1121,7 @@
           save.disabled = next > Date.now();
           return false;
         }
+        currentProfileNickname = result.nickname;
         nicknameByPublicId.set(currentProfilePublicId, result.nickname);
         showPlayerIdentity();
         status.textContent = 'Nickname saved!';
@@ -1191,8 +1194,8 @@
       const password = document.getElementById('profile-shared-password').value;
       const status = document.getElementById('profile-shared-status');
       const button = document.getElementById('save-shared-account');
-      if (!/^[A-Za-z0-9_-]{3,15}$/.test(username)) { status.textContent = 'Username must be 3–15 letters, numbers, underscores or hyphens.'; return; }
-      if (!/^\d{5,15}$/.test(password)) { status.textContent = 'Password must contain 5–15 digits.'; return; }
+      if (!/^[A-Za-z0-9_-]{3,15}$/.test(username)) { status.textContent = 'Username must be 3–15 letters, numbers, underscores or hyphens.'; return false; }
+      if (!/^\d{5,15}$/.test(password)) { status.textContent = 'Password must contain 5–15 digits.'; return false; }
       button.disabled = true; status.textContent = 'Creating account or checking password…';
       try {
         const session = await playerIdentity();
@@ -1206,6 +1209,7 @@
         document.getElementById('leave-shared-account').classList.toggle('hidden', !sharedAccountState || sharedAccountState.owner);
         status.textContent = result.owner ? 'You are signed in to your shared account.' : (result.updated ? 'Shared account password updated.' : 'Shared account created or joined.');
         showPlayerIdentity();
+        return true;
       } catch (e) { status.textContent = e.message; return false; }
       finally { button.disabled = false; }
     };
