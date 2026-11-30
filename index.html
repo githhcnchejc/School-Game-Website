@@ -1062,8 +1062,10 @@
         sharedAccountState = sharedState?.username ? sharedState : null;
         input.value = sharedAccountState?.username || profile.nickname || '';
         currentProfileNickname = input.value.trim();
-        currentProfileNickname = input.value.trim();
-
+        document.getElementById('profile-shared-connections').textContent=String(Number(sharedState?.connections||0));
+        document.getElementById('profile-shared-online').textContent=String(Number(sharedState?.online_connections||0));
+        document.getElementById('profile-shared-password-state').textContent=sharedAccountState?'Set · protected':'Not connected';
+        document.getElementById('profile-account-password-state').textContent=session.isAnonymous===false?'Set · protected':'Not set';
         sharedStatus.textContent = sharedAccountState ? (sharedAccountState.owner ? 'This is your shared account. Other players can join with its password.' : 'You are using the shared account "' + sharedAccountState.username + '".') : 'No shared account joined.';
         leaveShared.classList.toggle('hidden', !sharedAccountState || sharedAccountState.owner);
         if (profile.nickname) nicknameByPublicId.set(String(profile.public_id), profile.nickname);
@@ -1088,19 +1090,12 @@
     };
     window.saveProfileEverything = async function () {
       const button=document.getElementById('save-everything-profile');
-      const accountPassword=document.getElementById('profile-account-password').value;
       const sharedPassword=document.getElementById('profile-shared-password').value;
       const status=document.getElementById('profile-login-status');
       if(button.disabled)return;
       button.disabled=true;button.textContent='Saving Everything…';
       try{
         let changed=false;
-        if(accountPassword){
-          status.textContent='Saving Account ID password…';
-          const accountSaved = await window.createPlayerLogin();
-          if(!accountSaved)throw new Error(status.textContent||'Account password was not saved.');
-          changed=true;
-        }
         if(sharedPassword){
           status.textContent='Saving shared account…';
           const sharedSaved = await window.saveSharedPlayerAccount();
@@ -1175,31 +1170,49 @@
       startPresenceHeartbeat(session);updatePlayerAuthButton(session);return session;
     }
     function updatePlayerAuthButton(session=visitorSession) {
-      const button=document.getElementById('profile-auth-toggle');if(!button)return;
       const signedIn=session?.isAnonymous===false;
-      button.textContent=signedIn?'Log Out':'Sign In';
-      button.className='w-full px-3 py-2 rounded-lg '+(signedIn?'bg-[#374151] hover:bg-[#4b5563]':'bg-violet-700 hover:bg-violet-600')+' text-white text-xs font-semibold';
+      const signIn=document.getElementById('profile-sign-in-button');
+      const signOut=document.getElementById('profile-sign-out-button');
+      if(signIn){signIn.disabled=signedIn;signIn.classList.toggle('opacity-40',signedIn);}
+      if(signOut){signOut.disabled=!signedIn;signOut.classList.toggle('opacity-40',!signedIn);}
+      const accountState=document.getElementById('profile-account-password-state');
+      if(accountState)accountState.textContent=signedIn?'Set · protected':'Not set';
     }
-    window.togglePlayerAccountSession=async function(){
-      if(visitorSession?.isAnonymous===false)return window.signOutPlayerAccount();
-      return window.signInPlayerAccount();
+    window.refreshProfileAccountDetails=async function(sessionOverride){
+      const status=document.getElementById('profile-shared-status');
+      try{
+        const session=sessionOverride||await playerIdentity();
+        const state=await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state','POST',{},session.token);
+        sharedAccountState=state?.username?state:null;
+        const connections=Number(sharedAccountState?.connections||0);
+        const online=Number(sharedAccountState?.online_connections||0);
+        const count=document.getElementById('profile-shared-connections');
+        const onlineCount=document.getElementById('profile-shared-online');
+        const sharedPasswordState=document.getElementById('profile-shared-password-state');
+        if(count)count.textContent=String(connections);
+        if(onlineCount)onlineCount.textContent=String(online);
+        if(sharedPasswordState)sharedPasswordState.textContent=sharedAccountState?'Set · protected':'Not connected';
+        if(status)status.textContent=sharedAccountState?(sharedAccountState.owner?'Shared account: '+sharedAccountState.username+' (owner)':'Connected to shared account: '+sharedAccountState.username):'No shared account connected.';
+        document.getElementById('leave-shared-account')?.classList.toggle('hidden',!sharedAccountState||sharedAccountState.owner);
+        return sharedAccountState;
+      }catch(e){if(status)status.textContent='Could not load shared account details: '+e.message;throw e;}
     };
     window.togglePlayerAccountPassword=function(){const input=document.getElementById('profile-account-password'),button=document.getElementById('toggle-player-account-password');input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Show':'Hide';};
     window.createPlayerLogin=async function(){
       const button=document.getElementById('create-player-login'),status=document.getElementById('profile-login-status'),password=document.getElementById('profile-account-password').value;
       if(!/^\d{5,15}$/.test(password)){status.textContent='Password must contain 5–15 digits.';return false;}
       button.disabled=true;status.textContent='Securing your Account ID and moving your saves…';
-      try{const result=await callPlayerAccount('setup',{password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Password set. Your Account ID and existing game progress are protected for sign-in on other devices.';showPlayerIdentity();return true;}
+      try{const result=await callPlayerAccount('setup',{password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';document.getElementById('profile-account-password-state').textContent='Set · protected';status.textContent='Account created. Your Account ID and existing game progress are protected for sign-in on other devices.';updatePlayerAuthButton(session);await refreshProfileAccountDetails(session);showPlayerIdentity();return true;}
       catch(e){status.textContent=e.message;return false;}finally{button.disabled=false;}
     };
     window.signInPlayerAccount=async function(){
       const status=document.getElementById('profile-login-status'),id=document.getElementById('profile-login-id').value.trim(),password=document.getElementById('profile-login-password').value;status.textContent='Signing in…';
-      try{const result=await callPlayerAccount('login',{public_id:id,password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Signed in. Your saved game progress is connected to this Account ID.';showPlayerIdentity();await refreshNicknameDirectory();}
+      try{const result=await callPlayerAccount('login',{public_id:id,password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Signed in. Your saved game progress is connected to this Account ID.';updatePlayerAuthButton(session);await refreshProfileAccountDetails(session);showPlayerIdentity();await refreshNicknameDirectory();}
       catch(e){status.textContent=e.message;}
     };
     window.signOutPlayerAccount=async function(){
       const status=document.getElementById('profile-login-status');status.textContent='Signing out…';
-      try{const current=await ensureVisitor();if(current.isAnonymous===false)await fetch(SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+current.token}});try{localStorage.removeItem(PLAYER_SESSION_KEY);}catch{}visitorSession=null;visitorPending=null;registeredPlayers.clear();window.location.reload();}
+      try{let current=visitorSession;try{current=current||JSON.parse(localStorage.getItem(PLAYER_SESSION_KEY)||'null');}catch{}if(current?.isAnonymous===false&&current.token)await fetch(SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+current.token}});try{localStorage.removeItem(PLAYER_SESSION_KEY);}catch{}visitorSession=null;visitorPending=null;registeredPlayers.clear();window.location.reload();}
       catch(e){status.textContent='Could not sign out: '+e.message;}
     };
     window.toggleSharedPasswordVisibility = function () {
@@ -1227,7 +1240,7 @@
         if (!result?.ok) throw new Error(result?.error || 'Account could not be saved.');
         const state = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
         sharedAccountState = state?.username ? state : null;
-        document.getElementById('leave-shared-account').classList.toggle('hidden', !sharedAccountState || sharedAccountState.owner);
+        await window.refreshProfileAccountDetails(session);
         status.textContent = result.owner ? 'You are signed in to your shared account.' : (result.updated ? 'Shared account password updated.' : 'Shared account created or joined.');
         showPlayerIdentity();
         return true;
