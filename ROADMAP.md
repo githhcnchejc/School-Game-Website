@@ -803,3 +803,14 @@ Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project
 - [ ] Verify the report and Settings interactions in a real browser after Pages deployment.
 
 Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`. Frontend commits: `9b481e22fb36b63d0116912f3565e00de75570c6`, `410bd0f97f09190074f54cd66f93687c8f24b0e4`; SQL source commit: `2adc2174d1b514d7698c9f8183726aa228624576`. Migration applied successfully; browser test and Pages deployment confirmation remain outstanding.
+
+
+## 2026-11-29 — Profile rollback and guest game launch
+
+- [x] Remove the recently added Account ID and shared-account controls from Settings → Profile while retaining nickname editing.
+- [x] Remove the sign-in requirement from game launching; use the existing anonymous visitor identity for game access and saves.
+- [x] Preserve unrelated games, descriptions, admin controls, and all player/save/database data.
+- [x] Validate inline JavaScript syntax, duplicate HTML IDs, and a mocked anonymous-player game launch.
+- [ ] Confirm the published Pages site refreshes and test an actual guest launch in a browser.
+
+Contributor: Hunter (ChatGPT-assisted). Target: main. Frontend commit: 5e69a972ce7ca80a4cc57bfef76f13f5ba48c206. No database changes or data deletion/reset.
