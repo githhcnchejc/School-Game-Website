@@ -1026,3 +1026,11 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Invalid anonymous sessions follow the existing refresh/re-registration path; non-anonymous sessions are not silently replaced.
 - No database or player data changes. Main commit: `e61efb4c53a02073e425013af14717f7e470a4d4`.
 - Browser verification is still required after the site refreshes.
+
+
+## Latest game-launch recovery update — 2026-11-29
+
+- Production logs showed that Supabase Auth can accept a JWT after its Auth user has been deleted; validating the token through `/auth/v1/user` alone therefore did not prevent stale IDs from reaching `player_profiles`.
+- `index.html` now captures PostgREST error codes and, if anonymous-player registration fails specifically with the Auth-user foreign-key error, clears that browser's stale anonymous session, creates a new anonymous session, and retries registration. Non-anonymous sessions are not automatically replaced.
+- Main commit: `0c73af75d9c867e5329f754cf42f55cfeae8f027`. No database or player data changes.
+- Remaining verification: confirm the Pages publish and test Play Now in a real browser; this environment cannot interact with the user's browser UI.
