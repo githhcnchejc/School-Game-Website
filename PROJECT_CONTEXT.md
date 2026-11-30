@@ -900,3 +900,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: read back the main `index.html`; both executable inline JavaScript blocks compiled successfully; no duplicate HTML IDs; confirmed description field and both RPC paths. Database read-back confirmed both public RPCs are SECURITY INVOKER and executable by authenticated only, with the private helper grants restricted to authenticated. Security advisor no longer flags the new description RPCs; pre-existing unrelated advisor findings remain.
 - Browser test of both editor modes and live GitHub Pages cache/deployment completion remain unverified in this session. No player data was modified.
 - Next: reload the live site, test Admin Edit and Edit Code separately, save a description, and verify the Games Library card shows it after reload.
+
+
+## 2026-11-29 — Visitor game problem reports (development only)
+
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` branch; shared Supabase migration prepared but not applied.
+- Added a public **Report Problem** button on the Games tab. Visitors can select an available game and submit a plain-text description limited to 300 characters; the game ID/title are stored with the report.
+- Added **Admin Panel → Problem Reports**, which loads the 100 most recent reports for authorized administrators. Report content is rendered as text, not HTML.
+- Added `database/game_problem_reports.sql` with RLS enabled, authenticated visitor INSERT access (the site creates anonymous Auth sessions), and SELECT access restricted by `private.is_site_admin()`. No public report-reading, update, or delete permission is granted. Reports are not tied by foreign key to games, so deleting a game will not erase its reports.
+- Verification: development `index.html` read back from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed the public entry point, 300-character validation, submit endpoint, and admin-only loading guard. Live database table/policies were not changed or applied. Browser submission/admin viewing not tested.
+- Blocker: the shared Supabase schema is production data infrastructure. The SQL migration is prepared but requires explicit approval before application. The frontend is on `development` only; main/live deployment has not been changed.
+- Next: obtain approval to apply the migration to shared Supabase, test visitor submission and admin-only viewing, then request separate approval before merging/deploying.
