@@ -1034,3 +1034,7 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - `index.html` now captures PostgREST error codes and, if anonymous-player registration fails specifically with the Auth-user foreign-key error, clears that browser's stale anonymous session, creates a new anonymous session, and retries registration. Non-anonymous sessions are not automatically replaced.
 - Main commit: `0c73af75d9c867e5329f754cf42f55cfeae8f027`. No database or player data changes.
 - Remaining verification: confirm the Pages publish and test Play Now in a real browser; this environment cannot interact with the user's browser UI.
+
+
+## Player session recovery
+If a device retains an Auth session for a user removed during the authorized account reset, `ensureVisitor()` must recover from the `player_profiles_user_id_fkey` error by clearing only `devhub_player_session_v1`, acquiring a fresh anonymous visitor session, and registering it. Do not clear unrelated local storage or local game restore data. Admin session handling must remain separate.
