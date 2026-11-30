@@ -606,6 +606,9 @@
         </div>
         <div id="owner-code-source-panel" class="hidden space-y-3">
           <p id="owner-code-editor-description" class="text-xs text-neutral-400"></p>
+          <label for="owner-game-description" class="block text-xs font-semibold text-neutral-300">Game Description</label>
+          <textarea id="owner-game-description" maxlength="2000" rows="3" placeholder="Describe what players can do in this game..." class="w-full px-3 py-2.5 rounded bg-[#090909] border border-[#444] text-white text-sm" style="resize:vertical"></textarea>
+          <p class="text-[11px] text-neutral-500">Shown on the game's card in the Games Library. Maximum 2,000 characters.</p>
           <label for="owner-game-announcement" class="block text-xs font-semibold text-neutral-300">Game Announcement (optional)</label>
           <textarea id="owner-game-announcement" maxlength="500" rows="3" placeholder="Example: New update! Added two levels and fixed the scoreboard." class="w-full px-3 py-2.5 rounded bg-[#090909] border border-[#444] text-white text-sm" style="resize:vertical"></textarea>
           <p class="text-[11px] text-neutral-500">This message appears above the game's picture in the Games Library. Maximum 500 characters.</p>
@@ -1886,6 +1889,7 @@
       document.getElementById('owner-game-source').value = '';
       document.getElementById('owner-game-language').value = 'html';
       document.getElementById('owner-game-announcement').value = '';
+      document.getElementById('owner-game-description').value = game.description || '';
       document.getElementById('admin-game-cover-file').value = '';
       document.getElementById('admin-game-cover-status').textContent = '';
       document.getElementById('admin-game-cover-panel').classList.remove('hidden');
@@ -1904,6 +1908,7 @@
         document.getElementById('owner-game-language').value = loadedSource.language;
         document.getElementById('owner-game-source').value = loadedSource.source;
         document.getElementById('owner-game-announcement').value = result.announcement || '';
+        document.getElementById('owner-game-description').value = game.description || '';
         document.getElementById('owner-code-editor-description').textContent = 'Administrator editing ' + game.title + '. Save to update the published source for everyone.';
         document.getElementById('owner-code-editor-status').textContent = 'Source loaded. Your changes are not live until you save.';
       } catch (e) {
@@ -2035,6 +2040,8 @@
         document.getElementById('owner-game-language').value = loadedSource.language;
         document.getElementById('owner-game-source').value = loadedSource.source;
         document.getElementById('owner-game-announcement').value = result.announcement || '';
+        const listedGame = sharedGames.find(g => g.id === ownerCodeEditor.gameId);
+        document.getElementById('owner-game-description').value = listedGame?.description || '';
         document.getElementById('owner-code-editor-description').textContent = 'Editing ' + ownerCodeEditor.title + '. Save to replace the currently published source.';
         document.getElementById('owner-code-entry-panel').classList.add('hidden');
         document.getElementById('owner-code-source-panel').classList.remove('hidden');
@@ -2049,6 +2056,8 @@
       const source = document.getElementById('owner-game-source').value;
       const language = document.getElementById('owner-game-language').value;
       const announcement = document.getElementById('owner-game-announcement').value;
+      const description = document.getElementById('owner-game-description').value.trim();
+      if (description.length > 2000) { showToast('Description must be 2,000 characters or less.', 'error'); return; }
       if (announcement.length > 500) { showToast('Announcement must be 500 characters or less.', 'error'); return; }
       if (!source.trim()) { showToast('Game source cannot be empty.', 'error'); return; }
       if (source.length > 200000) { showToast('Game source must be 200,000 characters or less on the current storage plan.', 'error'); return; }
@@ -2069,10 +2078,19 @@
                 {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_source: publishedSource, new_announcement: announcement}, session.token);
             })();
         if (!result?.ok) throw new Error(result?.error || 'Game source was not updated.');
+        const descriptionResult = ownerCodeEditor.adminMode
+          ? await supabaseRequest('/rest/v1/rpc/admin_update_game_description', 'POST',
+              {target_game_id: ownerCodeEditor.gameId, new_description: description}, adminSession.token)
+          : await (async () => {
+              const session = await playerIdentity();
+              return supabaseRequest('/rest/v1/rpc/update_game_description_with_owner_code', 'POST',
+                {target_game_id: ownerCodeEditor.gameId, owner_code: ownerCodeEditor.ownerCode, new_description: description}, session.token);
+            })();
+        if (!descriptionResult?.ok) throw new Error(descriptionResult?.error || 'Source saved, but the description could not be updated. Reopen the editor and save again.');
         const gameId = ownerCodeEditor.gameId;
         window.localRestores.delete(gameId);
         const savedGame = sharedGames.find(g => g.id === gameId);
-        if (savedGame) savedGame.announcement = announcement;
+        if (savedGame) { savedGame.announcement = announcement; savedGame.description = description; }
         renderGamesGrid();
         if (activeGame?.id === gameId) {
           activeGame = {...activeGame, code: publishedSource};
@@ -2091,6 +2109,7 @@
       document.getElementById('owner-code-entry').value = '';
       document.getElementById('owner-game-source').value = '';
       document.getElementById('owner-game-announcement').value = '';
+      document.getElementById('owner-game-description').value = '';
       document.getElementById('admin-game-cover-file').value = '';
       document.getElementById('admin-game-cover-status').textContent = '';
       window.updateAdminGameCoverPreview('');
