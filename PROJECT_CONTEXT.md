@@ -883,3 +883,9 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Kept the original Investments system and Real Estate (300 homes, rental income, and property upgrades) intact.
 - Existing saved stock and crypto holdings are converted once into cash at their last saved simulated prices when an older save is loaded. Existing cash, investments, businesses, careers, property ownership/upgrades, and mechanic progress are preserved. New cloud snapshots no longer contain stock/crypto data.
 - Embedded JavaScript syntax check passed; static checks confirmed removed market features have no remaining references and the retained features/cloud-save bridge remain present. No real player save rows were edited. No interactive browser test was available.
+
+
+## URL Runner YouTube status — 2026-11-29
+- Development branch `index.html` now converts YouTube watch, youtu.be, Shorts, live, embed, and playlist URLs into official privacy-enhanced embeds. Other URLs remain unchanged.
+- Code-level URL conversion and JavaScript syntax checks passed. Real browser playback and restricted-video fallback still need testing.
+- This is development-only. Main application code and deployment were not changed.
