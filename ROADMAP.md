@@ -792,3 +792,14 @@ Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project
 - Frontend commit: `e12e53b66e749d3823b34da8d8c5e4a2cc3d9427`; SQL file commit: `4f863c3cab5cd98143fa8a48351daade4ef8bae6`.
 - Verification: main `index.html` static JavaScript syntax check and duplicate-ID check passed; database table/policy/grant read-back and actual browser submission/admin display remain to be checked. No sample report was inserted.
 - Next: test the live website as a visitor and an authorized admin, including the 300-character limit and admin-only report visibility.
+
+
+## 2026-11-29 — Problem report identity and password visibility
+
+- [x] Capture each new report's 15-digit public Account ID server-side from the authenticated player profile.
+- [x] Display the reporter Account ID in Admin Panel → Problem Reports; mark historical reports without an ID as older/unavailable.
+- [x] Add Show/Hide for the shared-account password field in Settings → Profile, keep the just-entered value available after successful create/join/update, and clear it when the profile window closes.
+- [x] Apply the additive Supabase migration without changing existing reports or player data.
+- [ ] Verify the report and Settings interactions in a real browser after Pages deployment.
+
+Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`. Frontend commits: `9b481e22fb36b63d0116912f3565e00de75570c6`, `410bd0f97f09190074f54cd66f93687c8f24b0e4`; SQL source commit: `2adc2174d1b514d7698c9f8183726aa228624576`. Migration applied successfully; browser test and Pages deployment confirmation remain outstanding.
