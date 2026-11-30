@@ -908,3 +908,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Blockers: no full live-browser interaction test or Pages deployment confirmation. All admin rows were deleted earlier at the user's explicit request, so Admin Panel-only actions are not expected to work until admin access is re-established.
 - Next: browser-test a new visitor's ID display/copy, profile nickname save, game launch and autosave; do not recreate admin access without a separate instruction.
 - Migration commit: `a2afe30b1f282b3dd9064d30ec1c148ff4041f8c`.
+
+
+## 2026-11-29 — Repair stale visitor session blocking game launch
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main.
+- Root cause: `acquireVisitor()` trusted a cached, unexpired browser session without checking that its access token still mapped to the same existing Supabase Auth user. After account deletion or session invalidation, `registerPlayer()` attempted to insert `player_profiles.user_id` for a UUID no longer present in `auth.users`, triggering the `player_profiles_user_id_fkey` error and blocking Play Now.
+- Fix: before reusing a cached unexpired visitor session, call Supabase Auth `/user` with its token and confirm the returned user ID matches the cached ID. Invalid/expired tokens now continue through the existing refresh flow; an invalid anonymous session can be replaced by a fresh anonymous signup, while a saved non-anonymous account is not silently replaced.
+- No database schema, Auth users, profiles, game saves, game source, or player data were modified. No account or save data was deleted.
+- Commit: `e61efb4c53a02073e425013af14717f7e470a4d4`.
+- Verification: source read-back confirms the session validation is present and the old unconditional cached-session return is gone. A real live-browser Play Now test remains outstanding; ask the user to reload the website and try a game.
