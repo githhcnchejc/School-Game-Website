@@ -414,3 +414,12 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
 
 Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
+
+
+## 2026-11-29 — URL Runner YouTube embed fix (development only)
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` branch; no merge or deployment.
+- Updated `index.html` URL Runner so standard YouTube watch links, youtu.be short links, Shorts, live links, embed links, and playlist URLs are converted to YouTube's official privacy-enhanced `youtube-nocookie.com` embed player. Other website URLs continue loading unchanged.
+- Added the iframe permissions needed for normal YouTube playback (encrypted media, picture-in-picture, fullscreen, and related features) and clarified that owner-disabled embeds, age/account/region restrictions, and other sites' frame policies may still require opening a new tab. No proxy or restriction bypass was added.
+- Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
+- Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
+- Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
