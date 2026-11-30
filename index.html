@@ -232,10 +232,12 @@
     </div>
 
     <div class="notice">
-      Note: Major sites (like Google, YouTube, or GitHub) block embedding inside frames for security. Use "Open in New Tab" if a page refuses to connect.
+      YouTube links are converted to the official privacy-enhanced video player when embedding is allowed. Some videos disable embedding or have age, account, or region restrictions; use "Open in New Tab" for those. Other websites may block iframe viewing.
     </div>
 
-    <iframe id="viewer" src="https://wikipedia.org" title="URL Viewer"></iframe>
+    <iframe id="viewer" src="https://wikipedia.org" title="URL Viewer"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </section>
 
   <!-- =====================================================================
@@ -1394,12 +1396,48 @@
       return url;
     };
 
+    // Convert standard YouTube watch, Shorts, live, and short links into
+    // YouTube's official privacy-enhanced embed player. Normal URLs stay unchanged.
+    window.getYouTubeEmbedUrl = function (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        const host = parsed.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+        const isYouTube = host === 'youtube.com' || host === 'youtu.be' || host === 'youtube-nocookie.com';
+        if (!isYouTube) return null;
+
+        let videoId = '';
+        if (host === 'youtu.be') {
+          videoId = parsed.pathname.split('/').filter(Boolean)[0] || '';
+        } else if (parsed.pathname === '/watch') {
+          videoId = parsed.searchParams.get('v') || '';
+        } else {
+          const parts = parsed.pathname.split('/').filter(Boolean);
+          if (['shorts', 'embed', 'live'].includes(parts[0])) videoId = parts[1] || '';
+        }
+
+        const playlistId = parsed.searchParams.get('list') || '';
+        if (videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+          const embed = new URL('https://www.youtube-nocookie.com/embed/' + videoId);
+          if (playlistId) embed.searchParams.set('list', playlistId);
+          embed.searchParams.set('rel', '0');
+          embed.searchParams.set('playsinline', '1');
+          return embed.toString();
+        }
+        if (!videoId && playlistId && /^[A-Za-z0-9_-]+$/.test(playlistId)) {
+          return 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(playlistId);
+        }
+        return null;
+      } catch (error) {
+        return null;
+      }
+    };
+
     window.loadInFrame = function () {
       if (effectiveLock('url').locked && !adminUnlocked) return;
       const formatted = window.formatUrl(urlInput.value);
       if (formatted) {
         urlInput.value = formatted;
-        viewer.src = formatted;
+        viewer.src = window.getYouTubeEmbedUrl(formatted) || formatted;
       }
     };
 
