@@ -827,10 +827,10 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 
 ## Player ID sign-in and cross-device saves (2026-11-29)
 - Settings → Profile now displays the automatically generated 15-digit Account ID and supports setting a 5–15 digit password, signing in with an Account ID/password, and signing out.
-- Added the `player-id-account` Supabase Edge Function. Passwords are handled by Supabase Auth; the website stores only an ID-to-auth-user mapping, never a plaintext password. First-time setup transfers the existing player profile and `player_game_data` rows from the anonymous user to the password-backed account, preserving saves.
+- Added the `player-id-account` Supabase Edge Function. Passwords are handled by Supabase Auth; the website stores only an ID-to-auth-user mapping, never a plaintext password. First-time setup transfers the existing player profile, `player_game_data`, and `game_save_codes` rows from the anonymous user to the password-backed account, preserving saves.
 - Game launch now requires a password-backed signed-in account and directs guests to Settings → Profile. Game saves remain keyed to the authenticated `user_id`.
 - Admin → Other Profiles now has a confirmed Delete ID + Saves action. It deletes that profile's game saves and auth account; it does not run automatically.
 - Shared Supabase migrations: `add_player_id_password_signin` (private mapping table created but not used by the client) and `publish_player_login_mapping_service_only` (service-role-only public mapping table). Source SQL: `database/player_id_accounts.sql`.
-- Edge Function deployed: `player-id-account`, version 3, JWT verification enabled.
-- Contributor: Hunter (ChatGPT-assisted). Target: main + shared Supabase. Testing: migrations applied and Edge Function deployed; static source review only. Browser sign-up/sign-in, cross-device save restoration, and deletion flow still need live browser verification. Existing player saves were not reset or deleted during this implementation.
+- Edge Function deployed: `player-id-account`, version 4, JWT verification enabled.
+- Contributor: Hunter (ChatGPT-assisted). Target: main + shared Supabase. Testing: migrations applied and Edge Function v4 deployed; static source review only. Account transfer and deletion also include the separate game-save-code table. Browser sign-up/sign-in, cross-device save restoration, and deletion flow still need live browser verification. Existing player saves were not reset or deleted during this implementation.
 - Next: verify account creation/login on two devices, game save restoration, and admin deletion on the live site; then check the GitHub Pages deployment.
