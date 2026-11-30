@@ -834,3 +834,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Edge Function deployed: `player-id-account`, version 4, JWT verification enabled.
 - Contributor: Hunter (ChatGPT-assisted). Target: main + shared Supabase. Testing: migrations applied and Edge Function v4 deployed; static source review only. Account transfer and deletion also include the separate game-save-code table. Browser sign-up/sign-in, cross-device save restoration, and deletion flow still need live browser verification. Existing player saves were not reset or deleted during this implementation.
 - Next: verify account creation/login on two devices, game save restoration, and admin deletion on the live site; then check the GitHub Pages deployment.
+
+
+## 2026-11-29 — Profile sign-in persistence and unified save controls
+
+- Reworked Settings → Profile to show one **Save Everything** action for the Account ID password, shared-account password/create-or-join flow, and nickname; legacy action handlers remain hidden behind that single button.
+- Replaced separate Sign In and Sign Out controls with one button that changes label/action according to the current session.
+- Password entry fields are visible while the page is open and are not cleared when the Profile modal closes. Stored credentials remain securely hashed; the site cannot retrieve or display a password after it has been saved, so users must keep their own private copy.
+- Fixed session recovery so an expired/invalid signed-in refresh token is not silently replaced by a new guest identity. The existing Account ID remains available for a fresh sign-in; the login endpoint can obtain a temporary guest caller session if the prior browser session cannot refresh.
+- No database schema changes, player-save resets, or player-data deletions were made for this fix. The existing player-id-account Edge Function was not changed.
+- Contributor: Hunter (ChatGPT-assisted). Target: main. Verification: both inline JavaScript blocks compile, no duplicate HTML IDs, one visible Save Everything button, one visible Sign In/Log Out button, and all three password inputs are visible. Real browser reload/sign-in and cloud-save restoration testing remains outstanding; GitHub Pages deployment was not verified.
+- Relevant frontend commits: 85f56cf1f98a6581eac1d303a85258d4ce4909b4, c633f10ae4fa58581ca5422d8c69a9c7aaa530ac, 3a9d393638108c8b15c6af7c224d81c5b15f323c, 23409311c38f2afc6a339a3b91fbec2027cbd5cb, 16de75fd9b40c70dda3e078721c98b500695538a.
