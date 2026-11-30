@@ -769,3 +769,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Preserved Investments, Real Estate, 300-property ownership/upgrades/rental income, businesses, careers, mechanic progress, and the cloud save/load system.
 - Added one-time backward-compatible liquidation of any legacy stock/crypto holdings into cash using their last saved simulated prices. New snapshots omit the removed market fields and mark the conversion complete to prevent repeat crediting.
 - Validation: embedded JavaScript syntax passed; static removal/preservation checks passed; legacy liquidation arithmetic test passed ($5,000 cash + 2 AAPL shares at $250.42 + 0.5 BTC at $93,429 = $52,215.34). No player save rows were directly edited. No live browser test was available.
+
+
+## 2026-11-29 — URL Runner YouTube embed fix (development only)
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` branch; no merge or deployment.
+- Updated `index.html` URL Runner so standard YouTube watch links, youtu.be short links, Shorts, live links, embed links, and playlist URLs are converted to YouTube's official privacy-enhanced `youtube-nocookie.com` embed player. Other website URLs continue loading unchanged.
+- Added the iframe permissions needed for normal YouTube playback (encrypted media, picture-in-picture, fullscreen, and related features) and clarified that owner-disabled embeds, age/account/region restrictions, and other sites' frame policies may still require opening a new tab. No proxy or restriction bypass was added.
+- Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
+- Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
+- Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
