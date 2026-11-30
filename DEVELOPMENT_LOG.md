@@ -883,3 +883,16 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - No production test accounts were created; no player saves were reset or deleted.
 
 - Additional backend unit tests executed against the deployed version-5 Edge Function source with mocked Supabase clients: Account ID setup (including a 5-digit numeric password), derived-scheme login, and legacy-scheme login/upgrade. All 3 passed; the setup test verified synthetic email creation, mixed-character internal Auth credential, mapping scheme, and profile transfer.
+
+
+## 2026-11-29 — Revert recent Profile additions and restore guest play
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main.
+- Removed Account ID setup/sign-in/sign-out and shared-account username/password/connection UI from Settings → Profile. Kept the existing nickname field, cooldown, and nickname save flow.
+- Removed profile-only account handlers from the frontend while preserving the admin-side player-account deletion integration.
+- Removed the anonymous-session rejection in `playGame`; game source is now loaded with the existing automatic visitor session, so players do not need to sign in interactively to play.
+- Kept existing games, descriptions, admin tools, profile nicknames, save logic, account mappings, Supabase schema, Edge Functions, and player data untouched. No player save rows were deleted or reset.
+- Tests: both executable inline scripts compile; no duplicate HTML IDs; profile account controls absent; nickname editor retained; mocked anonymous visitor session successfully reached the game launch flow.
+- Blocker: no full live browser test; the live Pages URLs were not accessible from this test environment, so publish status is unconfirmed.
+- Next: verify the Pages deployment and test guest game launch on the published site.
+- Commit: 5e69a972ce7ca80a4cc57bfef76f13f5ba48c206.
