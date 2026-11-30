@@ -928,3 +928,9 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - No database schema, Auth account, profile, game save, or game source was changed. No player data was deleted or reset.
 - Commit: `0c73af75d9c867e5329f754cf42f55cfeae8f027`.
 - Static checks confirmed the error code is captured, the FK-specific recovery branch is present, the old cache is cleared before signup, and the non-anonymous guard remains. A real Play Now browser click and GitHub Pages publish confirmation are still outstanding.
+
+
+## 2026-11-29 — Recover stale deleted player sessions (Hunter / ChatGPT-assisted)
+- Fixed the player identity recovery path used by the Games tab. If a phone/browser retains a Supabase Auth session whose user was deleted during the authorized account reset, profile registration now detects the foreign-key error, discards only that stale player-session key, creates a fresh anonymous player identity, and retries registration.
+- The recovery is limited to the visitor session and does not clear unrelated browser storage or game-local restore data. Admin identity handling is unchanged.
+- Validation: verified the exact stale-session condition and retry path in `index.html`; a live mobile-browser click test is still required.
