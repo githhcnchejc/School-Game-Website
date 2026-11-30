@@ -535,3 +535,9 @@ Thumbnail editor changes copied to main (bf6e4cf1a5cddd82ee0eaffa611da8ae9d8f719
 Contributor: Hayley (ChatGPT-assisted). Target: documentation on main and development.
 
 Record the directing contributor (Hayley, Hunter, both, or Unverified) on all future work, with target branch or shared Supabase, actual test results and next steps. Historical work is attributed only where confirmed; unlabeled older entries are unverified. Read the authoritative logs on main before resuming work on either branch. No application code or database changes in this documentation update.
+
+
+## URL Runner YouTube status — 2026-11-29
+- Development branch `index.html` now converts YouTube watch, youtu.be, Shorts, live, embed, and playlist URLs into official privacy-enhanced embeds. Other URLs remain unchanged.
+- Code-level URL conversion and JavaScript syntax checks passed. Real browser playback and restricted-video fallback still need testing.
+- This is development-only. Main application code and deployment were not changed.
