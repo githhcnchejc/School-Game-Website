@@ -992,3 +992,5 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Production logs showed the previous version-4 Account ID setup requests returning HTTP 400. Version 5 is deployed with a derived internal Auth credential and clean Auth client; no version-5 end-to-end request has yet appeared in logs.
 - Limitation: a live browser session against GitHub Pages could not be run from this test environment, so this is handler/database verification, not a full browser-to-Auth end-to-end sign-in test. GitHub Pages publish status remains unconfirmed.
 - No production test accounts were created; no player saves were reset or deleted.
+
+- Additional backend unit tests executed against the deployed version-5 Edge Function source with mocked Supabase clients: Account ID setup (including a 5-digit numeric password), derived-scheme login, and legacy-scheme login/upgrade. All 3 passed; the setup test verified synthetic email creation, mixed-character internal Auth credential, mapping scheme, and profile transfer.
