@@ -7,6 +7,36 @@ create table if not exists public.game_problem_reports (
   created_at timestamptz not null default now()
 );
 
+alter table public.game_problem_reports
+  add column if not exists reporter_account_id bigint;
+
+create or replace function private.set_problem_report_reporter_account_id()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+begin
+  select pp.public_id
+    into new.reporter_account_id
+    from public.player_profiles as pp
+   where pp.user_id = auth.uid();
+
+  if new.reporter_account_id is null then
+    raise exception 'A registered player profile is required to submit a problem report.';
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function private.set_problem_report_reporter_account_id() from public, anon, authenticated;
+
+drop trigger if exists set_problem_report_reporter_account_id on public.game_problem_reports;
+create trigger set_problem_report_reporter_account_id
+before insert on public.game_problem_reports
+for each row execute function private.set_problem_report_reporter_account_id();
+
 create index if not exists game_problem_reports_created_at_idx
   on public.game_problem_reports (created_at desc);
 
