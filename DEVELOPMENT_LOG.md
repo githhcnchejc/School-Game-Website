@@ -860,3 +860,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - No player saves were reset or deleted. No Edge Function changes were made.
 - Contributor: Hunter (ChatGPT-assisted). Target: main. Static validation: inline JavaScript compile check passed, no duplicate HTML IDs, and the separate buttons/connection fields are present. Browser sign-in/reload and live GitHub Pages deployment still need end-to-end verification.
 - Frontend commits: 78a176dcfcc5120e5b07caa7e9a73223eb0dfceb, d7b43adc346751db90d33d0dd52ffbd6d53aaf40, 65abd94cae8c2244e25db261287dc1377608d4ce.
+
+
+## 2026-11-29 — Account and profile flow repair follow-up
+
+- Investigated recent production Supabase logs: the Account ID setup Edge Function was returning HTTP 400 on setup attempts, while the profile and shared-account details RPCs were returning HTTP 200. This isolated the account-creation failure to the Auth setup path rather than the profile read/RPC path.
+- Reworked the player-id-account Edge Function (version 5): it now derives an Auth-compatible internal credential from the user's numeric Account ID password, uses a clean Auth client for sign-in instead of reusing the caller-JWT client, and uses a valid reserved example.com synthetic email address. User-facing passwords remain 5–15 digits. Existing mapped accounts retain a legacy password scheme and are upgraded after a successful login.
+- Added public.player_login_accounts.password_scheme (default legacy; allowed values legacy/derived_v1). Applied to Supabase and tracked in database/player_login_password_scheme.sql.
+- Repaired Settings → Profile: shared-account username now has its own field instead of reusing the nickname field; nickname changes no longer rename/leave shared accounts; profile/account operations explicitly use the visitor/player session even while Admin Panel access is active; account creation/sign-in success is not rolled back in the UI merely because the optional connection-count refresh fails.
+- Shared connection-count SQL was tested by simulating both the owner and a member against the existing shared account. Both views correctly reported two other connected profiles and one online connection. RPC execute privileges were checked: authenticated can execute the account/profile RPCs; anon cannot.
+- Verified Edge Function is ACTIVE at version 5 with JWT verification enabled; static checks on the updated frontend are still required. No player saves were reset or deleted. No production test account was created.
+- Contributor: Hunter (ChatGPT-assisted). Target: main.
