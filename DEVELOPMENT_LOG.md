@@ -896,3 +896,15 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Blocker: no full live browser test; the live Pages URLs were not accessible from this test environment, so publish status is unconfirmed.
 - Next: verify the Pages deployment and test guest game launch on the published site.
 - Commit: 5e69a972ce7ca80a4cc57bfef76f13f5ba48c206.
+
+
+## 2026-11-29 — Repair player registration and restore 15-digit Account IDs
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`.
+- Diagnosed the broad player-action failure: the Auth signup trigger attempted to insert `player_profiles` with only `user_id`, but `public_id` is NOT NULL and had neither a default nor a profile trigger. Fresh visitor registration consequently failed.
+- Applied migration `restore_15_digit_player_account_ids`: added a private monotonic 15-digit sequence and a SECURITY DEFINER BEFORE INSERT trigger that assigns the ID server-side.
+- Added matching SQL source at `database/restore_15_digit_player_account_ids.sql`.
+- Tests: a transaction-scoped synthetic Auth signup automatically created profile ID `100000000000000`; the value passed the 15-digit constraint and the transaction was rolled back. The application inline script passed V8 syntax compilation. All 77 inline onclick handlers were matched to application functions; no duplicate HTML IDs.
+- Blockers: no full live-browser interaction test or Pages deployment confirmation. All admin rows were deleted earlier at the user's explicit request, so Admin Panel-only actions are not expected to work until admin access is re-established.
+- Next: browser-test a new visitor's ID display/copy, profile nickname save, game launch and autosave; do not recreate admin access without a separate instruction.
+- Migration commit: `a2afe30b1f282b3dd9064d30ec1c148ff4041f8c`.
