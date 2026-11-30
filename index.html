@@ -1258,6 +1258,7 @@
         button.classList.add('hidden');
         document.getElementById('profile-nickname-input').value = nicknameByPublicId.get(String(currentProfilePublicId)) || '';
         status.textContent = 'You left the shared account. Your own saved games are still here.';
+        await window.refreshProfileAccountDetails(session);
         showPlayerIdentity();
       } catch (e) { status.textContent = e.message; }
       finally { button.disabled = false; }
