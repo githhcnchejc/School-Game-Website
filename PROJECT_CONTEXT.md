@@ -956,3 +956,5 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - No database schema changes, player-save resets, or player-data deletions were made for this fix. The existing player-id-account Edge Function was not changed.
 - Contributor: Hunter (ChatGPT-assisted). Target: main. Verification: both inline JavaScript blocks compile, no duplicate HTML IDs, one visible Save Everything button, one visible Sign In/Log Out button, and all three password inputs are visible. Real browser reload/sign-in and cloud-save restoration testing remains outstanding; GitHub Pages deployment was not verified.
 - Relevant frontend commits: 85f56cf1f98a6581eac1d303a85258d4ce4909b4, c633f10ae4fa58581ca5422d8c69a9c7aaa530ac, 3a9d393638108c8b15c6af7c224d81c5b15f323c, 23409311c38f2afc6a339a3b91fbec2027cbd5cb, 16de75fd9b40c70dda3e078721c98b500695538a.
+
+- Final validation follow-up commit: c61de1e6e53d909a7233a5e99d36a5c561a484d6 (nickname baseline and cooldown handling for the unified Save Everything action).
