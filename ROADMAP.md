@@ -757,3 +757,16 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
 - Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
 - Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
+
+
+## 2026-11-29 — Game description editor restoration release
+
+- [x] Restore Game Description in the shared Admin Edit and per-game Edit Code editor.
+- [x] Prefill the existing description and enforce a 2,000-character limit.
+- [x] Save descriptions through distinct administrator-checked and game-edit-code-checked RPC paths.
+- [x] Update the Games Library card after a successful description save.
+- [x] Apply and verify the required Supabase functions and least-privilege grants.
+- [x] Commit the focused frontend change to `main` rather than merging the divergent development branch and its unrelated changes.
+- [ ] Verify both editor flows and the updated card in a real browser after the live site refreshes.
+
+Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project `pqlywqqkdawrpxabnfmt`. Frontend commit `32f94975932ab62a3f6db2f917be5d58b8e5aabf`; SQL file commit `9bcba57eec094d6f3e0bd1028b162ed249f5ae54`. Static JavaScript and database permission checks passed; real browser test remains pending.
