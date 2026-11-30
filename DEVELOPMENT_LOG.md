@@ -778,3 +778,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
 - Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
 - Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
+
+
+## 2026-11-29 — Restore game descriptions in both editors
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main website frontend and shared Supabase database.
+- Restored a 2,000-character Game Description field in the shared editor used by Admin Edit and per-game Edit Code. Existing descriptions are prefilled, and the Games Library card refreshes after the description RPC confirms success.
+- Added and applied separate permission-checked RPCs: admin editing validates the designated site administrator; per-game editing validates the signed-in player and that game's edit code. Public wrappers use SECURITY INVOKER; private helpers enforce authorization. No game IDs, source code beyond the editor workflow, or player save rows were reset.
+- Frontend commit: `32f94975932ab62a3f6db2f917be5d58b8e5aabf`. Applied Supabase migrations `restore_game_description_editors` and `secure_game_description_rpc_grants`. Consolidated SQL file commit: `9bcba57eec094d6f3e0bd1028b162ed249f5ae54`.
+- Testing: main source read-back; 2 executable inline scripts passed V8 syntax compilation; no duplicate HTML IDs; both RPC calls present. Database read-back confirmed final function security modes and grants. Security advisor showed no new description RPC warning after hardening.
+- Blockers: real browser interactions and confirmation that GitHub Pages has finished publishing were not available. No player data was changed.
+- Next step: user reloads the live site and checks both editor paths, then confirms the saved description appears on the Games Library card after a refresh.
