@@ -703,63 +703,16 @@
         <button type="button" onclick="closeProfileSettings()" class="text-neutral-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
-        <div class="rounded-lg border border-[#3b82f6]/40 bg-[#172033] p-3 space-y-3">
-          <section class="space-y-2">
-            <div class="text-xs font-semibold text-blue-200">Account overview</div>
-            <div class="flex items-center justify-between gap-2"><strong id="profile-account-id" class="font-mono text-sm tracking-wider text-white">Loading…</strong><span id="profile-account-status" class="text-[11px] text-neutral-300">Guest account</span></div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Account password</div><div id="profile-account-password-state" class="text-white font-semibold">Not set</div></div>
-              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Shared account</div><div id="profile-shared-password-state" class="text-white font-semibold">Not connected</div></div>
-            </div>
-          </section>
-          <section class="border-t border-[#34415a] pt-3 space-y-2">
-            <div class="text-xs font-semibold text-neutral-200">Create account</div>
-            <p class="text-xs text-neutral-400">Protect this automatic Account ID with a password. Your existing progress stays with this ID.</p>
-            <input id="profile-account-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="Create account password · 5–15 digits" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest">
-            <button type="button" id="create-player-login" onclick="createPlayerLogin()" class="w-full px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold">Create Account / Set Password</button>
-            <p class="text-[11px] text-neutral-400">The password you enter stays visible in this field. Saved passwords are securely hashed and cannot be retrieved later.</p>
-          </section>
-          <section class="border-t border-[#34415a] pt-3 space-y-2">
-            <div class="text-xs font-semibold text-neutral-200">Sign in to an existing account</div>
-            <input id="profile-login-id" inputmode="numeric" maxlength="15" placeholder="15-digit Account ID" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm font-mono">
-            <input id="profile-login-password" type="text" inputmode="numeric" maxlength="15" placeholder="Account password" class="w-full px-3 py-2 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest">
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="profile-sign-in-button" onclick="signInPlayerAccount()" class="px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Sign In</button>
-              <button type="button" id="profile-sign-out-button" onclick="signOutPlayerAccount()" class="px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold">Sign Out</button>
-            </div>
-            <p id="profile-login-status" class="text-xs text-neutral-300" aria-live="polite"></p>
-          </section>
-          <section class="border-t border-[#34415a] pt-3 space-y-2">
-            <div class="flex items-center justify-between gap-2"><div class="text-xs font-semibold text-neutral-200">Shared account connections</div><button type="button" onclick="refreshProfileAccountDetails()" class="text-[11px] text-blue-300 hover:text-white">Refresh</button></div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Other connected accounts</div><div id="profile-shared-connections" class="text-white text-lg font-bold">0</div></div>
-              <div class="rounded bg-[#101827] p-2"><div class="text-neutral-400">Online now</div><div id="profile-shared-online" class="text-white text-lg font-bold">0</div></div>
-            </div>
-            <p class="text-[11px] text-neutral-400">Counts other player profiles linked to your shared account, excluding you. Online means active in the last 90 seconds.</p>
-          </section>
-        </div>
         <label for="profile-nickname-input" class="block text-xs font-semibold text-neutral-300">Nickname</label>
         <input id="profile-nickname-input" maxlength="20" autocomplete="nickname" placeholder="Enter a unique nickname" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm focus:outline-none focus:border-blue-500">
         <p class="text-xs text-neutral-400">2–20 characters. Letters, numbers, spaces, underscores and hyphens. Nicknames must be unique, including capitalization differences.</p>
         <p id="profile-nickname-cooldown" class="text-xs text-amber-300"></p>
-        <div class="border-t border-[#333] pt-3 mt-3 space-y-2">
-          <label for="profile-shared-username" class="block text-xs font-semibold text-neutral-300">Shared account username</label>
-          <input id="profile-shared-username" type="text" maxlength="15" autocomplete="off" placeholder="3–15 letters, numbers, _ or -" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm focus:outline-none focus:border-blue-500">
-          <label for="profile-shared-password" class="block text-xs font-semibold text-neutral-300">Shared account password</label>
-          <input id="profile-shared-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="Set or change shared password · 5–15 digits" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-blue-500">
-          <p class="text-xs text-neutral-400">The saved password is hashed and cannot be shown again. Enter a new one here to create/join or update your shared account password.</p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="save-shared-account" onclick="saveSharedPlayerAccount()" class="px-3 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold">Create / Join / Update Shared Account</button>
-            <button type="button" id="leave-shared-account" onclick="leaveSharedPlayerAccount()" class="hidden px-3 py-2 rounded-lg bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold">Leave Shared Account</button>
-          </div>
-          <p id="profile-shared-status" class="text-xs text-neutral-300" aria-live="polite"></p>
-        </div>
         <button type="button" id="save-profile-nickname" class="hidden" aria-hidden="true"></button>
         <p id="profile-nickname-status" class="text-xs text-neutral-300" aria-live="polite"></p>
       </div>
       <div class="px-5 py-3 border-t border-[#333] flex justify-end gap-2">
         <button type="button" onclick="closeProfileSettings()" class="px-4 py-2 rounded-lg bg-[#374151] text-white text-sm">Close</button>
-        <button type="button" id="save-everything-profile" onclick="saveProfileEverything()" class="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg"><i class="fa-solid fa-floppy-disk mr-2"></i>Save Everything</button>
+        <button type="button" id="save-everything-profile" onclick="saveProfileEverything()" class="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg"><i class="fa-solid fa-floppy-disk mr-2"></i>Save Nickname</button>
       </div>
     </div>
   </div>
@@ -892,11 +845,11 @@
     let playerListOffset = 0, playerListLoading = false, resetPending = false, playerListRefreshTimer = null;
     let presenceHeartbeatTimer = null, presenceHeartbeatUserId = null;
     const nicknameByPublicId = new Map();
-    let currentProfilePublicId = null, sharedAccountState = null, currentProfileNickname = '';
+    let currentProfilePublicId = null, currentProfileNickname = '';
     function showPlayerIdentity(message) {
       const el = document.getElementById('visitor-id-display');
       const publicId = canManageGames() ? (adminPublicId || visitorPublicId) : visitorPublicId;
-      const nickname = sharedAccountState?.username || nicknameByPublicId.get(String(publicId || ''));
+      const nickname = nicknameByPublicId.get(String(publicId || ''));
       if (el) el.textContent = message || ((nickname ? nickname + ' · ' : '') + 'Account ID: ' + (publicId || 'connecting…'));
       const copy = document.getElementById('copy-player-id-btn');
       if (copy) copy.disabled = !/^\d{15}$/.test(String(publicId || ''));
@@ -1010,17 +963,13 @@
         for (const row of (Array.isArray(rows) ? rows : [])) {
           if (row.nickname) nicknameByPublicId.set(String(row.public_id), row.nickname);
         }
-        try {
-          const state = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
-          sharedAccountState = state?.username ? state : null;
-        } catch { sharedAccountState = null; }
         showPlayerIdentity();
       } catch (e) { console.warn('Nickname directory:', e.message); }
     }
     function startVisitor() {
       ensureVisitor().then(() => refreshNicknameDirectory()).catch(e => {
         console.warn('Player sign-in:', e.message);
-        if (!canManageGames()) showPlayerIdentity('Player ID unavailable — cloud saves require sign-in setup.');
+        if (!canManageGames()) showPlayerIdentity('Player ID unavailable — refresh the page to reconnect.');
       });
     }
 
@@ -1049,28 +998,8 @@
         const profile = rows?.[0];
         if (!profile) throw new Error('Profile not found. Please reload and try again.');
         currentProfilePublicId = String(profile.public_id);
-        document.getElementById('profile-account-id').textContent = currentProfilePublicId;
-        document.getElementById('profile-account-status').textContent = session.isAnonymous === false ? 'Signed in' : 'Guest · not signed in';
-        updatePlayerAuthButton(session);
-        document.getElementById('profile-login-id').value = '';
-        document.getElementById('profile-login-password').value = '';
-        document.getElementById('profile-login-status').textContent = session.isAnonymous === false ? 'You are signed in. Your cloud saves follow this Account ID.' : 'Set a password to protect this automatic ID, or sign in to an existing ID.';
-
         input.value = profile.nickname || '';
-        const sharedPassword = document.getElementById('profile-shared-password');
-        const sharedStatus = document.getElementById('profile-shared-status');
-        const leaveShared = document.getElementById('leave-shared-account');
-        const sharedState = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
-        sharedAccountState = sharedState?.username ? sharedState : null;
-        input.value = profile.nickname || '';
-        document.getElementById('profile-shared-username').value = sharedAccountState?.username || '';
         currentProfileNickname = input.value.trim();
-        document.getElementById('profile-shared-connections').textContent=String(Number(sharedState?.connections||0));
-        document.getElementById('profile-shared-online').textContent=String(Number(sharedState?.online_connections||0));
-        document.getElementById('profile-shared-password-state').textContent=sharedAccountState?'Set · protected':'Not connected';
-        document.getElementById('profile-account-password-state').textContent=session.isAnonymous===false?'Set · protected':'Not set';
-        sharedStatus.textContent = sharedAccountState ? (sharedAccountState.owner ? 'This is your shared account. Other players can join with its password.' : 'You are using the shared account "' + sharedAccountState.username + '".') : 'No shared account joined.';
-        leaveShared.classList.toggle('hidden', !sharedAccountState || sharedAccountState.owner);
         if (profile.nickname) nicknameByPublicId.set(String(profile.public_id), profile.nickname);
         else nicknameByPublicId.delete(String(profile.public_id));
         const next = profile.nickname_changed_at ? Date.parse(profile.nickname_changed_at) + 86400000 : 0;
@@ -1092,25 +1021,21 @@
       currentProfilePublicId = null;
     };
     window.saveProfileEverything = async function () {
-      const button=document.getElementById('save-everything-profile');
-      const sharedPassword=document.getElementById('profile-shared-password').value;
-      const status=document.getElementById('profile-login-status');
-      if(button.disabled)return;
-      button.disabled=true;button.textContent='Saving Everything…';
-      try{
-        let changed=false;
-        if(sharedPassword){
-          status.textContent='Saving shared account…';
-          const sharedSaved = await window.saveSharedPlayerAccount();
-          if(!sharedSaved)throw new Error(document.getElementById('profile-shared-status').textContent||'Shared account was not saved.');
-          changed=true;
-        }
-        const nickSaved=await window.saveMyNickname();
-        if(nickSaved)changed=true;
-        if(changed)showToast('Everything saved successfully.','success');
-        else showToast('Everything is already up to date.','info');
-      }catch(e){status.textContent='Save failed: '+e.message;showToast('Could not save everything: '+e.message,'error');}
-      finally{button.disabled=false;button.innerHTML='<i class="fa-solid fa-floppy-disk mr-2"></i>Save Everything';}
+      const button = document.getElementById('save-everything-profile');
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = 'Saving…';
+      try {
+        const saved = await window.saveMyNickname();
+        if (saved) showToast('Nickname saved successfully.', 'success');
+        else showToast('Nickname is already up to date.', 'info');
+      } catch (e) {
+        document.getElementById('profile-nickname-status').textContent = 'Save failed: ' + e.message;
+        showToast('Could not save nickname: ' + e.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>Save Nickname';
+      }
     };
     window.saveMyNickname = async function () {
       const input = document.getElementById('profile-nickname-input');
@@ -1155,109 +1080,6 @@
       if (!response.ok) throw new Error(result.error || 'Account request failed.');
       return result;
     }
-    function applyPlayerAccountSession(result) {
-      const oldId = visitorSession?.id, session = normalizedSession({...result.session,user:result.user});
-      visitorSession=session;visitorPending=null;
-      try { localStorage.setItem(PLAYER_SESSION_KEY,JSON.stringify(session)); } catch(e) { console.error('Could not persist account session:',e); }
-      if(oldId)registeredPlayers.delete(oldId);
-      registerPlayer(session).catch(e=>console.warn('Player registration:',e.message));
-      startPresenceHeartbeat(session);updatePlayerAuthButton(session);return session;
-    }
-    function updatePlayerAuthButton(session=visitorSession) {
-      const signedIn=session?.isAnonymous===false;
-      const signIn=document.getElementById('profile-sign-in-button');
-      const signOut=document.getElementById('profile-sign-out-button');
-      if(signIn){signIn.disabled=signedIn;signIn.classList.toggle('opacity-40',signedIn);}
-      if(signOut){signOut.disabled=!signedIn;signOut.classList.toggle('opacity-40',!signedIn);}
-      const accountState=document.getElementById('profile-account-password-state');
-      if(accountState)accountState.textContent=signedIn?'Set · protected':'Not set';
-    }
-    window.refreshProfileAccountDetails=async function(sessionOverride){
-      const status=document.getElementById('profile-shared-status');
-      try{
-        const session=sessionOverride||await ensureVisitor();
-        const state=await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state','POST',{},session.token);
-        sharedAccountState=state?.username?state:null;
-        const connections=Number(sharedAccountState?.connections||0);
-        const online=Number(sharedAccountState?.online_connections||0);
-        const count=document.getElementById('profile-shared-connections');
-        const onlineCount=document.getElementById('profile-shared-online');
-        const sharedPasswordState=document.getElementById('profile-shared-password-state');
-        if(count)count.textContent=String(connections);
-        if(onlineCount)onlineCount.textContent=String(online);
-        if(sharedPasswordState)sharedPasswordState.textContent=sharedAccountState?'Set · protected':'Not connected';
-        if(status)status.textContent=sharedAccountState?(sharedAccountState.owner?'Shared account: '+sharedAccountState.username+' (owner)':'Connected to shared account: '+sharedAccountState.username):'No shared account connected.';
-        document.getElementById('leave-shared-account')?.classList.toggle('hidden',!sharedAccountState||sharedAccountState.owner);
-        return sharedAccountState;
-      }catch(e){if(status)status.textContent='Could not load shared account details: '+e.message;throw e;}
-    };
-    window.togglePlayerAccountPassword=function(){const input=document.getElementById('profile-account-password'),button=document.getElementById('toggle-player-account-password');input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Show':'Hide';};
-    window.createPlayerLogin=async function(){
-      const button=document.getElementById('create-player-login'),status=document.getElementById('profile-login-status'),password=document.getElementById('profile-account-password').value;
-      if(!/^\d{5,15}$/.test(password)){status.textContent='Password must contain 5–15 digits.';return false;}
-      button.disabled=true;status.textContent='Securing your Account ID and moving your saves…';
-      try{const result=await callPlayerAccount('setup',{password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';document.getElementById('profile-account-password-state').textContent='Set · protected';status.textContent='Account created. Your Account ID and existing game progress are protected for sign-in on other devices.';updatePlayerAuthButton(session);try{await refreshProfileAccountDetails(session);}catch(e){console.warn('Account details refresh:',e.message);}showPlayerIdentity();return true;}
-      catch(e){status.textContent=e.message;return false;}finally{button.disabled=false;}
-    };
-    window.signInPlayerAccount=async function(){
-      const status=document.getElementById('profile-login-status'),id=document.getElementById('profile-login-id').value.trim(),password=document.getElementById('profile-login-password').value;status.textContent='Signing in…';
-      try{const result=await callPlayerAccount('login',{public_id:id,password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Signed in. Your saved game progress is connected to this Account ID.';updatePlayerAuthButton(session);try{await refreshProfileAccountDetails(session);}catch(e){console.warn('Account details refresh:',e.message);}showPlayerIdentity();await refreshNicknameDirectory();}
-      catch(e){status.textContent=e.message;}
-    };
-    window.signOutPlayerAccount=async function(){
-      const status=document.getElementById('profile-login-status');status.textContent='Signing out…';
-      try{let current=visitorSession;try{current=current||JSON.parse(localStorage.getItem(PLAYER_SESSION_KEY)||'null');}catch{}if(current?.isAnonymous===false&&current.token)await fetch(SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+current.token}});try{localStorage.removeItem(PLAYER_SESSION_KEY);}catch{}visitorSession=null;visitorPending=null;registeredPlayers.clear();window.location.reload();}
-      catch(e){status.textContent='Could not sign out: '+e.message;}
-    };
-    window.toggleSharedPasswordVisibility = function () {
-      const input = document.getElementById('profile-shared-password');
-      const button = document.getElementById('toggle-profile-shared-password');
-      if (!input || !button) return;
-      const visible = input.type === 'password';
-      input.type = visible ? 'text' : 'password';
-      button.textContent = visible ? 'Hide' : 'Show';
-    };
-    window.saveSharedPlayerAccount = async function () {
-      const username = document.getElementById('profile-shared-username').value.trim();
-      const password = document.getElementById('profile-shared-password').value;
-      const status = document.getElementById('profile-shared-status');
-      const button = document.getElementById('save-shared-account');
-      if (!/^[A-Za-z0-9_-]{3,15}$/.test(username)) { status.textContent = 'Username must be 3–15 letters, numbers, underscores or hyphens.'; return false; }
-      if (!/^\d{5,15}$/.test(password)) { status.textContent = 'Password must contain 5–15 digits.'; return false; }
-      button.disabled = true; status.textContent = 'Creating account or checking password…';
-      try {
-        const session = await ensureVisitor();
-        let result = await supabaseRequest('/rest/v1/rpc/set_shared_player_account', 'POST', {target_username:username,target_password:password}, session.token);
-        if (!result?.ok && /already taken/i.test(result?.error || '')) {
-          result = await supabaseRequest('/rest/v1/rpc/join_shared_player_account', 'POST', {target_username:username,target_password:password}, session.token);
-        }
-        if (!result?.ok) throw new Error(result?.error || 'Account could not be saved.');
-        const state = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
-        sharedAccountState = state?.username ? state : null;
-        try { await window.refreshProfileAccountDetails(session); } catch (refreshError) { console.warn('Shared account details refresh:', refreshError.message); }
-        document.getElementById('profile-shared-username').value = sharedAccountState?.username || username;
-        status.textContent = result.owner ? 'You are signed in to your shared account.' : (result.updated ? 'Shared account password updated.' : 'Shared account created or joined.');
-        showPlayerIdentity();
-        return true;
-      } catch (e) { status.textContent = e.message; return false; }
-      finally { button.disabled = false; }
-    };
-    window.leaveSharedPlayerAccount = async function () {
-      const status = document.getElementById('profile-shared-status');
-      const button = document.getElementById('leave-shared-account');
-      button.disabled = true; status.textContent = 'Leaving shared account…';
-      try {
-        const session = await ensureVisitor();
-        await supabaseRequest('/rest/v1/rpc/leave_shared_player_account', 'POST', {}, session.token);
-        sharedAccountState = null;
-        button.classList.add('hidden');
-        document.getElementById('profile-nickname-input').value = nicknameByPublicId.get(String(currentProfilePublicId)) || '';
-        status.textContent = 'You left the shared account. Your own saved games are still here.';
-        try { await window.refreshProfileAccountDetails(session); } catch (refreshError) { console.warn('Shared account details refresh:', refreshError.message); }
-        showPlayerIdentity();
-      } catch (e) { status.textContent = e.message; }
-      finally { button.disabled = false; }
-    };
     window.openOtherProfiles = async function () {
       closeSettingsMenu();
       if (!canManageGames()) { showToast('Unlock the Admin Panel first.', 'error'); return; }
@@ -2558,11 +2380,6 @@
       if (!game) return;
       try {
         const session = await playerIdentity();
-        if (session.isAnonymous !== false) {
-          showToast('Sign in with your Account ID and password to save game progress. Open Settings → Profile to set a password or sign in.', 'error');
-          window.openProfileSettings();
-          return;
-        }
         const result=await supabaseRequest('/rest/v1/rpc/get_game_source','POST',{target_game_id:gameId,access_code:null},session.token);
         if(!result?.ok){showToast(result?.error||'This game could not be opened.','error');return;}
         const restored=window.localRestores.get(gameId);
