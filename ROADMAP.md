@@ -82,7 +82,7 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [ ] Separate URL Loader-only admin panel to keep main admin and Games tab uncluttered.
 - [ ] Admin browsing on/off switch and blocked website/URL list, persisted and enforced for supported navigation.
 - [ ] Detailed search bar, address bar, back/forward/navigation and supported website browsing.
-- [ ] YouTube: use supported official embeds for embeddable videos, with clear unsupported-content fallback.
+- [x] YouTube: use supported official embeds for embeddable videos, with clear unsupported-content fallback (code-level tests passed; real-browser playback pending).
 - [ ] Diagnose tungtung.beauty initialization and compatibility (console/network, origin, CSP, embedding permissions, URL validation); use supported integration or external navigation where permitted if embedding cannot work.
 - [ ] Respect iframe policies, site terms and school/network restrictions; no proxy or bypass of access controls. Do not claim full browser compatibility. Block unsafe URL schemes and keep credentials outside frames.
 - [ ] Test supported and blocked URLs, navigation, toggles, access controls, errors and responsive layout.
@@ -390,3 +390,12 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - [x] Static checks passed: committed-file readback, inline JavaScript syntax, zero duplicate HTML IDs, and preservation of existing save/load/force-save hooks.
 - [ ] Browser checks remain open: Kenney archive CORS/download, model render/orientation/scale, driving/foot selection, mobile layout, and selected-car save/restore.
 - [ ] Do not update the Supabase game row or deploy/merge until the user explicitly approves. No live data or `main` branch was changed in this phase.
+
+
+## 2026-11-29 — URL Runner YouTube embed fix (development only)
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` branch; no merge or deployment.
+- Updated `index.html` URL Runner so standard YouTube watch links, youtu.be short links, Shorts, live links, embed links, and playlist URLs are converted to YouTube's official privacy-enhanced `youtube-nocookie.com` embed player. Other website URLs continue loading unchanged.
+- Added the iframe permissions needed for normal YouTube playback (encrypted media, picture-in-picture, fullscreen, and related features) and clarified that owner-disabled embeds, age/account/region restrictions, and other sites' frame policies may still require opening a new tab. No proxy or restriction bypass was added.
+- Verification: read the updated file back from GitHub; JavaScript syntax checks passed for both inline scripts; five URL-conversion cases passed (watch, youtu.be, Shorts, live, playlist); non-YouTube URLs correctly remain unconverted.
+- Not verified: actual playback in a real browser, videos that disallow embedding, school/network filtering, and mobile layout. No main-branch application code, Supabase data, player data, or deployment was changed.
+- Next: preview on the development branch and test a public embeddable YouTube video plus a video that disallows embedding. Only merge/deploy after explicit approval.
