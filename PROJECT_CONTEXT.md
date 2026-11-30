@@ -922,3 +922,15 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Frontend commit: `e12e53b66e749d3823b34da8d8c5e4a2cc3d9427`; SQL file commit: `4f863c3cab5cd98143fa8a48351daade4ef8bae6`.
 - Verification: main `index.html` static JavaScript syntax check and duplicate-ID check passed; database table/policy/grant read-back and actual browser submission/admin display remain to be checked. No sample report was inserted.
 - Next: test the live website as a visitor and an authorized admin, including the 300-character limit and admin-only report visibility.
+
+
+## 2026-11-29 — Problem report author ID and shared-password visibility
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main website frontend and shared Supabase project `pqlywqqkdawrpxabnfmt`.
+- Problem Reports now display the submitting player's 15-digit public Account ID. A database trigger derives that ID from `auth.uid()` and `player_profiles`; the browser cannot choose or spoof the stored reporter ID. Reports submitted before this update show an unavailable/older-report label.
+- Settings → Profile now has a Show/Hide control for the shared-account password while it is being entered to create, update, or join an account. The entered value remains visible in the open profile window after success so it can be copied/recorded, and is cleared when the profile window closes. Existing stored passwords cannot be retrieved because only bcrypt hashes are stored; no plaintext password is saved or exposed to reports/admins.
+- Applied Supabase migration `add_problem_reporter_account_id`; no existing reports or player data were changed. Updated `database/game_problem_reports.sql` to include the idempotent column and trigger definition.
+- Frontend commits: `9b481e22fb36b63d0116912f3565e00de75570c6` and `410bd0f97f09190074f54cd66f93687c8f24b0e4`. SQL source commit: `2adc2174d1b514d7698c9f8183726aa228624576`.
+- Testing: database migration applied successfully. Browser interactions and live Pages deployment still need verification; no test report was submitted.
+- Blockers: the pre-existing bcrypt hash cannot be reversed to show an old password.
+- Next step: verify report submission displays the correct Account ID in Admin Panel and verify Show/Hide in Settings on the live site.
