@@ -1094,7 +1094,9 @@
       } catch (e) { status.textContent = e.message; save.disabled = false; }
     };
     async function callPlayerAccount(action, payload = {}) {
-      const session = await ensureVisitor();
+      const session = action === 'delete' && canManageGames()
+        ? {id:adminSession.id || ADMIN_UID,token:adminSession.token}
+        : await ensureVisitor();
       const response = await fetch(SUPABASE_URL + '/functions/v1/player-id-account', {method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Account request failed.');
