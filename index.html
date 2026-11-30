@@ -743,6 +743,8 @@
         <p class="text-xs text-neutral-400">2–20 characters. Letters, numbers, spaces, underscores and hyphens. Nicknames must be unique, including capitalization differences.</p>
         <p id="profile-nickname-cooldown" class="text-xs text-amber-300"></p>
         <div class="border-t border-[#333] pt-3 mt-3 space-y-2">
+          <label for="profile-shared-username" class="block text-xs font-semibold text-neutral-300">Shared account username</label>
+          <input id="profile-shared-username" type="text" maxlength="15" autocomplete="off" placeholder="3–15 letters, numbers, _ or -" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm focus:outline-none focus:border-blue-500">
           <label for="profile-shared-password" class="block text-xs font-semibold text-neutral-300">Shared account password</label>
           <input id="profile-shared-password" type="text" inputmode="numeric" maxlength="15" autocomplete="new-password" placeholder="Set or change shared password · 5–15 digits" class="w-full px-3 py-3 rounded-lg bg-[#101010] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-blue-500">
           <p class="text-xs text-neutral-400">The saved password is hashed and cannot be shown again. Enter a new one here to create/join or update your shared account password.</p>
@@ -1042,7 +1044,7 @@
       modal.classList.remove('hidden'); modal.classList.add('flex');
       input.value = ''; status.textContent = 'Loading your profile…'; cooldown.textContent = ''; save.disabled = true;
       try {
-        const session = await playerIdentity();
+        const session = await ensureVisitor();
         const rows = await supabaseRequest('/rest/v1/player_profiles?select=public_id,nickname,nickname_changed_at&user_id=eq.' + encodeURIComponent(session.id), 'GET', undefined, session.token);
         const profile = rows?.[0];
         if (!profile) throw new Error('Profile not found. Please reload and try again.');
@@ -1060,7 +1062,8 @@
         const leaveShared = document.getElementById('leave-shared-account');
         const sharedState = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
         sharedAccountState = sharedState?.username ? sharedState : null;
-        input.value = sharedAccountState?.username || profile.nickname || '';
+        input.value = profile.nickname || '';
+        document.getElementById('profile-shared-username').value = sharedAccountState?.username || '';
         currentProfileNickname = input.value.trim();
         document.getElementById('profile-shared-connections').textContent=String(Number(sharedState?.connections||0));
         document.getElementById('profile-shared-online').textContent=String(Number(sharedState?.online_connections||0));
@@ -1118,16 +1121,7 @@
       if (save.disabled) throw new Error('Your nickname is still on its 24-hour change cooldown.');
       save.disabled = true; status.textContent = 'Saving nickname…';
       try {
-        const session = await playerIdentity();
-        if (sharedAccountState?.owner) {
-          const renamed = await supabaseRequest('/rest/v1/rpc/rename_shared_player_account', 'POST', {target_username:input.value}, session.token);
-          if (!renamed?.ok) { status.textContent = renamed?.error || 'Shared account name could not be changed.'; save.disabled = false; return false; }
-          sharedAccountState.username = renamed.username;
-        } else if (sharedAccountState) {
-          await supabaseRequest('/rest/v1/rpc/leave_shared_player_account', 'POST', {}, session.token);
-          sharedAccountState = null;
-          showPlayerIdentity();
-        }
+        const session = await ensureVisitor();
         const result = await supabaseRequest('/rest/v1/rpc/set_player_nickname', 'POST',
           {target_public_id: Number(currentProfilePublicId), new_nickname: input.value}, session.token);
         if (!result?.ok) {
@@ -1181,7 +1175,7 @@
     window.refreshProfileAccountDetails=async function(sessionOverride){
       const status=document.getElementById('profile-shared-status');
       try{
-        const session=sessionOverride||await playerIdentity();
+        const session=sessionOverride||await ensureVisitor();
         const state=await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state','POST',{},session.token);
         sharedAccountState=state?.username?state:null;
         const connections=Number(sharedAccountState?.connections||0);
@@ -1202,12 +1196,12 @@
       const button=document.getElementById('create-player-login'),status=document.getElementById('profile-login-status'),password=document.getElementById('profile-account-password').value;
       if(!/^\d{5,15}$/.test(password)){status.textContent='Password must contain 5–15 digits.';return false;}
       button.disabled=true;status.textContent='Securing your Account ID and moving your saves…';
-      try{const result=await callPlayerAccount('setup',{password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';document.getElementById('profile-account-password-state').textContent='Set · protected';status.textContent='Account created. Your Account ID and existing game progress are protected for sign-in on other devices.';updatePlayerAuthButton(session);await refreshProfileAccountDetails(session);showPlayerIdentity();return true;}
+      try{const result=await callPlayerAccount('setup',{password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';document.getElementById('profile-account-password-state').textContent='Set · protected';status.textContent='Account created. Your Account ID and existing game progress are protected for sign-in on other devices.';updatePlayerAuthButton(session);try{await refreshProfileAccountDetails(session);}catch(e){console.warn('Account details refresh:',e.message);}showPlayerIdentity();return true;}
       catch(e){status.textContent=e.message;return false;}finally{button.disabled=false;}
     };
     window.signInPlayerAccount=async function(){
       const status=document.getElementById('profile-login-status'),id=document.getElementById('profile-login-id').value.trim(),password=document.getElementById('profile-login-password').value;status.textContent='Signing in…';
-      try{const result=await callPlayerAccount('login',{public_id:id,password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Signed in. Your saved game progress is connected to this Account ID.';updatePlayerAuthButton(session);await refreshProfileAccountDetails(session);showPlayerIdentity();await refreshNicknameDirectory();}
+      try{const result=await callPlayerAccount('login',{public_id:id,password});const session=applyPlayerAccountSession(result);await registerPlayer(session);document.getElementById('profile-account-id').textContent=result.public_id;document.getElementById('profile-account-status').textContent='Signed in';status.textContent='Signed in. Your saved game progress is connected to this Account ID.';updatePlayerAuthButton(session);try{await refreshProfileAccountDetails(session);}catch(e){console.warn('Account details refresh:',e.message);}showPlayerIdentity();await refreshNicknameDirectory();}
       catch(e){status.textContent=e.message;}
     };
     window.signOutPlayerAccount=async function(){
@@ -1224,7 +1218,7 @@
       button.textContent = visible ? 'Hide' : 'Show';
     };
     window.saveSharedPlayerAccount = async function () {
-      const username = document.getElementById('profile-nickname-input').value.trim();
+      const username = document.getElementById('profile-shared-username').value.trim();
       const password = document.getElementById('profile-shared-password').value;
       const status = document.getElementById('profile-shared-status');
       const button = document.getElementById('save-shared-account');
@@ -1232,7 +1226,7 @@
       if (!/^\d{5,15}$/.test(password)) { status.textContent = 'Password must contain 5–15 digits.'; return false; }
       button.disabled = true; status.textContent = 'Creating account or checking password…';
       try {
-        const session = await playerIdentity();
+        const session = await ensureVisitor();
         let result = await supabaseRequest('/rest/v1/rpc/set_shared_player_account', 'POST', {target_username:username,target_password:password}, session.token);
         if (!result?.ok && /already taken/i.test(result?.error || '')) {
           result = await supabaseRequest('/rest/v1/rpc/join_shared_player_account', 'POST', {target_username:username,target_password:password}, session.token);
@@ -1240,7 +1234,8 @@
         if (!result?.ok) throw new Error(result?.error || 'Account could not be saved.');
         const state = await supabaseRequest('/rest/v1/rpc/get_shared_player_account_state', 'POST', {}, session.token);
         sharedAccountState = state?.username ? state : null;
-        await window.refreshProfileAccountDetails(session);
+        try { await window.refreshProfileAccountDetails(session); } catch (refreshError) { console.warn('Shared account details refresh:', refreshError.message); }
+        document.getElementById('profile-shared-username').value = sharedAccountState?.username || username;
         status.textContent = result.owner ? 'You are signed in to your shared account.' : (result.updated ? 'Shared account password updated.' : 'Shared account created or joined.');
         showPlayerIdentity();
         return true;
@@ -1252,13 +1247,13 @@
       const button = document.getElementById('leave-shared-account');
       button.disabled = true; status.textContent = 'Leaving shared account…';
       try {
-        const session = await playerIdentity();
+        const session = await ensureVisitor();
         await supabaseRequest('/rest/v1/rpc/leave_shared_player_account', 'POST', {}, session.token);
         sharedAccountState = null;
         button.classList.add('hidden');
         document.getElementById('profile-nickname-input').value = nicknameByPublicId.get(String(currentProfilePublicId)) || '';
         status.textContent = 'You left the shared account. Your own saved games are still here.';
-        await window.refreshProfileAccountDetails(session);
+        try { await window.refreshProfileAccountDetails(session); } catch (refreshError) { console.warn('Shared account details refresh:', refreshError.message); }
         showPlayerIdentity();
       } catch (e) { status.textContent = e.message; }
       finally { button.disabled = false; }
