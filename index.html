@@ -911,7 +911,15 @@
     async function acquireVisitor() {
       let saved = visitorSession;
       try { saved = JSON.parse(localStorage.getItem(PLAYER_SESSION_KEY) || 'null') || saved; } catch {}
-      if (saved?.id && saved.token && saved.expires > Date.now()+60000) return saved;
+      if (saved?.id && saved.token && saved.expires > Date.now()+60000) {
+        try {
+          const currentUser = await supabaseRequest('/auth/v1/user','GET',undefined,saved.token);
+          if (currentUser?.id === saved.id) return saved;
+          saved = null;
+        } catch (e) {
+          if (![400,401,403].includes(e.status)) throw e;
+        }
+      }
       let data;
       if (saved?.refresh) {
         try { data = await supabaseRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh}); }
