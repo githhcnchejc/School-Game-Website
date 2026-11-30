@@ -871,7 +871,7 @@
     let playerListOffset = 0, playerListLoading = false, resetPending = false, playerListRefreshTimer = null;
     let presenceHeartbeatTimer = null, presenceHeartbeatUserId = null;
     const nicknameByPublicId = new Map();
-    let currentProfilePublicId = null, sharedAccountState = null;
+    let currentProfilePublicId = null, sharedAccountState = null, currentProfileNickname = '';
     function showPlayerIdentity(message) {
       const el = document.getElementById('visitor-id-display');
       const publicId = canManageGames() ? (adminPublicId || visitorPublicId) : visitorPublicId;
