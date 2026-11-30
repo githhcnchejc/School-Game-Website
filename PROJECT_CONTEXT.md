@@ -958,3 +958,16 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Relevant frontend commits: 85f56cf1f98a6581eac1d303a85258d4ce4909b4, c633f10ae4fa58581ca5422d8c69a9c7aaa530ac, 3a9d393638108c8b15c6af7c224d81c5b15f323c, 23409311c38f2afc6a339a3b91fbec2027cbd5cb, 16de75fd9b40c70dda3e078721c98b500695538a.
 
 - Final validation follow-up commit: c61de1e6e53d909a7233a5e99d36a5c561a484d6 (nickname baseline and cooldown handling for the unified Save Everything action).
+
+
+## 2026-11-29 — Separate Settings account controls and shared connections
+
+- Rebuilt Settings → Profile account area into separate Create Account, Sign In, and Sign Out controls. Create Account protects the automatically generated Account ID; Sign In accepts an existing 15-digit ID and password; Sign Out is a separate action and is disabled while signed out.
+- Added account overview statuses for whether the Account ID password and shared-account password are set, plus the shared-account name, number of other linked player profiles, and number active within the last 90 seconds. Counts exclude the current player.
+- Added a refresh control for connection counts and refreshes after joining/leaving a shared account.
+- Passwords remain securely hashed on the server. The UI reports whether a password is set and provides visible fields to create/change it; it does not reveal previously saved plaintext passwords because those are not stored.
+- Kept Save Everything for the profile nickname/shared-account save flow; Account ID creation is a distinct action as requested.
+- Supabase migration applied: private.get_shared_player_account_state now returns connections and online_connections. SQL is tracked in database/shared_account_connection_counts.sql.
+- No player saves were reset or deleted. No Edge Function changes were made.
+- Contributor: Hunter (ChatGPT-assisted). Target: main. Static validation: inline JavaScript compile check passed, no duplicate HTML IDs, and the separate buttons/connection fields are present. Browser sign-in/reload and live GitHub Pages deployment still need end-to-end verification.
+- Frontend commits: 78a176dcfcc5120e5b07caa7e9a73223eb0dfceb, d7b43adc346751db90d33d0dd52ffbd6d53aaf40, 65abd94cae8c2244e25db261287dc1377608d4ce.
