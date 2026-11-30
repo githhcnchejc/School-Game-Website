@@ -1018,3 +1018,11 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Limitation: no real browser session or GitHub Pages deployment test was available. Existing Admin Panel authorization was intentionally deleted at the user's request and has not been recreated; admin-only buttons remain unavailable until an administrator is deliberately re-established.
 - Next: verify fresh anonymous signup, Account ID display/copy, nickname save, game launch, and cloud save in a real browser; separately ask before restoring any admin access.
 - Migration commit: `a2afe30b1f282b3dd9064d30ec1c148ff4041f8c`.
+
+
+## 2026-11-29 — Latest game-launch repair
+
+- Updated `acquireVisitor()` to validate cached access tokens against Supabase Auth before reusing them, preventing deleted/stale Auth user IDs from being inserted into `player_profiles`.
+- Invalid anonymous sessions follow the existing refresh/re-registration path; non-anonymous sessions are not silently replaced.
+- No database or player data changes. Main commit: `e61efb4c53a02073e425013af14717f7e470a4d4`.
+- Browser verification is still required after the site refreshes.
