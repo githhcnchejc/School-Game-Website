@@ -918,3 +918,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - No database schema, Auth users, profiles, game saves, game source, or player data were modified. No account or save data was deleted.
 - Commit: `e61efb4c53a02073e425013af14717f7e470a4d4`.
 - Verification: source read-back confirms the session validation is present and the old unconditional cached-session return is gone. A real live-browser Play Now test remains outstanding; ask the user to reload the website and try a game.
+
+
+## 2026-11-29 — Recover stale anonymous sessions during player registration
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main.
+- Supabase Auth can continue accepting an access token after its Auth user has been deleted, so the earlier `/auth/v1/user` check alone did not prove that the Auth user still existed. Production Postgres logs confirmed repeated `player_profiles_user_id_fkey` failures for deleted user IDs.
+- Updated the shared request helper to preserve Supabase error codes. During visitor registration, a foreign-key failure for an anonymous session now clears only that browser's stale visitor-session cache, creates a fresh anonymous Auth session, and retries profile registration. Saved non-anonymous sessions are not silently replaced.
+- No database schema, Auth account, profile, game save, or game source was changed. No player data was deleted or reset.
+- Commit: `0c73af75d9c867e5329f754cf42f55cfeae8f027`.
+- Static checks confirmed the error code is captured, the FK-specific recovery branch is present, the old cache is cleared before signup, and the non-anonymous guard remains. A real Play Now browser click and GitHub Pages publish confirmation are still outstanding.
