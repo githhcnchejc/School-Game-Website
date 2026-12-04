@@ -479,3 +479,7 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Tests: both executable inline JavaScript blocks passed syntax compilation; static assertions confirmed the auto-restore path is absent, opening the prompt revokes an existing unlock, and manager navigation cannot bypass the code prompt.
 - Blockers / unverified: no interactive browser test; live/main deployment not performed.
 - Next step: browser-test allowlisted and non-allowlisted identities, incorrect/correct code, and repeated panel entry. Obtain explicit deployment approval.
+
+## 2026-12-04 — Shared access startup message
+- Replaced the misleading “Checking shared access” lock-overlay text with a clear unavailable-status message when the shared lock state cannot be verified.
+- Kept the fail-closed shared-lock behavior and administrator-enforced tab locks intact; no access checks were removed.
