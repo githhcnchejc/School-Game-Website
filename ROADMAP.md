@@ -830,3 +830,10 @@ Contributor: Hunter (ChatGPT-assisted). Target: main and shared Supabase project
 
 
 - [x] Recover mobile/browser game launches when a stale deleted Auth session causes `player_profiles_user_id_fkey`; replace only the stale visitor session and retry registration. Live mobile browser verification remains outstanding.
+
+
+### 2026-12-03 — Admin Panel reauthentication published to main
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main. Commit: `0e1e96a5258374fceca805058e2f742951fb15d0`.
+- Admin Panel now requires access code `01000010` on every entry for all administrators, including the primary administrator. Auto-unlock and saved admin-session restoration are disabled; server-side allowlist validation remains required.
+- Syntax and static security-path checks passed. Browser testing remains pending.
