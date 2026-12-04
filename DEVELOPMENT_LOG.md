@@ -934,3 +934,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Fixed the player identity recovery path used by the Games tab. If a phone/browser retains a Supabase Auth session whose user was deleted during the authorized account reset, profile registration now detects the foreign-key error, discards only that stale player-session key, creates a fresh anonymous player identity, and retries registration.
 - The recovery is limited to the visitor session and does not clear unrelated browser storage or game-local restore data. Admin identity handling is unchanged.
 - Validation: verified the exact stale-session condition and retry path in `index.html`; a live mobile-browser click test is still required.
+
+
+## 2026-12-03 — Published mandatory Admin Panel reauthentication
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main. Commit: `0e1e96a5258374fceca805058e2f742951fb15d0`.
+- Changes: main now uses the single Admin Panel access code `01000010` instead of email/password. Every Admin Panel entry requires code entry again, including the primary administrator. Opening the prompt revokes an existing in-memory admin unlock and clears any saved admin session. Automatic identity-based unlock and refresh restoration are removed. The code is only the first gate; the existing server-side administrator allowlist RPC remains mandatory.
+- Shared Supabase: no schema, permission, or player-data changes.
+- Tests: both executable inline JavaScript blocks passed syntax compilation. Static checks passed for code presence, email field removal, removal of automatic unlock/restore, mandatory code-gated navigation, modal revocation, and retained server-side allowlist verification.
+- Blockers / unverified: no interactive browser test performed.
+- Next step: test incorrect/correct code and allowlisted/non-allowlisted identities in a browser, including repeated Admin Panel entry.
