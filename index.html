@@ -396,8 +396,8 @@
           <p id="site-admin-status" role="status" class="text-xs text-neutral-400"></p><div id="site-admin-list" class="space-y-2"></div>
         </div>
         <div class="border-t border-[#333] pt-4 space-y-2">
-          <label class="flex items-center gap-3 text-sm font-semibold"><input id="admin-auto-panel-toggle" type="checkbox" onchange="setAdminAutoPanel(this.checked)" class="h-4 w-4"> Automatically unlock Admin Panel on refresh</label>
-          <p class="text-xs text-neutral-400">When enabled, this browser checks your signed-in Account ID and opens the panel automatically if it is on the administrator list. Turn it off to require manual unlocking.</p>
+          <label class="flex items-center gap-3 text-sm font-semibold"><input id="admin-auto-panel-toggle" type="checkbox" checked disabled class="h-4 w-4"> Require access code every time</label>
+          <p class="text-xs text-neutral-400">Automatic administrator sign-in is disabled. Every Admin Panel entry requires the access code and a server-side administrator account check, including the primary administrator.</p>
         </div>
       </div>
     </section>
@@ -846,25 +846,16 @@
     const PLAYER_SESSION_KEY = 'devhub_player_session_v1';
     const ADMIN_AUTO_PANEL_KEY='devhub_admin_auto_panel_v1';
     const ADMIN_SESSION_KEY='devhub_admin_session_v1';
-    function adminAutoPanelEnabled(){try{return localStorage.getItem(ADMIN_AUTO_PANEL_KEY)==='true';}catch{return false;}}
-    function persistAdminSession(session){try{if(adminAutoPanelEnabled()&&session?.refresh)localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify(session));}catch{}}
-    window.setAdminAutoPanel=function(enabled){
-      try{
-        localStorage.setItem(ADMIN_AUTO_PANEL_KEY,enabled?'true':'false');
-        if(!enabled){
-          localStorage.removeItem(ADMIN_SESSION_KEY);
-          adminSession=null;
-          adminUnlocked=false;
-          applyAdminVisibility();
-          renderGamesGrid();
-          checkTabLocks();
-          showToast('Automatic sign-in disabled. Admin Panel locked.','info');
-        }else if(adminUnlocked)persistAdminSession(adminSession);
-      }catch(e){console.warn('Admin auto sign-in preference:',e);}
+    // Admin access is deliberately never restored or persisted between entries/reloads.
+    function adminAutoPanelEnabled(){return false;}
+    function persistAdminSession(){try{localStorage.removeItem(ADMIN_SESSION_KEY);localStorage.setItem(ADMIN_AUTO_PANEL_KEY,'false');}catch{}}
+    window.setAdminAutoPanel=function(){
+      try{localStorage.setItem(ADMIN_AUTO_PANEL_KEY,'false');localStorage.removeItem(ADMIN_SESSION_KEY);}catch{}
       const el=document.getElementById('admin-auto-panel-toggle');
-      if(el)el.checked=!!enabled;
+      if(el){el.checked=true;el.disabled=true;}
+      if(adminUnlocked)lockAdminPanelForReauth();
     };
-    if(!adminAutoPanelEnabled()){try{localStorage.removeItem(ADMIN_SESSION_KEY);}catch{}}
+    try{localStorage.setItem(ADMIN_AUTO_PANEL_KEY,'false');localStorage.removeItem(ADMIN_SESSION_KEY);}catch{}
     let visitorSession = null, visitorPending = null, registeredPlayers = new Set();
     let visitorPublicId = null, adminPublicId = null;
     let playerListOffset = 0, playerListLoading = false, resetPending = false, playerListRefreshTimer = null;
@@ -954,10 +945,6 @@
           showPlayerIdentity();
           try { await registerPlayer(visitorSession); startPresenceHeartbeat(visitorSession); } catch(e) { console.warn('Player registration:',e.message); }
           startSiteAnnouncementRealtime(visitorSession);
-          if(adminAutoPanelEnabled()){
-            const restored=await restoreAutoAdminSession();
-            if(!restored) await tryUnlockAdminFromCurrentIdentity(visitorSession,false);
-          }
           return visitorSession;
         })().finally(()=>{visitorPending=null;});
       }
@@ -1503,7 +1490,8 @@
     /* =========================================================================
        3. MULTI-PAGE TAB NAVIGATION & TOAST NOTIFICATIONS
        ========================================================================= */
-    window.switchPage = function (pageId) {
+    window.switchPage = function (pageId, codeVerified = false) {
+      if (pageId === 'manager' && !codeVerified) { openAdminAuthModal(); return; }
       if (pageId === 'manager' && !canManageGames()) { openAdminAuthModal(); return; }
       if (!['url','games','information','manager'].includes(pageId)) return;
       document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
@@ -1550,13 +1538,17 @@
     window.localRestores = window.localRestores || new Map();
     let adminUnlocked = false;
 
+    function lockAdminPanelForReauth(){
+      adminSession=null;
+      adminUnlocked=false;
+      try{localStorage.removeItem(ADMIN_SESSION_KEY);localStorage.setItem(ADMIN_AUTO_PANEL_KEY,'false');}catch{}
+      applyAdminVisibility();
+      renderGamesGrid();
+      checkTabLocks();
+    }
     window.toggleAdminMode = async function () {
       if (adminUnlocked) {
-        adminSession = null;
-        adminUnlocked = false;
-        applyAdminVisibility();
-        renderGamesGrid();
-        checkTabLocks();
+        lockAdminPanelForReauth();
         showToast('Admin controls locked.', 'info');
         return;
       }
@@ -1569,19 +1561,10 @@
         persistAdminSession(adminSession);applyAdminVisibility();renderGamesGrid();checkTabLocks();readSharedGames();if(notify)showToast('Admin Panel unlocked for this account.','success');return true;
       }catch(e){console.warn('Admin access check:',e.message);return false;}
     }
-    async function restoreAutoAdminSession(){
-      try{
-        let saved=JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY)||'null');
-        if(!saved?.id||!saved.refresh)return false;
-        if(!saved.expires||saved.expires<Date.now()+60000){
-          const data=await supabaseRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh});
-          saved=normalizedSession(data);
-          try{localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify(saved));}catch{}
-        }
-        return await tryUnlockAdminFromCurrentIdentity(saved,false);
-      }catch(e){try{localStorage.removeItem(ADMIN_SESSION_KEY);}catch{};console.warn('Admin auto sign-in:',e.message);return false;}
-    }
     window.openAdminAuthModal = function () {
+      // Opening the sign-in dialog always revokes any prior unlock first.
+      if(adminUnlocked || adminSession) lockAdminPanelForReauth();
+      try{localStorage.removeItem(ADMIN_SESSION_KEY);}catch{}
       const input = document.getElementById('admin-passcode-input');
       if (input) input.value = '';
       const modal = document.getElementById('admin-auth-modal');
@@ -1657,6 +1640,7 @@
         input.value = '';
         closeAdminAuthModal();
         showToast('Admin Panel unlocked.', 'success');
+        switchPage('manager', true);
       } catch (e) {
         input.value = '';
         showToast(e.message || 'Unable to unlock Admin Panel.', 'error');
