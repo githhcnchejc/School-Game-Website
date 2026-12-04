@@ -568,3 +568,5 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: fetched the updated `index.html` back from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; confirmed the email field is gone and the code gate calls the server allowlist check. Read back the new administrator row from Supabase.
 - Not verified: real browser unlock, refresh/auto-unlock, and secondary-admin permissions in a live browser. The shared code is visible in public frontend source and is only an extra prompt; the server-side account allowlist remains the actual authorization control.
 - Blocker/next step: test from the browser session for Account ID `100000000000030`, then test a non-admin account is rejected. This change is on `development` only; no merge or deployment was performed.
+
+- Follow-up verification: simulated the new administrator's authenticated UUID against `public.check_site_admin_access()`; it returned `true`. A separate non-admin profile returned `false`. Both checks ran in rolled-back transactions and changed no player data.
