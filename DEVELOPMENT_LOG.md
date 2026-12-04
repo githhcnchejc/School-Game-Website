@@ -948,3 +948,12 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 ## 2026-12-04 — Shared access startup message
 - Replaced the misleading “Checking shared access” lock-overlay text with a clear unavailable-status message when the shared lock state cannot be verified.
 - Kept the fail-closed shared-lock behavior and administrator-enforced tab locks intact; no access checks were removed.
+
+
+## 2026-12-04 — Removed shared tab-lock feature
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main. Commit: `72ae2d64b9890f81ca6d585e044ee31fc5b5be82`.
+- Changes: removed the shared tab-lock startup reads, enforcement checks, lock overlays/badges, and Admin Panel Manage Locks controls. URL Runner, Games, and Information no longer depend on `public.tab_locks` responding before visitors can use the site.
+- Preserved: player accounts, game saves, shared game library, announcements, Information content, and Admin Panel authentication/permissions.
+- Shared Supabase: no table, schema, RLS, or player-data changes; the existing `tab_locks` table is left untouched and unused by this frontend.
+- Tests: static scan confirms no remaining frontend references to tab-lock functions, UI, or `tab_locks`. A live browser/proxy test remains unverified.
