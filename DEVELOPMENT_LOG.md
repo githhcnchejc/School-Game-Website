@@ -444,3 +444,14 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: development `index.html` read back from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed the public entry point, 300-character validation, submit endpoint, and admin-only loading guard. Live database table/policies were not changed or applied. Browser submission/admin viewing not tested.
 - Blocker: the shared Supabase schema is production data infrastructure. The SQL migration is prepared but requires explicit approval before application. The frontend is on `development` only; main/live deployment has not been changed.
 - Next: obtain approval to apply the migration to shared Supabase, test visitor submission and admin-only viewing, then request separate approval before merging/deploying.
+
+
+## 2026-12-03 — Admin code gate and additional administrator
+
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` frontend and shared Supabase project `pqlywqqkdawrpxabnfmt`.
+- Replaced the manual Admin Panel email/password form with one access-code field. The requested code is checked by the frontend, then the current signed-in player session must still pass the server-side `check_site_admin_access` allowlist RPC before any admin controls unlock. The code alone never grants admin privileges.
+- Manual unlock now always opens the code prompt. The existing Auto Panel Sign-In preference and server-verified allowlist refresh flow remain intact. The existing primary-admin-only add/remove-admin management restriction remains intact.
+- Added public Account ID `100000000000030` to `private.site_admins`, linked to its existing profile/Auth UUID. No player profile, game save, or other player data was changed.
+- Verification: fetched the updated `index.html` back from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; confirmed the email field is gone and the code gate calls the server allowlist check. Read back the new administrator row from Supabase.
+- Not verified: real browser unlock, refresh/auto-unlock, and secondary-admin permissions in a live browser. The shared code is visible in public frontend source and is only an extra prompt; the server-side account allowlist remains the actual authorization control.
+- Blocker/next step: test from the browser session for Account ID `100000000000030`, then test a non-admin account is rejected. This change is on `development` only; no merge or deployment was performed.
