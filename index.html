@@ -163,9 +163,7 @@
             <i class="fa-solid fa-globe"></i>
             <span>URL Runner</span>
           </button>
-          <div id="lock-badge-url" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow border border-black pointer-events-none hidden" title="Tab Locked">
-            <i class="fa-solid fa-lock"></i>
-          </div>
+          
         </div>
 
         <!-- Games Tab Button -->
@@ -175,13 +173,11 @@
             <span>Games</span>
             <span id="games-badge" class="text-[11px] bg-[#2a2a2a] text-neutral-300 px-1.5 py-0.5 rounded font-mono-code">1</span>
           </button>
-          <div id="lock-badge-games" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow border border-black pointer-events-none hidden" title="Tab Locked">
-            <i class="fa-solid fa-lock"></i>
-          </div>
+          
         </div>
         <div class="relative">
           <button type="button" id="nav-tab-information" onclick="switchPage('information')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-circle-info"></i><span>Information</span></button>
-          <div id="lock-badge-information" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow border border-black pointer-events-none hidden" title="Tab Locked"><i class="fa-solid fa-lock"></i></div>
+          
         </div>
         <div id="manager-tab-wrap" hidden style="display:none">
           <button type="button" id="nav-tab-manager" onclick="switchPage('manager')" class="nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-[#a3a3a3] hover:text-white hover:bg-[#262626] transition cursor-pointer"><i class="fa-solid fa-list-check"></i><span>Admin Panel</span></button>
@@ -207,23 +203,7 @@
        ===================================================================== -->
   <section id="page-url" class="page-view relative">
     <!-- Locked Tab Overlay with Live Countdown & Admin Unlock Button -->
-    <div id="tab-lock-overlay-url" class="absolute inset-0 bg-[#121212]/95 z-40 flex-col items-center justify-center p-6 text-center hidden">
-      <i class="fa-solid fa-lock text-5xl text-rose-500 mb-3"></i>
-      <h2 class="text-xl font-bold text-white mb-1">URL Runner Tab is Locked</h2>
-      <p id="lock-reason-url" class="text-xs text-neutral-400 max-w-sm mb-4">This tab has been restricted by an administrator.</p>
-     
-      <div id="countdown-container-url" class="bg-[#1e1e1e] border border-[#333] px-5 py-3 rounded-xl mb-6 shadow-inner hidden">
-        <span class="text-[11px] text-neutral-400 block mb-0.5">Time Remaining:</span>
-        <span id="countdown-timer-url" class="font-mono-code text-amber-400 font-bold text-lg tracking-wider">00:00:44</span>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button type="button" onclick="openAdminAuthModal()" class="px-5 py-2.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow">
-          <i class="fa-solid fa-key"></i>
-          <span>Admin Sign In</span>
-        </button>
-      </div>
-    </div>
+    
 
     <div class="toolbar">
       <input type="text" id="urlInput" placeholder="Enter URL (e.g., example.com or https://wikipedia.org)" value="https://wikipedia.org">
@@ -243,23 +223,7 @@
        ===================================================================== -->
   <section id="page-games" class="page-view bg-[#121212] relative active">
     <!-- Locked Tab Overlay with Live Countdown & Admin Unlock Button -->
-    <div id="tab-lock-overlay-games" class="absolute inset-0 bg-[#121212]/95 z-40 flex-col items-center justify-center p-6 text-center hidden">
-      <i class="fa-solid fa-lock text-5xl text-rose-500 mb-3"></i>
-      <h2 class="text-xl font-bold text-white mb-1">Games Tab is Locked</h2>
-      <p id="lock-reason-games" class="text-xs text-neutral-400 max-w-sm mb-4">This tab has been restricted by an administrator.</p>
-     
-      <div id="countdown-container-games" class="bg-[#1e1e1e] border border-[#333] px-5 py-3 rounded-xl mb-6 shadow-inner hidden">
-        <span class="text-[11px] text-neutral-400 block mb-0.5">Time Remaining:</span>
-        <span id="countdown-timer-games" class="font-mono-code text-amber-400 font-bold text-lg tracking-wider">00:00:44</span>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button type="button" onclick="openAdminAuthModal()" class="px-5 py-2.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow">
-          <i class="fa-solid fa-key"></i>
-          <span>Admin Sign In</span>
-        </button>
-      </div>
-    </div>
+    
 
     <!-- Sub-view A: Game Library Grid -->
     <div id="games-library-view" class="flex-1 flex flex-col overflow-hidden">
@@ -343,16 +307,7 @@
   </section>
 
   <section id="page-information" class="page-view relative bg-[#121212]" style="min-height:0">
-    <div id="tab-lock-overlay-information" class="absolute inset-0 bg-[#121212]/95 z-40 flex-col items-center justify-center p-6 text-center hidden">
-      <i class="fa-solid fa-lock text-5xl text-rose-500 mb-3"></i>
-      <h2 class="text-xl font-bold text-white mb-1">Information Tab is Locked</h2>
-      <p id="lock-reason-information" class="text-xs text-neutral-400 max-w-sm mb-4">This tab has been restricted by an administrator.</p>
-      <div id="countdown-container-information" class="bg-[#1e1e1e] border border-[#333] px-5 py-3 rounded-xl mb-6 shadow-inner hidden">
-        <span class="text-[11px] text-neutral-400 block mb-0.5">Time Remaining:</span>
-        <span id="countdown-timer-information" class="font-mono-code text-amber-400 font-bold text-lg tracking-wider">00:00:00</span>
-      </div>
-      <button type="button" onclick="openAdminAuthModal()" class="px-5 py-2.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow"><i class="fa-solid fa-key"></i><span>Admin Sign In</span></button>
-    </div>
+    
     <div class="mx-auto w-full max-w-4xl p-4 sm:p-8">
       <div class="rounded-xl border border-[#333] bg-[#1e1e1e] p-5 sm:p-8 shadow-lg">
         <div class="mb-5 flex items-center gap-3">
@@ -375,8 +330,7 @@
         <button type="button" id="manager-games-tab" onclick="switchManagerTab('games')" class="px-3 py-2 rounded-md bg-blue-600 text-white text-xs font-semibold">Games</button>
         <button type="button" id="manager-add-game-btn" onclick="addNewGame()" class="px-3 py-2 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">+ Add Game</button>
         <button type="button" id="manager-admin-tab" onclick="switchManagerTab('admin')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Admin Panel</button>
-        <button type="button" id="admin-locks-btn" onclick="openTabLocksModal()" class="hidden px-3 py-2 rounded-md bg-amber-600 text-white text-xs font-semibold">Manage Locks</button>
-        <button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
+<button type="button" id="manager-announcements-tab" onclick="switchManagerTab('announcements')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Announcements</button>
         <button type="button" id="manager-information-tab" onclick="switchManagerTab('information')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Information</button>
         <button type="button" id="manager-problem-reports-tab" onclick="switchManagerTab('problem-reports')" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">Problem Reports</button>
         <button type="button" onclick="openUserDataPanel()" class="px-3 py-2 rounded-md bg-[#374151] text-white text-xs font-semibold">User Data</button>
@@ -470,89 +424,7 @@
   <!-- =====================================================================
        MODAL: ADMIN TAB LOCKS & GLOBAL DISABLER
        ===================================================================== -->
-  <div id="tab-locks-modal" class="fixed inset-0 bg-black/80 z-50 items-center justify-center p-4 hidden">
-    <div class="bg-[#1e1e1e] border border-[#333] rounded-lg max-w-md w-full flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-[#333] flex items-center justify-between">
-        <h2 class="font-bold text-base text-white flex items-center gap-2">
-          <i class="fa-solid fa-shield-halved text-amber-400"></i>
-          <span>Admin Tab Access Control</span>
-        </h2>
-        <button type="button" onclick="closeTabLocksModal()" class="text-[#a3a3a3] hover:text-white text-lg cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-5">
-        <p class="text-xs text-[#a3a3a3]">
-          Manage tab locks globally. Turning off a lock here removes it for everyone viewing the app.
-        </p>
-
-        <!-- URL Runner Lock Section -->
-        <div class="bg-[#121212] border border-[#333] rounded-lg p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-globe text-[#3b82f6]"></i> URL Runner Tab</span>
-            <button type="button" id="toggle-lock-url" onclick="toggleTabLock('url')" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">Lock</button>
-          </div>
-          <div class="flex items-center gap-2 pt-1 border-t border-[#222]">
-            <span class="text-[11px] text-neutral-400">Lock for minutes:</span>
-            <input type="number" id="lock-timer-input-url" min="1" max="1440" placeholder="e.g., 30" class="w-20 px-2 py-1 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs focus:outline-none">
-            <button type="button" onclick="setTimedTabLock('url')" class="px-2.5 py-1 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">
-              Set Timer
-            </button>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <div id="lock-status-url" class="text-[11px] text-emerald-400 font-mono-code">Status: Unlocked</div>
-            <button type="button" onclick="globalDisableLock('url')" class="text-[11px] text-rose-400 hover:underline cursor-pointer">
-              Disable Globally
-            </button>
-          </div>
-        </div>
-
-        <!-- Games Tab Lock Section -->
-        <div class="bg-[#121212] border border-[#333] rounded-lg p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gamepad text-[#3b82f6]"></i> Games Tab</span>
-            <button type="button" id="toggle-lock-games" onclick="toggleTabLock('games')" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">Lock</button>
-          </div>
-          <div class="flex items-center gap-2 pt-1 border-t border-[#222]">
-            <span class="text-[11px] text-neutral-400">Lock for minutes:</span>
-            <input type="number" id="lock-timer-input-games" min="1" max="1440" placeholder="e.g., 30" class="w-20 px-2 py-1 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs focus:outline-none">
-            <button type="button" onclick="setTimedTabLock('games')" class="px-2.5 py-1 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">
-              Set Timer
-            </button>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <div id="lock-status-games" class="text-[11px] text-emerald-400 font-mono-code">Status: Unlocked</div>
-            <button type="button" onclick="globalDisableLock('games')" class="text-[11px] text-rose-400 hover:underline cursor-pointer">
-              Disable Globally
-            </button>
-          </div>
-        </div>
-      </div>
-
-              <!-- Information Tab Lock Section -->
-        <div class="bg-[#121212] border border-[#333] rounded-lg p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-circle-info text-blue-400"></i> Information Tab</span>
-            <button type="button" id="toggle-lock-information" onclick="toggleTabLock('information')" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">Lock</button>
-          </div>
-          <div class="flex items-center gap-2 pt-1 border-t border-[#222]">
-            <span class="text-[11px] text-neutral-400">Lock for minutes:</span>
-            <input type="number" id="lock-timer-input-information" min="1" max="1440" placeholder="e.g., 30" class="w-20 px-2 py-1 rounded bg-[#2a2a2a] border border-[#444] text-white text-xs focus:outline-none">
-            <button type="button" onclick="setTimedTabLock('information')" class="px-2.5 py-1 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">Set Timer</button>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <div id="lock-status-information" class="text-[11px] text-emerald-400 font-mono-code">Status: Unlocked</div>
-            <button type="button" onclick="globalDisableLock('information')" class="text-[11px] text-rose-400 hover:underline cursor-pointer">Disable Globally</button>
-          </div>
-        </div>
-      <div class="px-5 py-3 bg-[#181818] border-t border-[#333] flex items-center justify-end">
-        <button type="button" onclick="closeTabLocksModal()" class="px-4 py-2 rounded bg-[#374151] hover:bg-[#4b5563] text-white text-xs font-semibold cursor-pointer">
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
+  
 
   <!-- =====================================================================
        MODAL: 25-DIGIT PER-GAME SAVE CODE & RESTORE
@@ -738,11 +610,9 @@
     const SUPABASE_URL = 'https://pqlywqqkdawrpxabnfmt.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Bnm5P7oDdLs_2ZNxK6N11A_FWRFLqmA';
     const ADMIN_UID = '8a810190-e5e0-4c27-a4fc-d63df4ff7149';
-    const LOCK_TABS = ['url', 'games', 'information'];
     let announcementRealtimeClient = null, announcementRealtimeChannel = null;
     let announcementFallbackTimer = null, activeSiteAnnouncement = '';
     let activeSiteInformation = '';
-    let lockRows = {}, lastLockRead = 0, lockReadPending = false, lockWritePending = false, lockRevision = 0;
     let adminSession = null, adminLoginPending = false;
 
     try {
@@ -1233,175 +1103,9 @@
       finally{resetPending=false;}
     };
 
-    function locksAvailable() {
-      return lastLockRead > 0 && Date.now() - lastLockRead <= 30000;
-    }
-
-    function effectiveLock(tab) {
-      const row = lockRows[tab];
-      if (!locksAvailable() || !row) return { locked: true, until: 0 };
-      const until = row.locked_until ? Date.parse(row.locked_until) : 0;
-      if (!row.locked) return { locked: false, until: 0 };
-      if (row.locked_until && Number.isFinite(until)) {
-        return { locked: until > Date.now(), until: until > Date.now() ? until : 0 };
-      }
-      return { locked: true, until: 0 };
-    }
-
-    function getAppConfig() {
-      return { tabLocks: { url: effectiveLock('url'), games: effectiveLock('games'), information: effectiveLock('information') } };
-    }
-
-    // Exported HTML uses the same shared database, not a local lock snapshot.
-    function syncEmbeddedConfigData() {}
-
     function adminSessionValid() {
       return !!adminSession && adminSession.expires > Date.now();
     }
-
-    window.checkTabLocks = function () {
-      if (adminUnlocked && !adminSessionValid()) {
-        adminSession = null; adminUnlocked = false;
-        applyAdminVisibility(); renderGamesGrid();
-      }
-      LOCK_TABS.forEach(tab => {
-        const state = effectiveLock(tab);
-        const blocked = state.locked && !adminUnlocked;
-        const overlay = document.getElementById('tab-lock-overlay-' + tab);
-        const badge = document.getElementById('lock-badge-' + tab);
-        const countdown = document.getElementById('countdown-container-' + tab);
-        const timer = document.getElementById('countdown-timer-' + tab);
-        const reason = document.getElementById('lock-reason-' + tab);
-        if (overlay) {
-          overlay.classList.toggle('hidden', !blocked);
-          overlay.classList.toggle('flex', blocked);
-        }
-        if (badge) {
-          badge.classList.toggle('hidden', !blocked);
-          badge.classList.toggle('flex', blocked);
-        }
-        if (reason) reason.textContent = state.locked ? (locksAvailable() ? 'This tab has been restricted by an administrator.' : 'Shared access status is unavailable. Please try again shortly.') : '';
-        if (countdown) countdown.classList.toggle('hidden', !state.until);
-        if (timer && state.until) {
-          const n = Math.max(0, Math.ceil((state.until - Date.now()) / 1000));
-          timer.textContent = [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(v => String(v).padStart(2, '0')).join(':');
-        }
-        const page = document.getElementById('page-' + tab);
-        if (page) Array.from(page.children).forEach(child => {
-          if (child === overlay) return;
-          if (blocked && child.contains(document.activeElement)) document.activeElement.blur();
-          child.inert = blocked;
-        });
-      });
-      const modal = document.getElementById('tab-locks-modal');
-      if (adminUnlocked && modal && !modal.classList.contains('hidden')) updateTabLocksModalUI();
-    };
-
-    async function readSharedLocks() {
-      if (lockReadPending || lockWritePending) return;
-      lockReadPending = true;
-      const revision = lockRevision;
-      try {
-        const data = await supabaseRequest('/rest/v1/tab_locks?select=tab_key,locked,locked_until');
-        if (!Array.isArray(data) || !LOCK_TABS.every(tab => data.some(row => row.tab_key === tab))) throw new Error('Missing lock rows');
-        if (revision === lockRevision && !lockWritePending) {
-          lockRows = Object.fromEntries(data.map(row => [row.tab_key, row]));
-          lastLockRead = Date.now();
-        }
-      } catch (e) { console.error('Shared lock read:', e.message); }
-      finally { lockReadPending = false; window.checkTabLocks(); }
-    }
-
-    async function writeSharedLock(tab, locked, until = null) {
-      if (!adminUnlocked || !adminSessionValid() || !LOCK_TABS.includes(tab)) {
-        showToast('Admin login required.', 'error'); return false;
-      }
-      if (lockWritePending) { showToast('A lock update is already in progress.', 'info'); return false; }
-      lockWritePending = true;
-      lockRevision++;
-      try {
-        const data = await supabaseRequest('/rest/v1/tab_locks?tab_key=eq.' + tab, 'PATCH', {locked, locked_until: until}, adminSession.token);
-        if (!Array.isArray(data) || data.length !== 1 || data[0].tab_key !== tab) throw new Error('Update not permitted');
-        lockRows[tab] = data[0];
-        window.checkTabLocks();
-        return true;
-      } catch (e) { showToast(e.message, 'error'); return false; }
-      finally { lockWritePending = false; readSharedLocks(); }
-    }
-
-    window.openTabLocksModal = function () {
-      if (!adminUnlocked || !adminSessionValid()) return;
-      updateTabLocksModalUI();
-      readSharedLocks();
-      const modal = document.getElementById('tab-locks-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    window.closeTabLocksModal = function () {
-      const modal = document.getElementById('tab-locks-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
-
-    function updateTabLocksModalUI() {
-      const config = getAppConfig();
-      LOCK_TABS.forEach(tabKey => {
-        const tabLock = config.tabLocks[tabKey] || { locked: false, until: 0 };
-        const btn = document.getElementById(`toggle-lock-${tabKey}`);
-        const status = document.getElementById(`lock-status-${tabKey}`);
-        const now = Date.now();
-        const timedActive = tabLock.until && tabLock.until > now;
-
-        if (!locksAvailable()) {
-          if (btn) btn.disabled = true;
-          if (status) status.textContent = 'Status: Connecting to database...';
-          return;
-        }
-        if (btn) btn.disabled = false;
-        if (tabLock.locked || timedActive) {
-          if (btn) {
-            btn.textContent = 'Unlock';
-            btn.className = 'px-3 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition cursor-pointer';
-          }
-          if (status) {
-            status.textContent = timedActive ? `Status: Locked (Timer active)` : `Status: Locked`;
-            status.className = 'text-[11px] text-rose-400 font-mono-code';
-          }
-        } else {
-          if (btn) {
-            btn.textContent = 'Lock';
-            btn.className = 'px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer';
-          }
-          if (status) {
-            status.textContent = 'Status: Unlocked';
-            status.className = 'text-[11px] text-emerald-400 font-mono-code';
-          }
-        }
-      });
-    }
-
-    window.toggleTabLock = async function (tab) {
-      if (!locksAvailable()) { showToast('Database connection unavailable.', 'error'); return; }
-      if (await writeSharedLock(tab, !effectiveLock(tab).locked)) showToast('Shared lock updated.', 'success');
-    };
-
-    window.setTimedTabLock = async function (tab) {
-      const input = document.getElementById('lock-timer-input-' + tab);
-      const mins = Number(input?.value);
-      if (!Number.isInteger(mins) || mins < 1 || mins > 1440) {
-        showToast('Enter 1 to 1440 minutes.', 'error'); return;
-      }
-      if (await writeSharedLock(tab, true, new Date(Date.now() + mins * 60000).toISOString())) {
-        input.value = '';
-        closeTabLocksModal();
-        showToast('Tab locked for all visitors for ' + mins + ' minute(s).', 'success');
-      }
-    };
-
-    window.globalDisableLock = async function (tab) {
-      if (await writeSharedLock(tab, false)) showToast('Shared lock removed.', 'success');
-    };
 
     /* =========================================================================
        2. URL RUNNER LOGIC
@@ -1419,7 +1123,6 @@
     };
 
     window.loadInFrame = function () {
-      if (effectiveLock('url').locked && !adminUnlocked) return;
       const formatted = window.formatUrl(urlInput.value);
       if (formatted) {
         urlInput.value = formatted;
@@ -1428,7 +1131,6 @@
     };
 
     window.openNewTab = function () {
-      if (effectiveLock('url').locked && !adminUnlocked) return;
       const formatted = window.formatUrl(urlInput.value);
       if (formatted) {
         urlInput.value = formatted;
@@ -1462,8 +1164,7 @@
       if (activeBtn) {
         activeBtn.className = 'nav-tab-btn flex items-center justify-center gap-2 px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-[#3b82f6] text-white transition cursor-pointer';
       }
-      checkTabLocks();
-      if (pageId === 'manager') { renderGameManager(); readSharedGames(); }
+if (pageId === 'manager') { renderGameManager(); readSharedGames(); }
     };
 
     window.showToast = function (message, type = 'info') {
@@ -1501,8 +1202,7 @@
       try{localStorage.removeItem(ADMIN_SESSION_KEY);localStorage.setItem(ADMIN_AUTO_PANEL_KEY,'false');}catch{}
       applyAdminVisibility();
       renderGamesGrid();
-      checkTabLocks();
-    }
+}
     window.toggleAdminMode = async function () {
       if (adminUnlocked) {
         lockAdminPanelForReauth();
@@ -1515,7 +1215,7 @@
     async function tryUnlockAdminFromCurrentIdentity(session,notify=true){
       try{const allowed=await supabaseRequest('/rest/v1/rpc/check_site_admin_access','POST',{},session.token);if(allowed!==true)return false;
         adminSession={id:session.id,token:session.token,refresh:session.refresh,expires:session.expires||Date.now()+3600000};adminUnlocked=true;
-        persistAdminSession(adminSession);applyAdminVisibility();renderGamesGrid();checkTabLocks();readSharedGames();if(notify)showToast('Admin Panel unlocked for this account.','success');return true;
+        persistAdminSession(adminSession);applyAdminVisibility();renderGamesGrid();readSharedGames();if(notify)showToast('Admin Panel unlocked for this account.','success');return true;
       }catch(e){console.warn('Admin access check:',e.message);return false;}
     }
     window.openAdminAuthModal = function () {
@@ -1541,7 +1241,6 @@
       if (managerButton) managerButton.classList.toggle('hidden', !adminUnlocked);
       if (!adminUnlocked && document.getElementById('page-manager')?.classList.contains('active')) switchPage('games');
       if (!adminUnlocked) { const list = document.getElementById('manager-games-list'); if (list) list.replaceChildren(); }
-      const locksBtn = document.getElementById('admin-locks-btn');
       const toggleBtn = document.getElementById('admin-toggle-btn');
       const toggleLabel = document.getElementById('admin-toggle-label');
       const playerDeleteBtn = document.getElementById('player-delete-game-btn');
@@ -1549,14 +1248,12 @@
       if (otherProfilesButton) otherProfilesButton.classList.toggle('hidden', !adminUnlocked);
       if (adminUnlocked) {
         if (toggleBtn) toggleBtn.classList.add('hidden');
-        if (locksBtn) { locksBtn.classList.remove('hidden'); locksBtn.classList.add('flex'); }
-        if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
+if (playerDeleteBtn) { playerDeleteBtn.classList.remove('hidden'); playerDeleteBtn.classList.add('flex'); }
         if (toggleLabel) toggleLabel.textContent = 'Lock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#2a2a2a] hover:bg-[#374151] text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       } else {
         if (toggleBtn) toggleBtn.classList.remove('hidden');
-        if (locksBtn) { locksBtn.classList.add('hidden'); locksBtn.classList.remove('flex'); }
-        if (playerDeleteBtn) { playerDeleteBtn.classList.add('hidden'); playerDeleteBtn.classList.remove('flex'); }
+if (playerDeleteBtn) { playerDeleteBtn.classList.add('hidden'); playerDeleteBtn.classList.remove('flex'); }
         if (toggleLabel) toggleLabel.textContent = 'Unlock Admin';
         if (toggleBtn) toggleBtn.className = 'px-4 py-2 rounded-md bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer';
       }
@@ -2229,7 +1926,6 @@
     function buildSelfContainedSiteSource(gameList = getAllGames()) {
       const games = gameList;
       syncEmbeddedGamesData(games);
-      syncEmbeddedConfigData(getAppConfig());
 
       const clone = document.documentElement.cloneNode(true);
 
@@ -2237,9 +1933,7 @@
       if (cloneManagerTab) { cloneManagerTab.hidden = true; cloneManagerTab.style.display = 'none'; }
       const cloneManagerList = clone.querySelector('#manager-games-list');
       if (cloneManagerList) cloneManagerList.replaceChildren();
-      const cloneLocksBtn = clone.querySelector('#admin-locks-btn');
-      if (cloneLocksBtn) { cloneLocksBtn.classList.add('hidden'); cloneLocksBtn.classList.remove('flex'); }
-      const cloneToggleLabel = clone.querySelector('#admin-toggle-label');
+const cloneToggleLabel = clone.querySelector('#admin-toggle-label');
       if (cloneToggleLabel) cloneToggleLabel.textContent = 'Admin Panel';
       const cloneToggleBtn = clone.querySelector('#admin-toggle-btn');
       if (cloneToggleBtn) {
@@ -2248,7 +1942,7 @@
       const clonePlayerDelete = clone.querySelector('#player-delete-game-btn');
       if (clonePlayerDelete) { clonePlayerDelete.classList.add('hidden'); clonePlayerDelete.classList.remove('flex'); }
 
-      ['#tab-locks-modal', '#game-save-modal', '#owner-code-editor-modal', '#admin-auth-modal'].forEach(sel => {
+      ['#game-save-modal', '#owner-code-editor-modal', '#admin-auth-modal'].forEach(sel => {
         const m = clone.querySelector(sel);
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       });
@@ -2389,15 +2083,7 @@
     }
 
     window.playGame = async function (gameId, requestCode = false) {
-      const config = getAppConfig();
-      const tabLock = config.tabLocks['games'];
-      const now = Date.now();
-      if (tabLock && (tabLock.locked || (tabLock.until && tabLock.until > now)) && !adminUnlocked) {
-        showToast('The Games tab is currently locked.', 'error');
-        return;
-      }
-
-      const game = getAllGames().find(g => g.id === gameId);
+const game = getAllGames().find(g => g.id === gameId);
       if (!game) return;
       try {
         const session = await playerIdentity();
@@ -2633,8 +2319,7 @@
         event.source.postMessage({type:'devhub:result',requestId:message.requestId,ok:false,error:'Another save or load is in progress. Try again.'},'*');
         return;
       }
-      if(effectiveLock('games').locked&&!canManageGames())return;
-      const game=activeGame,source=event.source;
+const game=activeGame,source=event.source;
       progressPending=true;
       const reply=(result)=>{
         if(activeGame!==game||iframe.contentWindow!==source)return;
@@ -2678,17 +2363,13 @@
     document.addEventListener('DOMContentLoaded', () => {
       applyAdminVisibility();
       renderGamesGrid();
-      checkTabLocks();
-      readSharedLocks();
-      readSharedGames();
+readSharedGames();
       startVisitor();
       setInterval(startVisitor, 60000);
       setInterval(readSharedGames, 15000);
       refreshSiteInformation();
       setInterval(refreshSiteInformation, 15000);
-      setInterval(checkTabLocks, 1000);
-      setInterval(readSharedLocks, 5000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) { readSharedLocks(); readSharedGames(); startVisitor(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { readSharedGames(); startVisitor(); } });
     });
   </script>
 
