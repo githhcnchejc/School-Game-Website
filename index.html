@@ -680,10 +680,8 @@
       </div>
 
       <div class="p-5 space-y-3">
-        <label for="admin-email-input" class="block text-xs font-semibold text-neutral-300">Admin email</label>
-        <input type="email" id="admin-email-input" autocomplete="username" placeholder="Email" class="w-full px-3 py-2.5 rounded bg-[#2a2a2a] border border-[#444] text-white text-sm focus:outline-none focus:border-[#3b82f6]">
-        <label for="admin-passcode-input" class="block text-xs font-semibold text-neutral-300">Admin password</label>
-        <input type="password" id="admin-passcode-input" autocomplete="current-password" placeholder="Password" class="font-mono-code w-full px-3 py-2.5 rounded bg-[#2a2a2a] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-[#3b82f6]">
+        <label for="admin-passcode-input" class="block text-xs font-semibold text-neutral-300">Admin access code</label>
+        <input type="password" id="admin-passcode-input" inputmode="numeric" autocomplete="off" placeholder="Enter access code" class="font-mono-code w-full px-3 py-2.5 rounded bg-[#2a2a2a] border border-[#444] text-white text-sm tracking-widest focus:outline-none focus:border-[#3b82f6]">
       </div>
 
       <div class="px-5 py-3 bg-[#181818] border-t border-[#333] flex items-center justify-end gap-2">
@@ -1546,7 +1544,6 @@
         showToast('Admin controls locked.', 'info');
         return;
       }
-      try { const session=await ensureVisitor(); if(await tryUnlockAdminFromCurrentIdentity(session,true)) return; } catch {}
       window.openAdminAuthModal();
     };
 
@@ -1575,7 +1572,7 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        setTimeout(() => { const email = document.getElementById('admin-email-input'); if (email) email.focus(); }, 50);
+        setTimeout(() => { const code = document.getElementById('admin-passcode-input'); if (code) code.focus(); }, 50);
       }
     };
 
@@ -1617,29 +1614,28 @@
       }
     };
 
+    const ADMIN_PANEL_ACCESS_CODE = '01000010';
+
     window.verifyAdminPasscode = async function () {
       if (adminLoginPending) return;
-      const email = document.getElementById('admin-email-input');
       const input = document.getElementById('admin-passcode-input');
-      if (!email.value.trim() || !input.value) { showToast('Enter your admin email and password.', 'error'); return; }
+      if (!input || input.value !== ADMIN_PANEL_ACCESS_CODE) {
+        if (input) input.value = '';
+        showToast('Incorrect admin access code.', 'error');
+        return;
+      }
       adminLoginPending = true;
       try {
-        const data = await supabaseRequest('/auth/v1/token?grant_type=password', 'POST', {email: email.value.trim(), password: input.value});
-        if (data.user?.id !== ADMIN_UID || !data.access_token) throw new Error('This account is not authorized.');
-        adminSession = { id: data.user.id, token: data.access_token, refresh: data.refresh_token, expires: Date.now() + (data.expires_in || 3600) * 1000 };
-        persistAdminSession(adminSession);
-        adminUnlocked = true;
+        const session = await ensureVisitor();
+        if (!session?.token || !await tryUnlockAdminFromCurrentIdentity(session, false)) {
+          throw new Error('This Account ID is not on the administrator list.');
+        }
         input.value = '';
         closeAdminAuthModal();
-        applyAdminVisibility();
-        renderGamesGrid();
-        checkTabLocks();
-        registerPlayer({id:ADMIN_UID,token:adminSession.token}).catch(e=>console.warn('Admin registration:',e.message));
-        readSharedGames();
-        showToast('Admin signed in.', 'success');
+        showToast('Admin Panel unlocked.', 'success');
       } catch (e) {
         input.value = '';
-        showToast(e.message || 'Unable to sign in.', 'error');
+        showToast(e.message || 'Unable to unlock Admin Panel.', 'error');
       } finally { adminLoginPending = false; }
     };
 
