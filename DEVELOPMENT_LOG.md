@@ -469,3 +469,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: fetched updated file from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed immediate lock behavior, manual path avoids `ensureVisitor()`, and server allowlist check remains required.
 - Not verified: live browser behavior. This is development-only; main/live deployment was not changed.
 - Next: browser-test checkbox-off immediate lock, incorrect code rejection, approved account access, and non-admin rejection. Do not merge/deploy without explicit approval.
+
+
+## 2026-12-03 — Require admin code on every Admin Panel entry
+
+- Contributor: Hunter (ChatGPT-assisted). Target: development. Commit: `df98490b077e7c0175af20c57223602f22d75964`.
+- Changes: removed automatic admin session restoration and identity-triggered auto-unlock. Every Admin Panel navigation now opens the code prompt; opening that prompt clears any existing in-memory admin unlock and removes any persisted admin session. After the code is accepted, the existing authenticated identity must still pass the server-side administrator allowlist RPC. This applies to the primary administrator too. Auto sign-in is disabled in code and the UI toggle is now a disabled explanatory indicator.
+- Shared Supabase: no database, permissions, or player data changed.
+- Tests: both executable inline JavaScript blocks passed syntax compilation; static assertions confirmed the auto-restore path is absent, opening the prompt revokes an existing unlock, and manager navigation cannot bypass the code prompt.
+- Blockers / unverified: no interactive browser test; live/main deployment not performed.
+- Next step: browser-test allowlisted and non-allowlisted identities, incorrect/correct code, and repeated panel entry. Obtain explicit deployment approval.
