@@ -570,3 +570,15 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Blocker/next step: test from the browser session for Account ID `100000000000030`, then test a non-admin account is rejected. This change is on `development` only; no merge or deployment was performed.
 
 - Follow-up verification: simulated the new administrator's authenticated UUID against `public.check_site_admin_access()`; it returned `true`. A separate non-admin profile returned `false`. Both checks ran in rolled-back transactions and changed no player data.
+
+
+## 2026-12-03 — Emergency Admin Panel auto-sign-in lock fix
+
+- Contributor: Hunter (ChatGPT-assisted). Target: `development` branch only.
+- Fixed the Auto Panel Sign-In checkbox handler so turning it off immediately deletes the saved admin refresh session, clears the in-memory admin session, locks admin controls, refreshes visibility/tab locks, and displays a confirmation.
+- When auto sign-in is off at startup, any leftover saved admin session is cleared.
+- Fixed manual code verification so it obtains the visitor session directly instead of calling `ensureVisitor()`; this prevents the auto-sign-in side effect from unlocking the panel before the manual code/allowlist check finishes.
+- The manual path still requires the server-side `check_site_admin_access` RPC to return true. No database/player data changed.
+- Verification: fetched updated file from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed immediate lock behavior, manual path avoids `ensureVisitor()`, and server allowlist check remains required.
+- Not verified: live browser behavior. This is development-only; main/live deployment was not changed.
+- Next: browser-test checkbox-off immediate lock, incorrect code rejection, approved account access, and non-admin rejection. Do not merge/deploy without explicit approval.
