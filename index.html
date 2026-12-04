@@ -1280,7 +1280,7 @@
           badge.classList.toggle('hidden', !blocked);
           badge.classList.toggle('flex', blocked);
         }
-        if (reason) reason.textContent = locksAvailable() ? 'This tab has been restricted by an administrator.' : 'Checking shared access. Please try again shortly.';
+        if (reason) reason.textContent = state.locked ? (locksAvailable() ? 'This tab has been restricted by an administrator.' : 'Shared access status is unavailable. Please try again shortly.') : '';
         if (countdown) countdown.classList.toggle('hidden', !state.until);
         if (timer && state.until) {
           const n = Math.max(0, Math.ceil((state.until - Date.now()) / 1000));
