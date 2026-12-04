@@ -1038,3 +1038,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 
 ## Player session recovery
 If a device retains an Auth session for a user removed during the authorized account reset, `ensureVisitor()` must recover from the `player_profiles_user_id_fkey` error by clearing only `devhub_player_session_v1`, acquiring a fresh anonymous visitor session, and registering it. Do not clear unrelated local storage or local game restore data. Admin session handling must remain separate.
+
+
+## 2026-12-03 — Admin Panel code required on every entry
+
+- Contributor: Hunter (ChatGPT-assisted). Target: main.
+- Changes: removed the Admin Panel email/password form and replaced it with the access code `01000010`. Every Admin Panel entry now requires this code, including the primary administrator. Opening the sign-in dialog first clears any current admin unlock; automatic identity-based unlock and saved admin-session restoration are removed. After the code is entered, the current authenticated player identity must still pass the server-side `check_site_admin_access` allowlist check.
+- Shared Supabase: no database, permission, or player-data changes.
+- Testing: both executable inline JavaScript blocks passed syntax compilation; static checks confirmed the code prompt is present, email field and auto-unlock paths are absent, and the server allowlist check remains required.
+- Blockers: interactive browser testing has not been performed.
+- Next step: browser-test incorrect/correct code, allowlisted/non-allowlisted accounts, and repeated Admin Panel entry.
