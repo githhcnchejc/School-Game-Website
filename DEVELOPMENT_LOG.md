@@ -944,3 +944,7 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Tests: both executable inline JavaScript blocks passed syntax compilation. Static checks passed for code presence, email field removal, removal of automatic unlock/restore, mandatory code-gated navigation, modal revocation, and retained server-side allowlist verification.
 - Blockers / unverified: no interactive browser test performed.
 - Next step: test incorrect/correct code and allowlisted/non-allowlisted identities in a browser, including repeated Admin Panel entry.
+
+## 2026-12-04 — Shared access startup message
+- Replaced the misleading “Checking shared access” lock-overlay text with a clear unavailable-status message when the shared lock state cannot be verified.
+- Kept the fail-closed shared-lock behavior and administrator-enforced tab locks intact; no access checks were removed.
