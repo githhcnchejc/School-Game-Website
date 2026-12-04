@@ -418,3 +418,11 @@ Owner: Hunter. Updated 2026-11-27. All unchecked items are pending; do not infer
 - Verification: development `index.html` read back from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed the public entry point, 300-character validation, submit endpoint, and admin-only loading guard. Live database table/policies were not changed or applied. Browser submission/admin viewing not tested.
 - Blocker: the shared Supabase schema is production data infrastructure. The SQL migration is prepared but requires explicit approval before application. The frontend is on `development` only; main/live deployment has not been changed.
 - Next: obtain approval to apply the migration to shared Supabase, test visitor submission and admin-only viewing, then request separate approval before merging/deploying.
+
+
+### 2026-12-03 — Admin reauthentication security correction (development)
+
+- Contributor: Hunter (ChatGPT-assisted). Target: development.
+- Every Admin Panel entry now requires the access code again, including the primary administrator. Automatic unlock and persisted admin-session restoration are disabled; server-side allowlist authorization remains required after code entry.
+- Testing: inline JavaScript syntax and static bypass checks passed. Browser testing and deployment remain pending.
+- Next: browser-test admin/non-admin and repeated entry flows; obtain explicit deployment approval.
