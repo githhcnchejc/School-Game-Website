@@ -582,3 +582,13 @@ Record the directing contributor (Hayley, Hunter, both, or Unverified) on all fu
 - Verification: fetched updated file from GitHub; both executable inline JavaScript blocks passed V8 syntax compilation; no duplicate HTML IDs; static checks confirmed immediate lock behavior, manual path avoids `ensureVisitor()`, and server allowlist check remains required.
 - Not verified: live browser behavior. This is development-only; main/live deployment was not changed.
 - Next: browser-test checkbox-off immediate lock, incorrect code rejection, approved account access, and non-admin rejection. Do not merge/deploy without explicit approval.
+
+
+## 2026-12-03 — Admin code required on every entry
+
+- Contributor: Hunter (ChatGPT-assisted); target: development.
+- Changes: removed automatic Admin Panel unlock and saved admin-session restoration; opening the Admin Sign In dialog revokes any existing admin unlock; every attempt to enter the Admin Panel requires code `01000010` again, followed by the existing server-side `check_site_admin_access` allowlist check. The primary administrator is not exempt from the code. The auto-sign-in checkbox is now a disabled reminder that code entry is always required.
+- Shared Supabase: no schema, permission, or data changes.
+- Testing: JavaScript syntax checks passed for both executable inline scripts; static checks confirmed no automatic restore/identity unlock path remains and manager navigation requires the code flow.
+- Blockers: interactive browser test not available; live/main deployment not performed.
+- Next step: test wrong code, correct code for an allowlisted account, correct code for a non-admin, and repeated Admin Panel entries in a browser. Obtain approval before deployment.
