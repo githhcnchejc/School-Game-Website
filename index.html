@@ -49,6 +49,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}nav .on{backgroun
 <p id="msg"></p></section></div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const $=id=>document.getElementById(id);
 const db=window.supabase.createClient("https://pqlywqqkdawrpxabnfmt.supabase.co","sb_publishable_Bnm5P7oDdLs_2ZNxK6N11A_FWRFLqmA",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const BASE="pixel arcade laser robot comet dragon castle rocket ninja wizard planet joystick turbo galaxy cherry banana puzzle thunder shadow crystal jungle pirate meteor button screen keyboard monster treasure forest winter summer orange purple silver golden magic level score bonus power".split(" ");
