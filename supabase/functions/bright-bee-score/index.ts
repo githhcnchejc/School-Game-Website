@@ -18,7 +18,7 @@ Deno.serve(async req=>{
    if(!race){const room_code=crypto.randomUUID().slice(0,8).toUpperCase();const {data:created,error:createErr}=await admin.from("bright_bee_races").insert({room_code,host_user_id:user.id,status:"waiting"}).select("id,room_code").single();if(createErr)throw createErr;race=created;}
    const {error:joinErr}=await admin.from("bright_bee_race_players").upsert({race_id:race.id,user_id:user.id,display_name:displayName,progress:0},{onConflict:"race_id,user_id"});if(joinErr)throw joinErr;
    const {data:players,error:playersErr}=await admin.from("bright_bee_race_players").select("user_id,display_name,progress,finished_at").eq("race_id",race.id);if(playersErr)throw playersErr;
-   return json({race_id:race.id,room_code:race.room_code,players:players||[],status:"waiting"});
+   return json({race_id:race.id,room_code:race.room_code,players:players||[],status:"waiting",is_host:race.host_user_id===user.id});
   }
   if(b.action==="race-progress"){
    const raceId=String(b.race_id||"");const progress=Number(b.progress);if(!raceId||!Number.isFinite(progress)||progress<0||progress>10000)return json({error:"Invalid progress"},400);
