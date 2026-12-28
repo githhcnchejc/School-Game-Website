@@ -232,4 +232,14 @@ window.worldPanel=function(id){panels.forEach(p=>{let el=document.getElementById
 const close=document.getElementById('overlayClose');if(close)close.onclick=()=>overlay.classList.add('hide');
 const auth=document.getElementById('pageAuth');if(auth)auth.innerHTML='<button onclick="worldPanel(\'account\')">Sign Up</button><button class="secondary" onclick="worldPanel(\'account\')">Sign In</button>';
 })();
+</script><script id="brightbee-live-room">
+(function(){
+let room=null,livePeers={},lastTyping=0;
+function liveName(){return bbProfile?.nickname||bbUser?.email?.split('@')[0]||'Guest Bee'}
+function paintLive(){const el=document.getElementById('worldStatus');if(el){const names=Object.values(livePeers).map(p=>p.name+(p.typing?' · typing':' · exploring'));el.innerHTML='Garden players online: '+(names.length?names.length:'0')+'<small>'+names.map(x=>escapeHtml(x)).join('<br>')+'</small>'}const op=document.getElementById('onlinePlayers');if(op&&Object.keys(livePeers).length)op.textContent='In the garden: '+Object.values(livePeers).map(p=>p.name+(p.typing?' is typing: '+p.text:'' )).join(' · ')}
+function connectRoom(){if(!bb||!bbUser)return;if(room)bb.removeChannel(room);room=bb.channel('bright-bee-garden-live',{config:{presence:{key:bbUser.id},broadcast:{self:false}}});room.on('presence',{event:'sync'},()=>{const state=room.presenceState();livePeers={};Object.values(state).flat().forEach(p=>{if(p.userId!==bbUser.id)livePeers[p.userId]={name:p.name||'Player',typing:!!p.typing,text:p.text||''}});paintLive()});room.on('broadcast',{event:'typing'},({payload})=>{if(payload?.userId&&payload.userId!==bbUser.id){livePeers[payload.userId]={name:payload.name||'Player',typing:!!payload.typing,text:payload.text||''};paintLive()}});room.subscribe(async s=>{if(s==='SUBSCRIBED'){await room.track({userId:bbUser.id,name:liveName(),typing:false,joined:Date.now()});if(statusElement())statusElement().textContent='Connected to live garden · '+(Object.keys(livePeers).length+1)+' players'}})}
+function statusElement(){return document.getElementById('worldStatus')}
+const oldInit=initAccount;initAccount=async function(){await oldInit();if(bbUser)connectRoom()};
+const oldRaceType=raceType;raceType=function(){oldRaceType();if(!room)return;const input=document.getElementById('raceinput'),now=Date.now();if(now-lastTyping<90)return;lastTyping=now;const payload={userId:bbUser?.id||'guest-'+Math.random().toString(36).slice(2),name:liveName(),typing:!!input.value,text:input.value.slice(0,90),phrase:document.getElementById('racephrase')?.textContent||''};room.send({type:'broadcast',event:'typing',payload});room.track({userId:bbUser?.id||payload.userId,name:payload.name,typing:payload.typing,text:payload.text})};
+})();
 </script>
