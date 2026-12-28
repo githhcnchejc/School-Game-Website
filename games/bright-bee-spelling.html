@@ -148,7 +148,10 @@ function start(){
   function arm(side){
    // Compact, curved monkey arms sit near the lower screen corners instead of
    // filling the view. Separate upper arm, elbow and forearm create a bend.
-   const g=new T.Group();g.position.set(side*.43,-1.02,-.72);camera.add(g);
+   const g=new T.Group();
+   // Render the arms in the 3D scene, not as a HUD overlay on the camera.
+   // Their pose is updated from the avatar's body position and view direction.
+   scene.add(g);
    const shoulder=new T.Group();shoulder.position.set(0,-.02,0);g.add(shoulder);
    const upper=mesh(new T.CapsuleGeometry(.105,.36,6,10),armMat,side*.035,-.22,-.015,shoulder);
    upper.rotation.z=-side*.22;upper.rotation.x=-.10;
@@ -162,7 +165,7 @@ function start(){
     finger.rotation.x=-.28;finger.rotation.z=(f-1.5)*.10;
    }
    const thumb=mesh(new T.CapsuleGeometry(.032,.12,5,8),handMat,side*.13,-.47,-.22,foreGroup);thumb.rotation.z=side*.72;
-   g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=999;o.material.depthTest=false}});
+   g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=0;o.material.depthTest=true}});
    return g;
   }
   const larm=arm(-1),rarm=arm(1);
@@ -229,8 +232,16 @@ function start(){
    state.x+=(state.tx-state.x)*follow;
    state.y+=(state.ty-state.y)*follow;
    state.z+=(state.tz-state.z)*follow;
-   group.position.set(side*.43+state.x,-1.02+state.y,-.72+state.z);
-   group.rotation.set(-.08+state.y*.10,state.x*.10,-side*.16+state.x*.15);
+   // Shoulder starts beside the avatar and hands reach forward/down in world space.
+   // Transform the body-relative arm offset by the camera's yaw/pitch, then place
+   // the arm in scene coordinates so it can meet real floor/wall geometry.
+   const bodyOffset=new T.Vector3(side*.43+state.x,-.18+state.y,-.48+state.z);
+   bodyOffset.applyQuaternion(camera.quaternion);
+   group.position.copy(camera.position).add(bodyOffset);
+   group.rotation.copy(camera.rotation);
+   group.rotation.x+=-.08+state.y*.10;
+   group.rotation.y+=state.x*.10;
+   group.rotation.z+=-side*.16+state.x*.15;
    group.updateMatrixWorld(true);
    const hand=group.localToWorld(new T.Vector3(side*.035,-.53,-.30));
    const floorContact=hand.y<=.13&&Math.abs(hand.x)<69&&Math.abs(hand.z)<69;
