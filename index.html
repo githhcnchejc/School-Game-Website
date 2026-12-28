@@ -98,5 +98,5 @@ $("badd").onclick=()=>{let name=$("bname").value.trim().toUpperCase(),price=Math
 $("jsave").onclick=()=>{cfg.journey=parseWords($("jwords").value);msg("JOURNEY EDITED. PRESS SAVE SETTINGS TO PUBLISH.")};
 $("cadd").onclick=()=>{let name=$("cname").value.trim().toUpperCase(),word=parseWords($("cword").value)[0],prize=Math.round(+$("cprize").value);if(!name||!word||!(prize>0)){msg("NEED NAME, WORD AND PRIZE");return}let old=cfg.challenges.find(c=>c.name===name),c={id:old?old.id:String(Date.now()),name,word,prize};cfg.challenges=old?cfg.challenges.map(x=>x===old?c:x):cfg.challenges.concat(c);fill()};
 $("saveAdmin").onclick=async()=>{if(!user){msg("SIGN IN FIRST");return}let p=Math.round(Number($("ppw").value)),w=parseWords($("words").value);if(!Number.isInteger(p)||p<0||p>100000||!w.length){msg("CHECK POINTS AND WORDS");return}let r=await db.rpc("wordgame_retro_admin_config",{p_code:$("code").value,p_points:p,p_bundles:cfg.bundles,p_words:w,p_journey:cfg.journey||[],p_challenges:cfg.challenges||[]});if(r.error){msg("SAVE FAILED: "+r.error.message);return}msg("SAVED ONLINE! ALL COPIES LOAD THESE SETTINGS AND PLAYER PROGRESS REMAINS IN CLOUD.");await loadConfig()};
-$("refresh").onclick=leaderboard;authRefresh();setInterval(()=>{loadConfig();leaderboard()},30000);
+$("refresh").onclick=leaderboard;authRefresh();
 </script>
