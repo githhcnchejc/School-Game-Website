@@ -148,12 +148,14 @@ function start(){
   let yaw=0,pitch=0,keys={},velX=0,velZ=0,velY=0,ground=true,leftPush=false,rightPush=false,leftAimX=0,leftAimY=0,rightAimX=0,rightAimY=0,strokeL=0,strokeR=0;
   const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
   const arms=new THREE.Group();camera.add(arms);const armMat=mat('#d39a65'),palm=mat('#f0c49a');
-  function arm(side){const g=new THREE.Group();g.position.set(side*.48,-.28,-.18);
-    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.52,6,12),armMat);upper.position.set(side*.12,-.28,-.28);upper.rotation.z=-side*.32;g.add(upper);
-    const elbow=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),armMat);elbow.position.set(side*.2,-.53,-.52);g.add(elbow);
-    const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.62,6,12),armMat);lower.position.set(side*.25,-.72,-.76);lower.rotation.z=-side*.22;g.add(lower);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),palm);hand.scale.set(1.15,.8,1.35);hand.position.set(side*.3,-1.02,-1.02);g.add(hand);
-    for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.22,4,8),palm);f.position.set(side*.3+(i-1.5)*.075,-1.12,-1.16);f.rotation.x=-.45;g.add(f)}
+  function arm(side){const g=new THREE.Group();g.position.set(side*.38,-.12,-.42);
+    // Camera-space chunky forearms, palms, and four separated fingers; intentionally
+    // raised and brought close to the camera so they cannot disappear below view.
+    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.48,8,14),armMat);upper.position.set(side*.05,-.18,-.12);upper.rotation.z=-side*.38;upper.renderOrder=999;g.add(upper);
+    const elbow=new THREE.Mesh(new THREE.SphereGeometry(.2,20,16),armMat);elbow.position.set(side*.12,-.38,-.24);elbow.renderOrder=999;g.add(elbow);
+    const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.58,8,14),armMat);lower.position.set(side*.16,-.48,-.38);lower.rotation.z=-side*.25;lower.renderOrder=999;g.add(lower);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),palm);hand.scale.set(1.25,.82,1.25);hand.position.set(side*.2,-.72,-.52);hand.renderOrder=999;g.add(hand);
+    for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.24,6,10),palm);f.position.set(side*.2+(i-1.5)*.12,-.79,-.68);f.rotation.x=-.5;f.rotation.z=-side*.12;f.renderOrder=999;g.add(f)}
     g.visible=true;arms.add(g);return g}
   const larm=arm(-1),rarm=arm(1);
   const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable);
@@ -171,11 +173,17 @@ function start(){
   });
   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
   if(status)status.textContent='First-person ready · Click to capture mouse · Look with mouse · Hold left/right mouse and move your arms to push yourself · E interact · Esc release mouse';
-  let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.035);last=now;
-   // Gorilla Tag-like jump and arm-push momentum; no car steering or auto-drive.
-   velY-=20*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;ground=true}else ground=false;
-   if(keys[' ']&&ground){velY=8.3;ground=false;keys[' ']=false}
-   player.x=Math.max(-72,Math.min(72,player.x+velX*dt));player.z=Math.max(-72,Math.min(72,player.z+velZ*dt));const damp=Math.exp(-1.15*dt);velX*=damp;velZ*=damp;
+  let lastStrokeL=0,lastStrokeR=0;let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.035);last=now;
+   // Arm-driven momentum: no car steering, no automatic forward movement.
+   velY-=22*dt;player.y+=velY*dt;
+   if(player.y<=0){player.y=0;velY=0;ground=true}else ground=false;
+   // A strong downward arm stroke while near the floor pushes the body upward;
+   // moving arms forward/back adds a short directional shove, not continuous driving.
+   const armStroke=(leftPush?Math.max(0,strokeL-lastStrokeL):0)+(rightPush?Math.max(0,strokeR-lastStrokeR):0);
+   lastStrokeL=strokeL;lastStrokeR=strokeR;
+   if(ground&&armStroke>18){velY= Math.min(9.2,4.8+armStroke*.018);ground=false}
+   if(keys[' ']&&ground){velY=8.8;ground=false;keys[' ']=false}
+   player.x=Math.max(-72,Math.min(72,player.x+velX*dt));player.z=Math.max(-72,Math.min(72,player.z+velZ*dt));const damp=Math.exp(-2.2*dt);velX*=damp;velZ*=damp;
    camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
    larm.visible=true;rarm.visible=true;
    larm.rotation.set(-.65+leftAimY,leftAimX,-.25+leftAimX*.35+(leftPush?Math.sin(strokeL*.04)*.6:0));rarm.rotation.set(-.65+rightAimY,-rightAimX,.25-rightAimX*.35+(rightPush?Math.sin(strokeR*.04)*.6:0));
