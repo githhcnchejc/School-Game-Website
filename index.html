@@ -105,11 +105,11 @@ $("refresh").onclick=leaderboard;authRefresh();
 // Fast cross-window/global config sync: poll the cloud every 2 seconds, but only
 // replace the active word queue when the actual playable word pool changed.
 let lastPoolSignature="";
-function poolSignature(){return JSON.stringify({words:cfg.words||[],bundles:cfg.bundles||[],owned:st().owned||[],off:st().off||[]})}
+function poolSignature(){return JSON.stringify({words:cfg.words||[],bundles:cfg.bundles||[],word_points:cfg.word_points||{},journey_points:cfg.journey_points||{},pack_points:cfg.pack_points||{},points_per_word:cfg.points_per_word,journey:cfg.journey||[],challenges:cfg.challenges||[],journey_locked:cfg.journey_locked,owned:st().owned||[],off:st().off||[]})}
 async function syncWordsQuickly(){
   if(!user||!$("admin").hidden)return;
   const oldSig=poolSignature();
-  const r=await db.from("wordgame_config").select("points_per_word,bundles,words,journey,challenges,journey_locked").eq("id",1).maybeSingle();
+  const r=await db.from("wordgame_config").select("points_per_word,bundles,words,journey,challenges,journey_locked,word_points,journey_points,pack_points").eq("id",1).maybeSingle();
   if(r.error||!r.data)return;
   const next={...def,...r.data};next.journey_locked=!!r.data.journey_locked;
   cfg=next;
