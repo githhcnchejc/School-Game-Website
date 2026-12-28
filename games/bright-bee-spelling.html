@@ -162,8 +162,11 @@ player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x))
 camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
 leftArm.visible=leftPush;rightArm.visible=rightPush;leftArm.position.set(-.12,-.03,-.02);rightArm.position.set(.12,-.03,-.02);leftArm.rotation.x=leftPush?-.65+Math.sin(leftAnim*Math.PI)*.8:0;rightArm.rotation.x=rightPush?-.65+Math.sin(rightAnim*Math.PI)*.8:0;leftArm.rotation.z=leftPush?-.35:0;rightArm.rotation.z=rightPush?.35:0;
 renderer.render(scene,camera)}requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
-let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mag=Math.hypot(forward,side);if(mag){forward/=mag;side/=mag}
-const speed=keys.shift?10:7.2;const wishX=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,wishZ=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
+// A/D smoothly rotate the camera/player heading; W/S move in the direction you're facing.
+const turn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+yaw+=turn*2.35*dt;
+let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),mag=Math.abs(forward);
+const speed=keys.shift?10:7.2;const wishX=-Math.sin(yaw)*forward*speed,wishZ=-Math.cos(yaw)*forward*speed;
 velX+=(wishX-velX)*Math.min(1,dt*11);velZ+=(wishZ-velZ)*Math.min(1,dt*11);
 if(keys[' ']&&onGround){velY=7.2;onGround=false;keys[' ']=false}velY-=19*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;onGround=true}
 player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x));player.z=Math.max(-72,Math.min(72,player.z));
