@@ -146,17 +146,22 @@ function start(){
   const armMat=new T.MeshStandardMaterial({color:0x805236,roughness:.92});
   const handMat=new T.MeshStandardMaterial({color:0xd5a080,roughness:.82});
   function arm(side){
-   const g=new T.Group();g.position.set(side*.55,.52,-.52);camera.add(g);
-   const upper=mesh(new T.CapsuleGeometry(.17,.58,8,14),armMat,side*.035,-.16,-.04,g);upper.rotation.z=-side*.18;
-   mesh(new T.SphereGeometry(.17,18,14),armMat,side*.08,-.47,-.23,g);
-   const fore=mesh(new T.CapsuleGeometry(.15,.60,8,14),armMat,side*.12,-.69,-.42,g);fore.rotation.z=-side*.12;
-   mesh(new T.SphereGeometry(.19,18,14),handMat,side*.15,-.98,-.62,g);
-   const palm=mesh(new T.BoxGeometry(.32,.16,.27),handMat,side*.15,-1.02,-.66,g);palm.rotation.z=side*.1;
+   // Compact, curved monkey arms sit near the lower screen corners instead of
+   // filling the view. Separate upper arm, elbow and forearm create a bend.
+   const g=new T.Group();g.position.set(side*.43,.02,-.34);g.scale.setScalar(.68);camera.add(g);
+   const shoulder=new T.Group();shoulder.position.set(0,-.02,0);g.add(shoulder);
+   const upper=mesh(new T.CapsuleGeometry(.105,.36,6,10),armMat,side*.035,-.22,-.015,shoulder);
+   upper.rotation.z=-side*.22;upper.rotation.x=-.10;
+   const elbow=mesh(new T.SphereGeometry(.112,14,12),armMat,side*.07,-.43,-.07,shoulder);
+   const foreGroup=new T.Group();foreGroup.position.set(side*.07,-.43,-.07);foreGroup.rotation.z=side*.28;foreGroup.rotation.x=-.12;shoulder.add(foreGroup);
+   mesh(new T.CapsuleGeometry(.095,.37,6,10),armMat,side*.035,-.20,-.12,foreGroup);
+   const wrist=mesh(new T.SphereGeometry(.09,14,12),armMat,side*.035,-.39,-.19,foreGroup);
+   const palm=mesh(new T.BoxGeometry(.20,.105,.19),handMat,side*.035,-.45,-.23,foreGroup);palm.rotation.z=side*.12;
    for(let f=0;f<4;f++){
-    const finger=mesh(new T.CapsuleGeometry(.046,.20,6,10),handMat,side*.15+(f-1.5)*.085,-1.13,-.79,g);
-    finger.rotation.x=-.35;finger.rotation.z=(f-1.5)*.09;
+    const finger=mesh(new T.CapsuleGeometry(.027,.13,5,8),handMat,side*.035+(f-1.5)*.052,-.53,-.30,foreGroup);
+    finger.rotation.x=-.28;finger.rotation.z=(f-1.5)*.10;
    }
-   const thumb=mesh(new T.CapsuleGeometry(.055,.19,6,10),handMat,side*.29,-1.04,-.64,g);thumb.rotation.z=side*.75;
+   const thumb=mesh(new T.CapsuleGeometry(.032,.12,5,8),handMat,side*.13,-.47,-.22,foreGroup);thumb.rotation.z=side*.72;
    g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=999;o.material.depthTest=false}});
    return g;
   }
