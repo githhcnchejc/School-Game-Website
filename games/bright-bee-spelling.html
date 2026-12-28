@@ -135,7 +135,11 @@ function start(){
   let yaw=0,pitch=0,keys={},velX=0,velZ=0,velY=0,ground=true,leftPush=false,rightPush=false,leftAimX=0,leftAimY=0,rightAimX=0,rightAimY=0,strokeL=0,strokeR=0;
   const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
   const arms=new THREE.Group();camera.add(arms);const armMat=mat('#89572f'),palm=mat('#d7a17c');
-  function arm(side){const g=new THREE.Group();let a=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,5,10),armMat);a.position.set(side*.25,-.32,-.42);a.rotation.z=side*.42;g.add(a);a=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,5,10),armMat);a.position.set(side*.35,-.58,-.72);a.rotation.z=side*.55;g.add(a);a=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),palm);a.position.set(side*.4,-.78,-.95);g.add(a);g.visible=false;arms.add(g);return g}
+  function arm(side){const g=new THREE.Group();g.position.set(side*.34,-.12,0);
+    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,6,12),armMat);upper.position.set(side*.10,-.22,-.38);upper.rotation.z=-side*.35;g.add(upper);
+    const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,6,12),armMat);lower.position.set(side*.19,-.48,-.68);lower.rotation.z=-side*.25;g.add(lower);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),palm);hand.scale.set(1.05,.8,1.15);hand.position.set(side*.25,-.68,-.88);g.add(hand);
+    g.visible=false;arms.add(g);return g}
   const larm=arm(-1),rarm=arm(1);
   const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable);
   document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!typing(e))keys[k]=true;if(k==='e'&&!typing(e)){const s=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(s)worldPanel(s.id)}if(k==='escape'&&document.pointerLockElement)document.exitPointerLock()});
@@ -149,7 +153,7 @@ function start(){
     if(rightPush){rightAimX=Math.max(-1.1,Math.min(1.1,rightAimX+e.movementX*.003));rightAimY=Math.max(-.9,Math.min(.8,rightAimY-e.movementY*.003));strokeR+=e.movementY}
     // Arm strokes create momentum: pull the hand down/back to push the body forward.
     const forward=-Math.cos(yaw),side=-Math.sin(yaw),stroke=(leftPush?e.movementY:0)+(rightPush?e.movementY:0),swipe=(leftPush?e.movementX:0)+(rightPush?e.movementX:0);
-    velX+=forward*stroke*.018+side*swipe*.012;velZ+=-Math.sin(yaw)*stroke*.018+Math.cos(yaw)*swipe*.012;
+    // Vertical arm strokes move only forward/back in camera direction, not sideways.\n    velX+=-Math.sin(yaw)*stroke*.018;velZ+=-Math.cos(yaw)*stroke*.018;
   });
   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
   if(status)status.textContent='First-person ready · Click to capture mouse · Look with mouse · Hold left/right mouse and move your arms to push yourself · E interact · Esc release mouse';
@@ -159,8 +163,8 @@ function start(){
    player.x=Math.max(-72,Math.min(72,player.x+velX*dt));player.z=Math.max(-72,Math.min(72,player.z+velZ*dt));const damp=Math.exp(-1.8*dt);velX*=damp;velZ*=damp;
    camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
    larm.visible=leftPush;rarm.visible=rightPush;
-   larm.position.set(-.02,Math.sin(strokeL*.025)*.12,0);rarm.position.set(.02,Math.sin(strokeR*.025)*.12,0);
-   larm.rotation.set(-.65+leftAimY,-leftAimX,-.35+leftAimX*.4);rarm.rotation.set(-.65+rightAimY,rightAimX,.35+rightAimX*.4);
+   larm.position.y=-.12+Math.sin(strokeL*.025)*.12;rarm.position.y=-.12+Math.sin(strokeR*.025)*.12;
+   larm.rotation.set(-.35+leftAimY,-leftAimX,-.15+leftAimX*.4);rarm.rotation.set(-.35+rightAimY,rightAimX,.15+rightAimX*.4);
    renderer.render(scene,camera)
   }requestAnimationFrame(frame);
  }catch(e){fail('3D world failed: '+e.message)}
