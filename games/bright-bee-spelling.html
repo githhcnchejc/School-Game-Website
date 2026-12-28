@@ -132,8 +132,8 @@ function start(){
   // Cubicle geometry modeled on the uploaded Cubicle World.
   const cubicles=[],wallHits=[];
   function makeLabel(text){const cv=document.createElement('canvas');cv.width=512;cv.height=180;const tx=new T.CanvasTexture(cv);const m=new T.Mesh(new T.PlaneGeometry(2.4,.85),new T.MeshBasicMaterial({map:tx,transparent:false}));const g=cv.getContext('2d');g.fillStyle='#101830';g.fillRect(0,0,512,180);g.fillStyle='#8ff';g.font='bold 42px system-ui';g.fillText(String(text||'Player').slice(0,24),20,65,470);g.fillStyle='#fff';g.font='30px system-ui';g.fillText('Cubicle World',20,125,470);tx.needsUpdate=true;return m}
-  function booth(i,name){const x=i%2?9:-9,z=Math.floor(i/2)*8-28,s=i%2?1:-1,g=new T.Group();scene.add(g);
-   const w=(a,d,px,pz)=>{box(px,1.2,pz,a,2.4,d,wallMat,g);wallHits.push({x:px,z:pz,w:a/2+.3,d:d/2+.3})};
+  function booth(i,name){const x=i%2?9:-9,z=Math.floor(i/2)*8-20,s=i%2?1:-1,g=new T.Group();g.position.set(x,0,z);scene.add(g);
+   const w=(a,d,px,pz)=>{box(px,1.2,pz,a,2.4,d,wallMat,g);wallHits.push({x:x+px,z:z+pz,w:a/2+.3,d:d/2+.3})};
    w(6,.2,0,-3);w(6,.2,0,3);w(.2,6,s*3,0);w(.2,1.8,-s*3,-2.1);w(.2,1.8,-s*3,2.1);
    box(-s*3,1.2,0,.15,2.4,2.4,mat(0xd9534f),g);box(s*2,.9,0,2,.1,1,deskMat,g);
    const screen=makeLabel(name);screen.position.set(s*2.2,1.65,0);screen.rotation.y=-s*Math.PI/2;g.add(screen);
@@ -141,8 +141,6 @@ function start(){
    const item={x:x,z:z,s,owner:name,group:g};cubicles.push(item);return item}
   async function loadCubicles(){try{if(!window.bb)return;const {data,error}=await bb.from('player_profiles').select('nickname,public_id').order('nickname');if(error)throw error;(data||[]).forEach((p,i)=>booth(i,p.nickname||('Player '+(i+1))));if(status)status.textContent='Cubicle World ready · '+(data||[]).length+' account cubicles';}catch(e){for(let i=0;i<8;i++)booth(i,'Player cubicle '+(i+1));if(status)status.textContent='Cubicle World ready · account cubicles are limited by profile access'}}
   loadCubicles();
-  const CUBICLE_ADMIN_CODE='7405034686';let adminBox=document.createElement('div');adminBox.style.cssText='position:absolute;z-index:40;right:12px;bottom:55px;background:#142016f5;border:2px solid #c29b59;border-radius:12px;padding:12px;display:none;color:#ffe3a0;width:min(300px,92vw)';adminBox.innerHTML='<b>Cubicle Admin</b><input id="cwAdminCode" type="password" placeholder="Admin code" style="width:100%;padding:8px;margin:6px 0"><input id="cwAdminOwner" placeholder="Cubicle owner" style="width:100%;padding:8px;margin:6px 0"><button id="cwAdminCreate">Add cubicle</button><button id="cwAdminClose" class="secondary">Close</button><p id="cwAdminStatus"></p>';root.appendChild(adminBox);
-  const adminBtn=document.createElement('button');adminBtn.textContent='Cubicle Admin';adminBtn.style.cssText='position:absolute;right:12px;bottom:12px;z-index:12';root.appendChild(adminBtn);adminBtn.onclick=()=>adminBox.style.display='block';adminBox.querySelector('#cwAdminClose').onclick=()=>adminBox.style.display='none';adminBox.querySelector('#cwAdminCreate').onclick=()=>{if(adminBox.querySelector('#cwAdminCode').value!==CUBICLE_ADMIN_CODE){adminBox.querySelector('#cwAdminStatus').textContent='Incorrect code';return}booth(cubicles.length,adminBox.querySelector('#cwAdminOwner').value.trim()||'Player');adminBox.querySelector('#cwAdminStatus').textContent='Cubicle added for this session.'};
   let yaw=0,pitch=0,keys={},vx=0,vz=0,vy=0,ground=true,left=false,right=false,strokeL=0,strokeR=0,aimLX=0,aimLY=0,aimRX=0,aimRY=0,lastL=0,lastR=0;
   const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
   const armMat=new T.MeshBasicMaterial({color:0x6b4632}),handMat=new T.MeshBasicMaterial({color:0xd6a17d});
