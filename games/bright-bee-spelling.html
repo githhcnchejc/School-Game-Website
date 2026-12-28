@@ -136,24 +136,32 @@ for(let x of [-.3,.3]){part(new THREE.CapsuleGeometry(.09,.48,5,12),fur,x,.72,.0
 part(new THREE.TorusGeometry(.42,.06,10,32,Math.PI*1.65),fur,.1,.5,-.45).rotation.x=1.4;
 const stations=[{x:0,z:-7,label:'Typing table',id:'practice'},{x:9,z:-7,label:'Honey shop',id:'shop'},{x:-9,z:-7,label:'Leaderboard',id:'global'},{x:0,z:-18,label:'Race table',id:'typer'},{x:17,z:0,label:'Inventory & storage',id:'inventory'},{x:-17,z:0,label:'Admin office',id:'admin'}];
 stations.forEach(s=>{box(s.x,.65,s.z,3.2,.25,1.8,woodlight);for(let x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,wood);sphere(s.x,2.25,s.z-.8,.12,.12,.12,white)});
-// Responsive first-person controls + stable movement physics.
-let yaw=0,pitch=0,keys={},locked=false,walk=0,velX=0,velZ=0,velY=0,onGround=true;
-const player={x:0,z:8,y:0};monkey.visible=false;
-camera.position.set(player.x,1.65,player.z);camera.rotation.order='YXZ';
+// Gorilla-Tag-inspired arm locomotion: arms hidden at rest, visible only during hand pushes.
+let yaw=0,pitch=0,keys={},locked=false,velX=0,velZ=0,velY=0,onGround=true,leftPush=false,rightPush=false;
+const player={x:0,z:8,y:0};monkey.visible=false;camera.position.set(player.x,1.65,player.z);camera.rotation.order='YXZ';
+const handRig=new THREE.Group();camera.add(handRig);
+const armMat=mat('#89572f'),palmMat=mat('#d7a17c');
+function makeArm(side){const g=new THREE.Group();const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,5,10),armMat);upper.position.set(side*.25,-.32,-.42);upper.rotation.z=side*.42;g.add(upper);const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,5,10),armMat);fore.position.set(side*.35,-.58,-.72);fore.rotation.z=side*.55;g.add(fore);const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),palmMat);hand.position.set(side*.4,-.78,-.95);hand.scale.set(1,.8,1.15);g.add(hand);g.visible=false;handRig.add(g);return g}
+const leftArm=makeArm(-1),rightArm=makeArm(1);let leftAnim=0,rightAnim=0;
 function isTypingTarget(e){return e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)}
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!isTypingTarget(e)&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();if(!isTypingTarget(e))keys[k]=true;if(k==='escape'&&document.pointerLockElement)document.exitPointerLock();if(k==='e'&&!isTypingTarget(e)){let n=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(n)worldPanel(n.id)}});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-window.addEventListener('blur',()=>{keys={}});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};leftPush=rightPush=false});
 function lockMouse(){if(!document.pointerLockElement&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()}
 root.addEventListener('click',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
-document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0025;pitch-=e.movementY*.002;pitch=Math.max(-1.15,Math.min(1.15,pitch))});
-// Clicks act like arm-push bursts, adding a short forward/sideways shove.
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch-=e.movementY*.002;pitch=Math.max(-1.15,Math.min(1.15,pitch))}});
 root.addEventListener('contextmenu',e=>e.preventDefault());
-root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse();const forward=e.button===0?1:-.65;const side=e.button===2?1:0;velX+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*5.2;velZ+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*5.2});
+root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse();if(e.button===0){leftPush=true;leftAnim=0}else if(e.button===2){rightPush=true;rightAnim=0}});
+document.addEventListener('mouseup',e=>{if(e.button===0)leftPush=false;if(e.button===2)rightPush=false});
 function resize(){let w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-if(status)status.textContent='Move: WASD · Look: click world then mouse · Left click push · Right click side-push · Space jump · E use nearby station · Esc release mouse';
+if(status)status.textContent='Gorilla-style arm movement · Arms hidden until pushing · Mouse look · Left/right click push with that arm · E interact · Esc unlock mouse';
 let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
+const damping=Math.exp(-1.8*dt);if(leftPush){leftAnim=Math.min(1,leftAnim+dt*7);velX+=(-Math.sin(yaw)*1.0+Math.cos(yaw)*-.35)*13*dt;velZ+=(-Math.cos(yaw)*1.0-Math.sin(yaw)*-.35)*13*dt}if(rightPush){rightAnim=Math.min(1,rightAnim+dt*7);velX+=(-Math.sin(yaw)*1.0+Math.cos(yaw)*.35)*13*dt;velZ+=(-Math.cos(yaw)*1.0-Math.sin(yaw)*.35)*13*dt}
+velY-=18*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;onGround=true}else onGround=false;
+player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x));player.z=Math.max(-72,Math.min(72,player.z));velX*=damping;velZ*=damping;
+camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
+leftArm.visible=leftPush;rightArm.visible=rightPush;leftArm.position.set(-.12,-.03,-.02);rightArm.position.set(.12,-.03,-.02);leftArm.rotation.x=leftPush?-.65+Math.sin(leftAnim*Math.PI)*.8:0;rightArm.rotation.x=rightPush?-.65+Math.sin(rightAnim*Math.PI)*.8:0;leftArm.rotation.z=leftPush?-.35:0;rightArm.rotation.z=rightPush?.35:0;
+renderer.render(scene,camera)}requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
 let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mag=Math.hypot(forward,side);if(mag){forward/=mag;side/=mag}
 const speed=keys.shift?10:7.2;const wishX=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,wishZ=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
 velX+=(wishX-velX)*Math.min(1,dt*11);velZ+=(wishZ-velZ)*Math.min(1,dt*11);
