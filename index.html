@@ -88,9 +88,9 @@ $("type").onkeydown=async e=>{if(e.key!==" "||!me||!list[i]||submitting)return;e
 $("type").onpaste=$("type").ondrop=e=>e.preventDefault();
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(n=>n.className=n===b?"on":"");document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!=="p-"+b.dataset.t);if(b.dataset.t==="play"&&me){tape();$("type").focus()}if(b.dataset.t==="journey"&&me){drawJourney();if(!$("jin").hidden&&!$("jin").disabled)$("jin").focus()}if(b.dataset.t==="ranks")leaderboard()});
 $("snd").onclick=()=>{sound=!sound;$("snd").textContent="SOUND: "+(sound?"ON":"OFF")};
-function parseWords(t){return [...new Set(t.toLowerCase().split(/[\\s,]+/).filter(w=>/^[a-z0-9'-]{1,60}$/.test(w)))]}
-function parseWordPoints(t,fallback=cfg.points_per_word){let words=[],points={};for(let line of t.split(/\\r?\\n/)){let [raw,val]=line.split(/[|:]/);let w=(raw||"").trim().toLowerCase();if(!/^[a-z0-9'-]{1,60}$/.test(w))continue;let n=val===undefined?Number(fallback):Number(val.trim());if(!Number.isInteger(n)||n<0||n>100000)continue;if(!words.includes(w))words.push(w);points[w]=n}return {words,points}}
-function pointLines(words,map){return (words||[]).map(w=>w+" | "+(map?.[String(w).toLowerCase()]??cfg.points_per_word)).join("\\n")}
+function parseWords(t){return [...new Set(t.toLowerCase().split(/[\s,]+/).filter(w=>/^[a-z0-9'-]{1,60}$/.test(w)))]}
+function parseWordPoints(t,fallback=cfg.points_per_word){let words=[],points={};for(let line of t.split(/\r?\n/)){let [raw,val]=line.split(/[|:]/);let w=(raw||"").trim().toLowerCase();if(!/^[a-z0-9'-]{1,60}$/.test(w))continue;let n=val===undefined?Number(fallback):Number(val.trim());if(!Number.isInteger(n)||n<0||n>100000)continue;if(!words.includes(w))words.push(w);points[w]=n}return {words,points}}
+function pointLines(words,map){return (words||[]).map(w=>w+" | "+(map?.[String(w).toLowerCase()]??cfg.points_per_word)).join("\n")}
 
 $("unlock").onclick=()=>{if(!$("code").value){msg("ENTER ADMIN CODE");return}$("lock").hidden=true;$("admin").hidden=false;fill();msg("PANEL OPEN. ADMIN CODE IS VERIFIED BY SERVER ON SAVE.")};
 $("save").onclick=()=>{let n=Math.round(+$("ppw").value);n>=0&&n<=100000?cfg.points_per_word=n:msg("PICK 0 TO 100000")};
