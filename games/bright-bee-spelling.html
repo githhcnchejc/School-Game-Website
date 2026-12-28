@@ -146,7 +146,7 @@ function start(){
   const armMat=new T.MeshStandardMaterial({color:0x805236,roughness:.92});
   const handMat=new T.MeshStandardMaterial({color:0xd5a080,roughness:.82});
   function arm(side){
-   const g=new T.Group();g.position.set(side*.43,.08,-.38);camera.add(g);
+   const g=new T.Group();g.position.set(side*.55,.52,-.52);camera.add(g);
    const upper=mesh(new T.CapsuleGeometry(.17,.58,8,14),armMat,side*.035,-.16,-.04,g);upper.rotation.z=-side*.18;
    mesh(new T.SphereGeometry(.17,18,14),armMat,side*.08,-.47,-.23,g);
    const fore=mesh(new T.CapsuleGeometry(.15,.60,8,14),armMat,side*.12,-.69,-.42,g);fore.rotation.z=-side*.12;
@@ -224,7 +224,7 @@ function start(){
    state.x+=(state.tx-state.x)*follow;
    state.y+=(state.ty-state.y)*follow;
    state.z+=(state.tz-state.z)*follow;
-   group.position.set(side*.43+state.x,.08+state.y,-.38+state.z);
+   group.position.set(side*.55+state.x,.52+state.y,-.52+state.z);
    group.rotation.set(-.08+state.y*.10,state.x*.10,-side*.16+state.x*.15);
    group.updateMatrixWorld(true);
    const hand=group.localToWorld(new T.Vector3(side*.15,-1.12,-.79));
