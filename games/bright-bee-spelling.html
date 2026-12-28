@@ -114,84 +114,79 @@ if(!root)return;
 function fail(msg){if(status)status.textContent=msg;console.error(msg)}
 function start(){
  try{
-  if(!window.THREE){fail('3D engine failed to load. Refresh the page to retry.');return}
-  const scene=new THREE.Scene();scene.background=new THREE.Color('#9bc9f2');scene.fog=new THREE.Fog('#9bc9f2',55,155);
-  const camera=new THREE.PerspectiveCamera(72,1,.1,250);
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-  renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';root.insertBefore(renderer.domElement,root.firstChild);
-  scene.add(new THREE.HemisphereLight(0xdff4ff,0x48633a,2.1));const sun=new THREE.DirectionalLight(0xfff2d6,2.8);sun.position.set(-25,40,20);scene.add(sun);
-  const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),grass=mat('#538b46'),path=mat('#d7bd88'),wood=mat('#795033'),woodlight=mat('#a87845'),leaf=mat('#367b3d'),leaf2=mat('#4b9149'),gold=mat('#f6c85c'),brick=mat('#bd8a62'),fur=mat('#89572f'),face=mat('#d7a17c'),black=mat('#24170f'),white=mat('#fff0c9');
-  function mesh(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-  function box(x,y,z,a,b,d,m){return mesh(new THREE.BoxGeometry(a,b,d),m,x,y,z)}
-  function sphere(x,y,z,a,b,d,m){const o=mesh(new THREE.SphereGeometry(1,20,16),m,x,y,z);o.scale.set(a,b,d);return o}
-  box(0,-.3,0,160,.6,160,grass);box(0,-.02,3,7,.1,80,path);box(-1,-.01,-10,40,.1,6,path);
-  for(let i=0;i<30;i++){const x=(Math.random()*2-1)*65,z=(Math.random()*2-1)*65;if(Math.abs(x)<10&&z>-25&&z<15)continue;box(x,0,z,2.3,.12,2.3,grass);box(x,1.3,z,.5,2.6,.5,wood);sphere(x,3,z,2.1,2.5,2.1,leaf);sphere(x+1,2.5,z+.5,1.3,1.5,1.3,leaf2)}
-  box(0,2,-24,20,4,12,brick);box(0,4.4,-24,22,.8,14,wood);for(const x of [-8,-4,0,4,8])box(x,2,-18,.4,4,.4,woodlight);
-  mesh(new THREE.CylinderGeometry(3,3,.6,32),mat('#b6b7a2'),12,.3,-12);mesh(new THREE.CylinderGeometry(1.8,1.8,1.8,24),mat('#8cc8e9'),12,1,-12);
-  for(let i=0;i<55;i++){const x=(Math.random()*2-1)*55,z=(Math.random()*2-1)*55;sphere(x,.25,z,.16,.06,.16,[gold,mat('#ff9ba8'),white][i%3])}
-  const stations=[{x:0,z:-7,id:'practice'},{x:9,z:-7,id:'shop'},{x:-9,z:-7,id:'global'},{x:0,z:-18,id:'typer'},{x:17,z:0,id:'inventory'},{x:-17,z:0,id:'admin'}];
-  // Admin-code protected cubicle construction controls, separate from the ordinary game admin panel.
-  const CUBICLE_ADMIN_CODE='7405034686';
-  let cubicleAdminOpen=false;
-  const cubicleAdmin=document.createElement('div');cubicleAdmin.id='cubicleAdmin';cubicleAdmin.style.cssText='position:absolute;z-index:40;right:14px;bottom:56px;width:min(330px,92vw);padding:14px;background:#142016f5;border:2px solid #c29b59;border-radius:14px;color:#ffe3a0;display:none';
-  cubicleAdmin.innerHTML='<strong>🛠 Cubicle Admin</strong><p>Enter admin code to add or manage cubicles.</p><input id="cubicleAdminCode" type="password" placeholder="Admin code" style="width:100%;padding:10px;margin:6px 0"><input id="cubicleOwner" placeholder="Cubicle owner / account name" style="width:100%;padding:10px;margin:6px 0"><button id="cubicleCreate">Create cubicle</button> <button id="cubicleAdminClose" class="secondary">Close</button><p id="cubicleAdminStatus"></p>';
-  root.appendChild(cubicleAdmin);
-  const cubicleButton=document.createElement('button');cubicleButton.textContent='Cubicle Admin';cubicleButton.style.cssText='position:absolute;right:14px;bottom:14px;z-index:12';cubicleButton.onclick=()=>{cubicleAdmin.style.display='block';document.getElementById('cubicleAdminStatus').textContent='Enter the admin code to unlock cubicle editing.'};root.appendChild(cubicleButton);
-  document.getElementById('cubicleAdminClose').onclick=()=>cubicleAdmin.style.display='none';
-  document.getElementById('cubicleCreate').onclick=()=>{if(document.getElementById('cubicleAdminCode').value!==CUBICLE_ADMIN_CODE){document.getElementById('cubicleAdminStatus').textContent='Incorrect admin code.';return;}const name=document.getElementById('cubicleOwner').value.trim()||'Player';const x=24+Math.random()*22,z=-28-Math.random()*18;const booth=mat('#d6b77b');box(x,1.25,z,5,.18,4,woodlight);box(x,2.1,z-2,5,2,.18,booth);box(x-2.5,1.5,z,.18,3,4,wood);box(x+2.5,1.5,z,.18,3,4,wood);box(x,1.5,z+2,.18,3,4,wood);box(x,3.25,z-2,4.2,.25,.2,gold);const sign=box(x,3.6,z-2,.8,.3,.1,white);sign.userData.owner=name;document.getElementById('cubicleAdminStatus').textContent='Cubicle created for '+name+' in this session.';};
-
-  stations.forEach(s=>{box(s.x,.65,s.z,3.2,.25,1.8,woodlight);for(const x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,wood)});
-  // One visible cubicle per account profile, loaded from the public profile listing.
-  async function loadAccountCubicles(){try{if(!window.bb)return;const {data:profiles,error}=await bb.from('player_profiles').select('nickname,public_id').order('nickname');if(error)throw error;const people=profiles||[];people.forEach((p,i)=>{const x=24+(i%8)*7,z=-28-Math.floor(i/8)*8;const booth=mat(i%2?'#b9c58a':'#d6b77b');box(x,1.25,z,5,.18,4,woodlight);box(x,2.1,z-2,5,2,.18,booth);box(x-2.5,1.5,z,.18,3,4,wood);box(x+2.5,1.5,z,.18,3,4,wood);box(x,1.5,z+2,.18,3,4,wood);box(x,3.25,z-2,4.2,.25,.2,gold);});if(status)status.textContent='Garden ready · '+people.length+' account cubicles';}catch(err){console.warn('Account profile list unavailable; cubicle fetch failed.',err);if(status)status.textContent='Garden ready · cubicles need public profile-list access';}}
-  loadAccountCubicles();
-  let yaw=0,pitch=0,keys={},velX=0,velZ=0,velY=0,ground=true,leftPush=false,rightPush=false,leftAimX=0,leftAimY=0,rightAimX=0,rightAimY=0,strokeL=0,strokeR=0;
+  if(!window.THREE){fail('3D engine failed to load. Refresh to retry.');return}
+  const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x8fd0ff);scene.fog=new T.Fog(0x8fd0ff,45,150);
+  const camera=new T.PerspectiveCamera(75,1,.05,220);
+  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';root.insertBefore(renderer.domElement,root.firstChild);
+  scene.add(new T.HemisphereLight(0xffffff,0x557744,1.8));const sun=new T.DirectionalLight(0xfff2d6,2.1);sun.position.set(-25,40,20);sun.castShadow=true;scene.add(sun);
+  const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.86});
+  const grass=mat(0x6fbf5a),path=mat(0xc9b48a),wood=mat(0x7a5230),woodlight=mat(0x9a7048),leaf=mat(0x2f8f4e),leaf2=mat(0x4c9c58),wallMat=mat(0x9aa7c7),gold=mat(0xe7c16c),deskMat=mat(0x8b5a2b);
+  function mesh(g,m,x,y,z,p=scene){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+  function box(x,y,z,w,h,d,m,p=scene){return mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p)}
+  function ball(x,y,z,r,m,p=scene){return mesh(new T.SphereGeometry(r,16,12),m,x,y,z,p)}
+  box(0,-.5,0,140,1,140,grass);box(0,.02,2,7,.04,100,path);box(-1,.03,-12,54,.04,6,path);
+  for(let i=0;i<65;i++){const x=(i%2?1:-1)*(18+Math.random()*42),z=Math.random()*100-50;if(Math.abs(x)<12&&z>-28&&z<15)continue;box(x,1,z,.5,2,.5,wood);mesh(new T.ConeGeometry(1.8,3.5,7),leaf,x,3.4,z);mesh(new T.ConeGeometry(1.3,2.8,7),leaf2,x+.7,3.2,z+.5)}
+  // Main Bright Bee play stations remain connected to the site's existing panels.
+  const stations=[{x:0,z:-7,id:'practice',name:'Spelling Bee'},{x:9,z:-7,id:'shop',name:'Shop'},{x:-9,z:-7,id:'global',name:'Leaderboard'},{x:0,z:-18,id:'typer',name:'Type Racer'},{x:17,z:0,id:'inventory',name:'Inventory'},{x:-17,z:0,id:'admin',name:'Admin Desk'},{x:17,z:8,id:'storage',name:'Storage'}];
+  stations.forEach(s=>{box(s.x,.55,s.z,3.2,.2,1.8,woodlight);for(const x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,deskMat);const sign=makeLabel(s.name);sign.position.set(s.x,2.55,s.z-.95);scene.add(sign)});
+  // Cubicle geometry modeled on the uploaded Cubicle World.
+  const cubicles=[],wallHits=[];
+  function makeLabel(text){const cv=document.createElement('canvas');cv.width=512;cv.height=180;const tx=new T.CanvasTexture(cv);const m=new T.Mesh(new T.PlaneGeometry(2.4,.85),new T.MeshBasicMaterial({map:tx,transparent:false}));const g=cv.getContext('2d');g.fillStyle='#101830';g.fillRect(0,0,512,180);g.fillStyle='#8ff';g.font='bold 42px system-ui';g.fillText(String(text||'Player').slice(0,24),20,65,470);g.fillStyle='#fff';g.font='30px system-ui';g.fillText('Cubicle World',20,125,470);tx.needsUpdate=true;return m}
+  function booth(i,name){const x=i%2?9:-9,z=Math.floor(i/2)*8-28,s=i%2?1:-1,g=new T.Group();scene.add(g);
+   const w=(a,d,px,pz)=>{box(px,1.2,pz,a,2.4,d,wallMat,g);wallHits.push({x:px,z:pz,w:a/2+.3,d:d/2+.3})};
+   w(6,.2,0,-3);w(6,.2,0,3);w(.2,6,s*3,0);w(.2,1.8,-s*3,-2.1);w(.2,1.8,-s*3,2.1);
+   box(-s*3,1.2,0,.15,2.4,2.4,mat(0xd9534f),g);box(s*2,.9,0,2,.1,1,deskMat,g);
+   const screen=makeLabel(name);screen.position.set(s*2.2,1.65,0);screen.rotation.y=-s*Math.PI/2;g.add(screen);
+   const sign=makeLabel(name);sign.position.set(-s*3.15,2.9,0);sign.rotation.y=-s*Math.PI/2;g.add(sign);
+   const item={x:x,z:z,s,owner:name,group:g};cubicles.push(item);return item}
+  async function loadCubicles(){try{if(!window.bb)return;const {data,error}=await bb.from('player_profiles').select('nickname,public_id').order('nickname');if(error)throw error;(data||[]).forEach((p,i)=>booth(i,p.nickname||('Player '+(i+1))));if(status)status.textContent='Cubicle World ready · '+(data||[]).length+' account cubicles';}catch(e){for(let i=0;i<8;i++)booth(i,'Player cubicle '+(i+1));if(status)status.textContent='Cubicle World ready · account cubicles are limited by profile access'}}
+  loadCubicles();
+  const CUBICLE_ADMIN_CODE='7405034686';let adminBox=document.createElement('div');adminBox.style.cssText='position:absolute;z-index:40;right:12px;bottom:55px;background:#142016f5;border:2px solid #c29b59;border-radius:12px;padding:12px;display:none;color:#ffe3a0;width:min(300px,92vw)';adminBox.innerHTML='<b>Cubicle Admin</b><input id="cwAdminCode" type="password" placeholder="Admin code" style="width:100%;padding:8px;margin:6px 0"><input id="cwAdminOwner" placeholder="Cubicle owner" style="width:100%;padding:8px;margin:6px 0"><button id="cwAdminCreate">Add cubicle</button><button id="cwAdminClose" class="secondary">Close</button><p id="cwAdminStatus"></p>';root.appendChild(adminBox);
+  const adminBtn=document.createElement('button');adminBtn.textContent='Cubicle Admin';adminBtn.style.cssText='position:absolute;right:12px;bottom:12px;z-index:12';root.appendChild(adminBtn);adminBtn.onclick=()=>adminBox.style.display='block';adminBox.querySelector('#cwAdminClose').onclick=()=>adminBox.style.display='none';adminBox.querySelector('#cwAdminCreate').onclick=()=>{if(adminBox.querySelector('#cwAdminCode').value!==CUBICLE_ADMIN_CODE){adminBox.querySelector('#cwAdminStatus').textContent='Incorrect code';return}booth(cubicles.length,adminBox.querySelector('#cwAdminOwner').value.trim()||'Player');adminBox.querySelector('#cwAdminStatus').textContent='Cubicle added for this session.'};
+  let yaw=0,pitch=0,keys={},vx=0,vz=0,vy=0,ground=true,left=false,right=false,strokeL=0,strokeR=0,aimLX=0,aimLY=0,aimRX=0,aimRY=0,lastL=0,lastR=0;
   const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
-  const arms=new THREE.Group();camera.add(arms);const armMat=mat('#d39a65'),palm=mat('#f0c49a');
-  function arm(side){const g=new THREE.Group();g.position.set(side*.38,-.12,-.42);
-    // Camera-space chunky forearms, palms, and four separated fingers; intentionally
-    // raised and brought close to the camera so they cannot disappear below view.
-    const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.48,8,14),armMat);upper.position.set(side*.05,-.18,-.12);upper.rotation.z=-side*.38;upper.renderOrder=999;g.add(upper);
-    const elbow=new THREE.Mesh(new THREE.SphereGeometry(.2,20,16),armMat);elbow.position.set(side*.12,-.38,-.24);elbow.renderOrder=999;g.add(elbow);
-    const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.58,8,14),armMat);lower.position.set(side*.16,-.48,-.38);lower.rotation.z=-side*.25;lower.renderOrder=999;g.add(lower);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),palm);hand.scale.set(1.25,.82,1.25);hand.position.set(side*.2,-.72,-.52);hand.renderOrder=999;g.add(hand);
-    for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.24,6,10),palm);f.position.set(side*.2+(i-1.5)*.12,-.79,-.68);f.rotation.x=-.5;f.rotation.z=-side*.12;f.renderOrder=999;g.add(f)}
-    g.visible=true;arms.add(g);return g}
+  const armMat=new T.MeshBasicMaterial({color:0x6b4632}),handMat=new T.MeshBasicMaterial({color:0xd6a17d});
+  function arm(side){const g=new T.Group();g.position.set(side*.4,-.06,-.45);g.renderOrder=999;
+   const upper=mesh(new T.CapsuleGeometry(.2,.52,8,14),armMat,side*.06,-.16,-.12,g);upper.rotation.z=-side*.35;
+   mesh(new T.SphereGeometry(.21,20,16),armMat,side*.12,-.4,-.26,g);
+   const lower=mesh(new T.CapsuleGeometry(.18,.62,8,14),armMat,side*.15,-.48,-.4,g);lower.rotation.z=-side*.25;
+   const palm=mesh(new T.SphereGeometry(.24,20,16),handMat,side*.2,-.72,-.57,g);palm.scale.set(1.2,.85,1.2);
+   for(let f=0;f<4;f++){const finger=mesh(new T.CapsuleGeometry(.055,.25,6,10),handMat,side*.2+(f-1.5)*.12,-.8,-.72,g);finger.rotation.x=-.5}
+   mesh(new T.CapsuleGeometry(.05,.18,6,10),handMat,side*.08,-.72,-.53,g).rotation.z=side*.7;
+   camera.add(g);return g}
   const larm=arm(-1),rarm=arm(1);
   const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable);
-  document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!typing(e))keys[k]=true;if(k==='e'&&!typing(e)){const s=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(s)worldPanel(s.id)}if(k==='escape'&&document.pointerLockElement)document.exitPointerLock()});
-  document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};leftPush=rightPush=false});
-  function lock(){if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()}
-  root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lock();if(e.button===0){leftPush=true;strokeL=0}else if(e.button===2){rightPush=true;strokeR=0}});
-  root.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('mouseup',e=>{if(e.button===0)leftPush=false;if(e.button===2)rightPush=false});
-  document.addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;
-    if(!leftPush&&!rightPush){yaw-=e.movementX*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.0022));return;}
-    if(leftPush){leftAimX=Math.max(-1.1,Math.min(1.1,leftAimX+e.movementX*.003));leftAimY=Math.max(-.9,Math.min(.8,leftAimY-e.movementY*.003));strokeL+=e.movementY}
-    if(rightPush){rightAimX=Math.max(-1.1,Math.min(1.1,rightAimX+e.movementX*.003));rightAimY=Math.max(-.9,Math.min(.8,rightAimY-e.movementY*.003));strokeR+=e.movementY}
-    const stroke=(leftPush?e.movementY:0)+(rightPush?e.movementY:0),sideStroke=(leftPush?e.movementX:0)+(rightPush?e.movementX:0);
-    velX+=-Math.sin(yaw)*stroke*.035+Math.cos(yaw)*sideStroke*.018;velZ+=-Math.cos(yaw)*stroke*.035-Math.sin(yaw)*sideStroke*.018;
+  document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!typing(e))keys[k]=true;if(k==='e'&&!typing(e)){const s=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<4.5);if(s)worldPanel(s.id)}if(k==='escape'&&document.pointerLockElement)document.exitPointerLock()});
+  document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};left=right=false});
+  const el=renderer.domElement;el.oncontextmenu=e=>e.preventDefault();function lock(){if(el.requestPointerLock)el.requestPointerLock()}
+  el.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth,#cubicleAdmin'))return;lock();if(e.button===0){left=true;strokeL=0}else if(e.button===2){right=true;strokeR=0}});
+  document.addEventListener('mouseup',e=>{if(e.button===0)left=false;if(e.button===2)right=false});
+  document.addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;if(!left&&!right){yaw-=e.movementX*.0025;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0025));return}
+   if(left){aimLX=Math.max(-1,Math.min(1,aimLX+e.movementX*.003));aimLY=Math.max(-.8,Math.min(.8,aimLY-e.movementY*.003));strokeL+=e.movementY}
+   if(right){aimRX=Math.max(-1,Math.min(1,aimRX+e.movementX*.003));aimRY=Math.max(-.8,Math.min(.8,aimRY-e.movementY*.003));strokeR+=e.movementY}
+   const down=(left?e.movementY:0)+(right?e.movementY:0),side=(left?e.movementX:0)+(right?e.movementX:0);
+   // Arm strokes create momentum; there is no WASD/car-style drive.
+   vx+=-Math.sin(yaw)*down*.025+Math.cos(yaw)*side*.016;vz+=-Math.cos(yaw)*down*.025-Math.sin(yaw)*side*.016;
   });
   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-  if(status)status.textContent='First-person ready · Click to capture mouse · Look with mouse · Hold left/right mouse and move your arms to push yourself · E interact · Esc release mouse';
-  let lastStrokeL=0,lastStrokeR=0;let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.035);last=now;
-   // Arm-driven momentum: no car steering, no automatic forward movement.
-   velY-=22*dt;player.y+=velY*dt;
-   if(player.y<=0){player.y=0;velY=0;ground=true}else ground=false;
-   // A strong downward arm stroke while near the floor pushes the body upward;
-   // moving arms forward/back adds a short directional shove, not continuous driving.
-   const armStroke=(leftPush?Math.max(0,strokeL-lastStrokeL):0)+(rightPush?Math.max(0,strokeR-lastStrokeR):0);
-   lastStrokeL=strokeL;lastStrokeR=strokeR;
-   if(ground&&armStroke>18){velY= Math.min(9.2,4.8+armStroke*.018);ground=false}
-   if(keys[' ']&&ground){velY=8.8;ground=false;keys[' ']=false}
-   player.x=Math.max(-72,Math.min(72,player.x+velX*dt));player.z=Math.max(-72,Math.min(72,player.z+velZ*dt));const damp=Math.exp(-2.2*dt);velX*=damp;velZ*=damp;
-   camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
-   larm.visible=true;rarm.visible=true;
-   larm.rotation.set(-.65+leftAimY,leftAimX,-.25+leftAimX*.35+(leftPush?Math.sin(strokeL*.04)*.6:0));rarm.rotation.set(-.65+rightAimY,-rightAimX,.25-rightAimX*.35+(rightPush?Math.sin(strokeR*.04)*.6:0));
-   renderer.render(scene,camera)
-  }requestAnimationFrame(frame);
+  if(status)status.textContent='Cubicle World · Click to look · Hold left/right mouse and swing arms to push · Space jump · E use nearby game stations · Esc unlock';
+  let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.035);last=now;
+   vy-=18*dt;player.y+=vy*dt;if(player.y<=0){player.y=0;vy=0;ground=true}else ground=false;
+   const stroke=(left?Math.max(0,strokeL-lastL):0)+(right?Math.max(0,strokeR-lastR):0);lastL=strokeL;lastR=strokeR;
+   if(ground&&stroke>18){vy=Math.min(8.5,4.2+stroke*.016);ground=false}
+   if(keys[' ']&&ground){vy=8.4;ground=false;keys[' ']=false}
+   // Arms move visibly through reaching and swing cycles; forward motion comes from arm pushes.
+   const bob=Math.sin(now*.006)*.025;
+   larm.position.set(-.4+aimLX*.18,-.06+aimLY*.2+Math.sin(strokeL*.035)*.12,-.45);
+   rarm.position.set(.4+aimRX*.18,-.06+aimRY*.2+Math.sin(strokeR*.035)*.12,-.45);
+   larm.rotation.set(-.15+aimLY,-aimLX,-.25+(left?Math.sin(strokeL*.04)*.65:0));rarm.rotation.set(-.15+aimRY,aimRX,.25+(right?Math.sin(strokeR*.04)*.65:0));
+   player.x=Math.max(-62,Math.min(62,player.x+vx*dt));player.z=Math.max(-62,Math.min(62,player.z+vz*dt));const damp=Math.exp(-1.5*dt);vx*=damp;vz*=damp;
+   camera.position.set(player.x,1.65+player.y+bob,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
+  requestAnimationFrame(frame);
  }catch(e){fail('3D world failed: '+e.message)}
 }
 if(window.THREE)start();else{const s=document.querySelector('script[src*="three.min.js"]');if(s)s.addEventListener('load',start,{once:true});else fail('Three.js script missing')}
+})();else{const s=document.querySelector('script[src*="three.min.js"]');if(s)s.addEventListener('load',start,{once:true});else fail('Three.js script missing')}
 })();</script><style>
 html,body{width:100%;height:100%;margin:0!important;overflow:hidden!important}
 body{position:fixed;inset:0}
