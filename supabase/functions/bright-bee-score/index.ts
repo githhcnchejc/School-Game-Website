@@ -34,6 +34,31 @@ Deno.serve(async req=>{
    const {error:startErr}=await admin.from("bright_bee_races").update({status:"running",started_at:new Date().toISOString()}).eq("id",raceId);if(startErr)throw startErr;
    return json({started:true});
   }
+  if(b.action==="buy-item"||b.action==="move"){
+   const itemId=String(b.item_id||"").slice(0,80);
+   if(!itemId)return json({error:"Missing item"},400);
+   const {data:row,error:readErr}=await admin.from("bright_bee_stats").select("coins,inventory,storage,equipped").eq("user_id",user.id).maybeSingle();
+   if(readErr)throw readErr;
+   const inv=Array.isArray(row?.inventory)?row.inventory:[],store=Array.isArray(row?.storage)?row.storage:[],eq=Array.isArray(row?.equipped)?row.equipped:[];
+   let coins=Number(row?.coins||0);
+   if(b.action==="buy-item"){
+    if(inv.includes(itemId)||store.includes(itemId)||eq.includes(itemId))return json({error:"Already owned",coins,inventory:inv,storage:store,equipped:eq},409);
+    const {data:cfg}=await admin.from("bright_bee_config").select("config").eq("id",1).maybeSingle();
+    const items=cfg?.config?.shop_items||[];const item=items.find((x:any)=>x.id===itemId);
+    if(!item)return json({error:"Shop item not found"},404);
+    const price=Math.max(0,Math.floor(Number(item.price)||0));if(coins<price)return json({error:"Not enough coins"},400);
+    coins-=price;inv.push(itemId);
+   }else{
+    const move=String(b.move||"");
+    if(move==="equip"){if(!inv.includes(itemId))return json({error:"Item isn't in inventory"},400);inv.splice(inv.indexOf(itemId),1);eq.push(itemId)}
+    else if(move==="unequip"){if(!eq.includes(itemId))return json({error:"Item isn't equipped"},400);eq.splice(eq.indexOf(itemId),1);inv.push(itemId)}
+    else if(move==="stow"){if(!inv.includes(itemId))return json({error:"Item isn't in inventory"},400);if(store.length>=20)return json({error:"Storage is full (20 slots max)"},400);inv.splice(inv.indexOf(itemId),1);store.push(itemId)}
+    else if(move==="unstow"){if(!store.includes(itemId))return json({error:"Item isn't in storage"},400);store.splice(store.indexOf(itemId),1);inv.push(itemId)}
+    else return json({error:"Unknown inventory action"},400);
+   }
+   const {error:saveErr}=await admin.from("bright_bee_stats").upsert({user_id:user.id,coins,inventory:inv,storage:store,equipped:eq,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(saveErr)throw saveErr;return json({coins,inventory:inv,storage:store,equipped:eq,saved:true});
+  }
   if(b.action==="submit-practice"){
    if(!Array.isArray(b.answers)||b.answers.length>100)return json({error:"Invalid answer batch"},400);
    let good=0,easy=0,medium=0,hard=0;const {data:profile}=await admin.from('player_profiles').select('nickname').eq('user_id',user.id).maybeSingle();const displayName=String(profile?.nickname||user.email?.split('@')[0]||'Bee Player').slice(0,20);
