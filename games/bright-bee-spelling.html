@@ -142,6 +142,7 @@ function start(){
   async function loadCubicles(){try{if(!window.bb)return;const {data,error}=await bb.from('player_profiles').select('nickname,public_id').order('nickname');if(error)throw error;(data||[]).forEach((p,i)=>booth(i,p.nickname||('Player '+(i+1))));if(status)status.textContent='Cubicle World ready · '+(data||[]).length+' account cubicles';}catch(e){for(let i=0;i<8;i++)booth(i,'Player cubicle '+(i+1));if(status)status.textContent='Cubicle World ready · account cubicles are limited by profile access'}}
   loadCubicles();
   let yaw=0,pitch=0,vx=0,vz=0,vy=0,left=false,right=false;
+  const keys={w:false,a:false,s:false,d:false,shift:false};
   const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
   const armMat=new T.MeshStandardMaterial({color:0x805236,roughness:.92});
   const handMat=new T.MeshStandardMaterial({color:0xd5a080,roughness:.82});
@@ -167,6 +168,9 @@ function start(){
   const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable);
   document.addEventListener('keydown',e=>{
    if(typing(e))return;
+   const k=e.key.toLowerCase();
+   if(k==='w'||k==='a'||k==='s'||k==='d'){keys[k]=true;e.preventDefault()}
+   if(k==='shift')keys.shift=true;
    if(e.key.toLowerCase()==='e'){
     const s=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<4.5);
     if(s)worldPanel(s.id);
@@ -174,7 +178,12 @@ function start(){
    if(e.code==='Space'&&player.y<=.03){vy=8.2;e.preventDefault()}
    if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock();
   });
+  document.addEventListener('keyup',e=>{
+   const k=e.key.toLowerCase();if(k==='w'||k==='a'||k==='s'||k==='d')keys[k]=false;
+   if(k==='shift')keys.shift=false;
+  });
   window.addEventListener('blur',()=>{
+   keys.w=keys.a=keys.s=keys.d=keys.shift=false;
    left=right=false;
    [leftArm,rightArm].forEach(a=>{a.active=false;a.tx=0;a.ty=0;a.tz=0});
   });
@@ -230,7 +239,7 @@ function start(){
    active.tz=clamp(active.tz,-.2,1.25);
   },{passive:false});
   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-  if(status)status.textContent='Arm-driven movement · Right-drag arms forward/sideways · Scroll arm down/up · Look down to see arms · Push to move · Mouse look when idle · Space jump · E interact';
+  if(status)status.textContent='WASD move · Shift sprint · Mouse look · Arms animate naturally · Space jump · E interact';
   const help=document.getElementById('worldHelp');
   if(help)help.textContent='Hold left/right mouse and drag arms down/back to push & jump · Mouse look when idle · E interact · ESC unlock';
   function processArm(state,group,side,dt){
@@ -238,12 +247,14 @@ function start(){
    state.x+=(state.tx-state.x)*follow;
    state.y+=(state.ty-state.y)*follow;
    state.z+=(state.tz-state.z)*follow;
-   // Shoulder anchor follows the avatar. Arms rotate down into the view when
-   // looking at the floor, instead of floating as camera overlay objects.
+   // Arms follow shoulder joints with subtle alternating swing during walking
+   // and a natural downward reach when the player looks at the floor.
+   const walking=Math.min(1,Math.hypot(vx,vz)/4.5);
+   const swing=Math.sin(performance.now()*.008)*(walking*.22)*(side);
    const shoulderOffset=new T.Vector3(side*.28,-.12,-.08);
    shoulderOffset.applyAxisAngle(new T.Vector3(0,1,0),yaw);
    group.position.set(player.x+shoulderOffset.x,1.48+player.y+shoulderOffset.y,player.z+shoulderOffset.z);
-   group.rotation.set(-pitch-.42+state.y*.12,yaw+state.x*.18,-side*.22+state.x*.12,'YXZ');
+   group.rotation.set(-pitch-.42+state.y*.12+swing,yaw+state.x*.18,-side*.22+state.x*.12,'YXZ');
    group.position.add(new T.Vector3(state.x*.35,0,state.z*.55).applyAxisAngle(new T.Vector3(0,1,0),yaw));
    group.updateMatrixWorld(true);
    const hand=group.localToWorld(new T.Vector3(side*.025,-.74,-.36));
@@ -274,6 +285,15 @@ function start(){
   function frame(now){
    requestAnimationFrame(frame);
    const dt=Math.min((now-last)/1000,.035);last=now;
+   // Conventional smooth WASD movement with acceleration, sprint, and damping.
+   const forward=(keys.w?1:0)-(keys.s?1:0),strafe=(keys.d?1:0)-(keys.a?1:0);
+   const wish=new T.Vector3(strafe,0,-forward);
+   if(wish.lengthSq()>0){
+    wish.normalize().applyAxisAngle(new T.Vector3(0,1,0),yaw);
+    const speed=keys.shift?8.5:5.2,accel=keys.shift?24:18;
+    vx+=(wish.x*speed-vx)*Math.min(1,accel*dt);
+    vz+=(wish.z*speed-vz)*Math.min(1,accel*dt);
+   }else{const slow=Math.exp(-7*dt);vx*=slow;vz*=slow}
    vy-=19*dt;
    player.y+=vy*dt;
    if(player.y<=0){player.y=0;if(vy<0)vy=0}
