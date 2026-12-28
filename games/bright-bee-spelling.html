@@ -148,7 +148,7 @@ function start(){
   function arm(side){
    // Compact, curved monkey arms sit near the lower screen corners instead of
    // filling the view. Separate upper arm, elbow and forearm create a bend.
-   const g=new T.Group();g.position.set(side*.43,.02,-.34);g.scale.setScalar(.68);camera.add(g);
+   const g=new T.Group();g.position.set(side*.43,-1.02,-.72);camera.add(g);
    const shoulder=new T.Group();shoulder.position.set(0,-.02,0);g.add(shoulder);
    const upper=mesh(new T.CapsuleGeometry(.105,.36,6,10),armMat,side*.035,-.22,-.015,shoulder);
    upper.rotation.z=-side*.22;upper.rotation.x=-.10;
@@ -229,10 +229,10 @@ function start(){
    state.x+=(state.tx-state.x)*follow;
    state.y+=(state.ty-state.y)*follow;
    state.z+=(state.tz-state.z)*follow;
-   group.position.set(side*.55+state.x,.52+state.y,-.52+state.z);
+   group.position.set(side*.43+state.x,-1.02+state.y,-.72+state.z);
    group.rotation.set(-.08+state.y*.10,state.x*.10,-side*.16+state.x*.15);
    group.updateMatrixWorld(true);
-   const hand=group.localToWorld(new T.Vector3(side*.15,-1.12,-.79));
+   const hand=group.localToWorld(new T.Vector3(side*.035,-.53,-.30));
    const floorContact=hand.y<=.13&&Math.abs(hand.x)<69&&Math.abs(hand.z)<69;
    let wallContact=false;
    if(!floorContact){
