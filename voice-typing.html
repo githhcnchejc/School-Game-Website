@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Type — Live Speech to Text</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#283550;--text:#eef4ff;--muted:#9cabc7;--blue:#5c9dff;--green:#39d99a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2b4a 0,#0b1020 60%);font-family:system-ui,Segoe UI,Arial;color:var(--text);min-height:100vh;padding:24px}
+main{max-width:900px;margin:30px auto}.brand{color:#9fc3ff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,6vw,56px);margin:8px 0}p{color:var(--muted);line-height:1.5}
+.panel{background:rgba(21,29,50,.95);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:22px;box-shadow:0 18px 60px #0003}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button,select{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:#202b45;color:var(--text);font:inherit;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#071326;font-weight:800}button:disabled{opacity:.45;cursor:not-allowed}
+.status{display:flex;align-items:center;gap:10px;color:var(--muted);margin:16px 0}.dot{width:10px;height:10px;border-radius:50%;background:#6b7892}.dot.live{background:var(--green);box-shadow:0 0 14px var(--green)}
+textarea{width:100%;min-height:320px;resize:vertical;background:#0c1324;border:1px solid var(--line);border-radius:16px;color:#fff;padding:18px;font:20px/1.6 system-ui;outline:none}textarea:focus{border-color:var(--blue)}
+.bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:14px}
+.note{font-size:13px}.warn{color:#ffcf79}
+@media(max-width:600px){body{padding:14px}.panel{padding:16px}textarea{min-height:260px;font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">⚡ Voice Type</div>
+<h1>Speak. It types.</h1>
+<p>Live speech-to-text that starts showing words as soon as your browser recognizes them. No waiting for a full sentence.</p>
+<section class="panel">
+<div class="controls">
+<button class="primary" id="start">🎙 Start listening</button>
+<button id="stop" disabled>Stop</button>
+<select id="language" aria-label="Speech language">
+<option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option>
+</select>
+<button id="clear">Clear text</button>
+<button id="copy">Copy text</button>
+</div>
+<div class="status"><span class="dot" id="dot"></span><span id="status">Ready — press Start and allow microphone access.</span></div>
+<textarea id="output" placeholder="Your spoken words will appear here live…" spellcheck="false"></textarea>
+<div class="bottom"><span id="count">0 words</span><span>Live interim words may change briefly as speech recognition corrects itself.</span></div>
+</section>
+<p class="note warn" id="support"></p>
+<p class="note">Works best in Chrome or Edge on HTTPS. Your browser handles speech recognition; microphone permission is required.</p>
+</main>
+<script>
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const startBtn=document.getElementById('start'),stopBtn=document.getElementById('stop'),out=document.getElementById('output'),status=document.getElementById('status'),dot=document.getElementById('dot'),count=document.getElementById('count'),lang=document.getElementById('language');
+let recognition=null,listening=false,finalText='',restartTimer=null;
+function updateCount(){count.textContent=(out.value.trim()?out.value.trim().split(/\\s+/).length:0)+' words'}
+function setLive(v){listening=v;startBtn.disabled=v;stopBtn.disabled=!v;dot.classList.toggle('live',v);status.textContent=v?'Listening — speak naturally…':'Stopped'}
+function makeRecognition(){
+ if(!SpeechRecognition){document.getElementById('support').textContent='Speech recognition is not supported in this browser. Try Chrome or Edge.';startBtn.disabled=true;return}
+ recognition=new SpeechRecognition();recognition.lang=lang.value;recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+ recognition.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal){finalText+=phrase+' ';}else{interim+=phrase;}}
+  out.value=finalText+interim;updateCount();out.scrollTop=out.scrollHeight;
+ };
+ recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){setLive(false);status.textContent='Microphone permission denied. Allow microphone access in browser settings.';}else if(e.error!=='no-speech'&&e.error!=='aborted'){status.textContent='Recognition issue: '+e.error+' — reconnecting…';}};
+ recognition.onend=()=>{if(listening){clearTimeout(restartTimer);restartTimer=setTimeout(()=>{try{recognition.start()}catch(e){}},120)}else{setLive(false)}};
+}
+startBtn.onclick=()=>{if(!SpeechRecognition)return;makeRecognition();finalText=out.value;setLive(true);try{recognition.start()}catch(e){status.textContent='Could not start microphone. Try again.';setLive(false)}};
+stopBtn.onclick=()=>{listening=false;clearTimeout(restartTimer);if(recognition)recognition.stop();setLive(false);status.textContent='Stopped — your text is kept.'};
+lang.onchange=()=>{if(listening){listening=false;if(recognition)recognition.stop();setLive(false)}};
+document.getElementById('clear').onclick=()=>{finalText='';out.value='';updateCount()};
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent='Copied to clipboard!'}catch(e){out.select();document.execCommand('copy');status.textContent='Text selected/copied.'}};
+out.oninput=()=>{finalText=out.value;updateCount()};
+updateCount();if(!SpeechRecognition)document.getElementById('support').textContent='Speech recognition is not supported in this browser. Try Chrome or Edge.';
+</script>
+</body>
+</html>
