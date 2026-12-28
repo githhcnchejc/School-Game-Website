@@ -100,5 +100,28 @@ $("cadd").onclick=()=>{let name=$("cname").value.trim().toUpperCase(),word=parse
 async function saveAdminOnline(showMessage=true){if(!user){if(showMessage)msg("SIGN IN FIRST");return false}let p=Math.round(Number($("ppw").value)),w=parseWords($("words").value),j=parseWords($("jwords").value);if(!Number.isInteger(p)||p<0||p>100000||!w.length){if(showMessage)msg("CHECK POINTS AND WORDS");return false}let next={...cfg,points_per_word:p,words:w,journey:j,journey_locked:$("jlock").checked};let r=await db.rpc("wordgame_retro_admin_config",{p_code:$("code").value,p_points:p,p_bundles:next.bundles,p_words:w,p_journey:j,p_challenges:next.challenges||[],p_journey_locked:next.journey_locked});if(r.error){if(showMessage)msg("SAVE FAILED: "+r.error.message);return false}cfg=next;drawJourney();if(showMessage)msg("SAVED ONLINE! SETTINGS ARE STORED IN CLOUD.");return true}
 $("saveAdmin").onclick=async()=>{await saveAdminOnline()};
 let adminSaveTimer=null;function scheduleAdminSave(){if($("admin").hidden)return;clearTimeout(adminSaveTimer);adminSaveTimer=setTimeout(()=>saveAdminOnline(false),700)}["ppw","words","jwords","jlock"].forEach(id=>$(id).addEventListener("input",scheduleAdminSave));
-$("refresh").onclick=leaderboard;authRefresh();setInterval(async()=>{if($("admin").hidden)await loadConfig();else await saveAdminOnline(false);leaderboard()},30000);
+$("refresh").onclick=leaderboard;authRefresh();
+// Fast cross-window/global config sync: poll the cloud every 2 seconds, but only
+// replace the active word queue when the actual playable word pool changed.
+let lastPoolSignature="";
+function poolSignature(){return JSON.stringify({words:cfg.words||[],bundles:cfg.bundles||[],owned:st().owned||[],off:st().off||[]})}
+async function syncWordsQuickly(){
+  if(!user||!$("admin").hidden)return;
+  const oldSig=poolSignature();
+  const r=await db.from("wordgame_config").select("points_per_word,bundles,words,journey,challenges,journey_locked").eq("id",1).maybeSingle();
+  if(r.error||!r.data)return;
+  const next={...def,...r.data};next.journey_locked=!!r.data.journey_locked;
+  cfg=next;
+  const newSig=poolSignature();
+  if(newSig!==oldSig){
+    list=[];i=0;
+    if(document.activeElement!==$("type"))$("type").value="";
+    draw();tape();
+    lastPoolSignature=newSig;
+  }else{
+    drawJourney();
+  }
+}
+setInterval(syncWordsQuickly,2000);
+setInterval(async()=>{if($("admin").hidden)await loadConfig();else await saveAdminOnline(false);leaderboard()},30000);
 </script>
