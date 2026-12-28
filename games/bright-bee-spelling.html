@@ -208,14 +208,19 @@ function start(){
     if(lastMouseX!==null){mx=e.clientX-lastMouseX;my=e.clientY-lastMouseY}
     lastMouseX=e.clientX;lastMouseY=e.clientY;
    }
-   if(left||right){
+   if(right){
+    // Right mouse drag steers the active arm forward/back and sideways.
     const aim=a=>{
      a.tx=clamp(a.tx+mx*.006,-1.0,1.0);
-     a.ty=clamp(a.ty-my*.009,-.98,.35);
-     a.tz=clamp(a.tz+my*.008,-.2,1.25);
+     a.tz=clamp(a.tz-my*.008,-.2,1.25);
     };
-    if(left)aim(leftArm);
-    if(right)aim(rightArm);
+    aim(rightArm);
+    return;
+   }
+   if(left){
+    // Left mouse still provides the other arm's lateral/forward reach.
+    leftArm.tx=clamp(leftArm.tx+mx*.006,-1.0,1.0);
+    leftArm.tz=clamp(leftArm.tz-my*.008,-.2,1.25);
     return;
    }
    if(document.pointerLockElement===el){
@@ -223,8 +228,17 @@ function start(){
     pitch=clamp(pitch-my*.0025,-1.25,1.25);
    }
   });
+  el.addEventListener('wheel',e=>{
+   if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;
+   e.preventDefault();
+   const active=right?rightArm:left?leftArm:rightArm;
+   active.active=true;
+   active.ty=clamp(active.ty-e.deltaY*.0015,-.98,.35);
+   active.tx=active.tx;
+   active.tz=clamp(active.tz,-.2,1.25);
+  },{passive:false});
   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-  if(status)status.textContent='Arm-driven movement · Hold left/right mouse and drag down/back against the floor to push · Release to reset · Mouse look when idle · Space jump backup · E interact';
+  if(status)status.textContent='Arm-driven movement · Right-drag arms forward/sideways · Scroll arm down/up · Look down to see arms · Push to move · Mouse look when idle · Space jump · E interact';
   const help=document.getElementById('worldHelp');
   if(help)help.textContent='Hold left/right mouse and drag arms down/back to push & jump · Mouse look when idle · E interact · ESC unlock';
   function processArm(state,group,side,dt){
