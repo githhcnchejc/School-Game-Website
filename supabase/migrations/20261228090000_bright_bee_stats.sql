@@ -1,6 +1,7 @@
 -- Bright Bee shared stats foundation. Review branch only; do not apply to production yet.
 create table if not exists public.bright_bee_stats (
   user_id uuid primary key references auth.users(id) on delete cascade,
+ display_name text not null default 'Bee Player' check(char_length(display_name) between 2 and 20),
   words_correct bigint not null default 0 check (words_correct >= 0),
   easy_correct bigint not null default 0 check (easy_correct >= 0),
   medium_correct bigint not null default 0 check (medium_correct >= 0),
