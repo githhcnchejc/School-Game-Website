@@ -20,7 +20,7 @@ Deno.serve(async req=>{
    const {data:players,error:playersErr}=await admin.from("bright_bee_race_players").select("user_id,display_name,progress,finished_at").eq("race_id",race.id);if(playersErr)throw playersErr;
    return json({race_id:race.id,room_code:race.room_code,players:players||[],status:"waiting",is_host:race.host_user_id===user.id});
   }
-  if(b.action==="race-progress"){
+  if(b.action==="race-status"){const raceId=String(b.race_id||"");const {data:race,error:raceErr}=await admin.from("bright_bee_races").select("id,status,started_at,host_user_id").eq("id",raceId).maybeSingle();if(raceErr||!race)return json({error:"Race not found"},404);const {data:players,error:playerErr}=await admin.from("bright_bee_race_players").select("user_id,display_name,progress,finished_at").eq("race_id",raceId);if(playerErr)throw playerErr;return json({status:race.status,started_at:race.started_at,players:players||[]});}if(b.action==="race-progress"){
    const raceId=String(b.race_id||"");const progress=Number(b.progress);if(!raceId||!Number.isFinite(progress)||progress<0||progress>10000)return json({error:"Invalid progress"},400);
    const {data:race,error:raceErr}=await admin.from("bright_bee_races").select("id,status,host_user_id").eq("id",raceId).maybeSingle();if(raceErr||!race)return json({error:"Race not found"},404);
    if(race.status!=="running")return json({error:"Race is not running"},409);
