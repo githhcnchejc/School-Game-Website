@@ -28,7 +28,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}nav .on{backgroun
 <div class="page" id="p-play">
 <p id="account">SIGN IN TO SAVE YOUR SCORE</p>
 <section id="login"><h2>ACCOUNT</h2><input id="name" type="email" placeholder="EMAIL ADDRESS"> <input id="pass" type="password" placeholder="PASSWORD (6+ CHARACTERS)"> <button id="in" disabled>SIGN IN</button> <button id="up" disabled>CREATE ACCOUNT</button><p id="lmsg">Create an account or sign in. Progress syncs to the cloud.</p></section>
-<section id="game" hidden><h2 id="stats"></h2><p id="warn"></p><div id="tape"><div id="track"></div></div>
+<section id="game" hidden><h2 id="stats"></h2><label>PLAYER NAME <input id="nickname" maxlength="24" placeholder="DISPLAY NAME"></label><p id="warn"></p><div id="tape"><div id="track"></div></div>
 <input id="type" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="TYPE THE YELLOW WORD">
 <p><button id="out">SIGN OUT</button> <button id="snd">SOUND: ON</button></p></section>
 <section id="extra" hidden><h2>CHALLENGES</h2><div id="ch"></div></section></div>
@@ -36,7 +36,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}nav .on{backgroun
 <div class="page" id="p-mine" hidden><section><h2>MY WORDS</h2><p>EQUIP OR UNEQUIP WHOLE PACKS</p><div id="mine">SIGN IN ON THE PLAY TAB FIRST</div></section></div>
 <div class="page" id="p-journey" hidden><section><h2>JOURNEY OF WORDS</h2><p id="jstat">SIGN IN ON THE PLAY TAB FIRST</p><progress id="jbar" max="1" value="0" style="width:100%"></progress><p id="jword" style="word-break:break-all;color:var(--hi)"></p><input id="jin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="TYPE IT" style="width:100%" hidden></section></div>
 <div class="page" id="p-ranks" hidden>
-<section><h2>LEADERBOARD</h2><table><thead><tr><th>#</th><th>NAME</th><th>WORDS</th><th>PTS</th></tr></thead><tbody id="board"></tbody></table><p id="mode">LOADING...</p></section>
+<section><h2>LEADERBOARD</h2><table><thead><tr><th>#</th><th>NAME</th><th>WORDS</th><th>PTS</th></tr></thead><tbody id="board"></tbody></table><p id="mode">LOADING...</p><button id="refresh">REFRESH LEADERBOARD</button></section>
 </div>
 <div class="page" id="p-admin" hidden><section><h2>ADMIN PANEL</h2>
 <div id="lock"><input id="code" type="password" inputmode="numeric" placeholder="CODE"> <button id="unlock">UNLOCK</button></div>
@@ -45,7 +45,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}nav .on{backgroun
 <p>BUNDLES</p><div id="blist"></div>
 <input id="bname" maxlength="20" placeholder="BUNDLE NAME"> <input id="bprice" type="number" min="0" placeholder="PRICE" style="width:120px"><textarea id="bwords" rows="3" style="width:100%" placeholder="BUNDLE WORDS"></textarea><button id="badd">ADD / UPDATE BUNDLE</button>
 <p>JOURNEY LEVELS (ONE WORD PER LINE, TOP IS LEVEL 1)</p><textarea id="jwords" rows="6" style="width:100%"></textarea><button id="jsave">SAVE JOURNEY</button>
-<p>CHALLENGES</p><div id="clist"></div><input id="cname" maxlength="20" placeholder="CHALLENGE NAME"> <input id="cword" maxlength="60" placeholder="WORD"> <input id="cprize" type="number" min="1" placeholder="PRIZE PTS" style="width:140px"> <button id="cadd">ADD / UPDATE CHALLENGE</button></div>
+<p>CHALLENGES</p><div id="clist"></div><input id="cname" maxlength="20" placeholder="CHALLENGE NAME"> <input id="cword" maxlength="60" placeholder="WORD"> <input id="cprize" type="number" min="1" placeholder="PRIZE PTS" style="width:140px"> <button id="cadd">ADD / UPDATE CHALLENGE</button><p><button id="saveAdmin">SAVE ALL SETTINGS ONLINE</button></p><p>Changes to words, bundles, journey and challenges are local until you press SAVE ALL SETTINGS ONLINE.</p></div>
 <p id="msg"></p></section></div>
 </main>
 
