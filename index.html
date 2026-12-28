@@ -55,6 +55,7 @@ const BASE="pixel arcade laser robot comet dragon castle rocket ninja wizard pla
 const def={journey:["pixel","arcade","rocket","dragon","wizard","galaxy","treasure","keyboard","adventure","championship"],ppw:10,words:BASE,bundles:[{id:"long",name:"LONG WORDS",price:200,words:["extraordinary","spaceship","championship","refrigerator","imagination"]},{id:"space",name:"SPACE PACK",price:100,words:["asteroid","nebula","astronaut","satellite","orbit"]}],challenges:[{id:"1",name:"CHALLENGE",word:"supercalifragilisticexpialidocious",prize:500}]};
 let user=null,me=null,cfg={...def},list=[],i=0,sound=true,ac,submitting=false;
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text||"";return e},btn=(text,fn)=>{const b=el("button",text);b.onclick=fn;return b},fmt=n=>Number(n||0).toLocaleString();
+function msg(t){$("msg").textContent=String(t)}
 function st(){return me?me.retro_state:{owned:[],off:[],done:[],jl:0}}
 function packs(){return [{id:"default",name:"DEFAULT WORDS",words:cfg.words||BASE}].concat((cfg.bundles||[]).filter(b=>st().owned.includes(String(b.id))).map(b=>({id:b.id,name:b.name,words:Array.isArray(b.words)?b.words:(cfg.words||BASE)})))}
 function pool(){return [...new Set(packs().filter(p=>!st().off.includes(String(p.id))).flatMap(p=>p.words||[]))]}
