@@ -109,81 +109,54 @@ let avatarScenes=[];let characterStyle={body:'#f0c14b',accessory:'none'};functio
 function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const target=document.getElementById(ids[id]);const out=document.getElementById('overlayContent');const overlay=document.getElementById('gameOverlay');if(!target||!out||!overlay){alert('Feature panel is unavailable');return}overlay.classList.remove('hide');out.replaceChildren();out.appendChild(target);target.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig();if(['typer','shop','inventory'].includes(id))setTimeout(refreshAvatars,100)}
 </script><script>function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const t=document.getElementById(ids[id]),o=document.getElementById('overlayContent');if(!t||!o)return;document.getElementById('gameOverlay').classList.remove('hide');o.replaceChildren();o.appendChild(t);t.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig()}function closeWorldPanel(){const o=document.getElementById('overlayContent'),t=o.firstElementChild;if(t){t.classList.add('hide');document.querySelector('.layout').appendChild(t)}document.getElementById('gameOverlay').classList.add('hide')}</script><script>
 (function(){
-const status=document.getElementById('worldStatus'),root=document.getElementById('beeWorld');if(!root)return;
-function fail(m){if(status)status.textContent=m}
-function start(){try{if(!window.THREE){fail('3D engine unavailable');return}
-const scene=new THREE.Scene();scene.background=new THREE.Color('#9bc9f2');scene.fog=new THREE.Fog('#9bc9f2',45,150);
-const camera=new THREE.PerspectiveCamera(72,1,.1,250),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.insertBefore(renderer.domElement,root.firstChild);
-scene.add(new THREE.HemisphereLight(0xdff4ff,0x48633a,2.1));const sun=new THREE.DirectionalLight(0xfff2d6,3.1);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const grass=mat('#538b46'),darkgrass=mat('#3f7339'),path=mat('#d7bd88'),wood=mat('#795033'),woodlight=mat('#a87845'),leaf=mat('#367b3d'),leaf2=mat('#4b9149'),gold=mat('#f6c85c'),white=mat('#fff0c9'),brick=mat('#bd8a62'),fur=mat('#89572f'),face=mat('#d7a17c'),black=mat('#24170f');
-function mesh(g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-function box(x,y,z,a,b,d,m){return mesh(new THREE.BoxGeometry(a,b,d),m,x,y,z)}
-function sphere(x,y,z,a,b,d,m){let o=mesh(new THREE.SphereGeometry(1,24,18),m,x,y,z);o.scale.set(a,b,d);return o}
-box(0,-.3,0,160,.6,160,grass);box(0,-.02,3,7,.1,80,path);box(-1,-.01,-10,40,.1,6,path);
-for(let i=0;i<35;i++){let x=(Math.random()*2-1)*65,z=(Math.random()*2-1)*65;if(Math.abs(x)<10&&z>-25&&z<15)continue;box(x,0,z,2.3,.12,2.3,darkgrass);box(x,1.3,z,.5,2.6,.5,wood);sphere(x,3,z,2.1,2.5,2.1,leaf);sphere(x+1,2.5,z+.5,1.3,1.5,1.3,leaf2)}
-// charming garden pavilion and table stations
-box(0,2,-24,20,4,12,brick);box(0,4.4,-24,22,.8,14,wood);for(let x of [-8,-4,0,4,8])box(x,2,-18,.4,4,.4,woodlight);
-for(let x of [-7,0,7]){box(x,1,-7,4,.22,2.5,woodlight);for(let a of [x-1.6,x+1.6])for(let z of [-8,-6])box(a,.45,z,.15,.9,.15,wood);box(x,.2,-10,1.8,.4,1.2,wood)}
-// garden fountain, flowers and stepping stones
-mesh(new THREE.CylinderGeometry(3,3,.6,32),mat('#b6b7a2'),12,.3,-12);mesh(new THREE.CylinderGeometry(1.8,1.8,1.8,24),mat('#8cc8e9'),12,1,-12);mesh(new THREE.CylinderGeometry(.3,.3,3,16),white,12,2.5,-12);sphere(12,4,-12,.6,.6,.6,mat('#dff8ff'));
-for(let i=0;i<65;i++){let x=(Math.random()*2-1)*55,z=(Math.random()*2-1)*55;let p=mesh(new THREE.SphereGeometry(.16,8,6),[gold,mat('#ff9ba8'),white][i%3],x,.25,z);p.scale.set(1,.35,1)}
-// third-person monkey with visible limbs and tail
-const monkey=new THREE.Group();scene.add(monkey);monkey.position.set(0,0,8);const part=(g,m,x,y,z)=>{let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;monkey.add(o);return o};
-part(new THREE.SphereGeometry(1,28,20),fur,0,.85,0).scale.set(.48,.65,.4);part(new THREE.SphereGeometry(1,28,20),fur,0,1.62,0).scale.set(.42,.42,.4);
-for(let x of [-.32,.32]){part(new THREE.SphereGeometry(.16,18,12),face,x,1.63,.02);part(new THREE.SphereGeometry(.07,16,12),white,x*.48,1.72,.34);part(new THREE.SphereGeometry(.035,12,8),black,x*.48,1.72,.38)}
-part(new THREE.SphereGeometry(1,18,12),face,0,1.46,.3).scale.set(.22,.14,.16);part(new THREE.SphereGeometry(.06,12,8),black,0,1.52,.43);
-for(let x of [-.3,.3]){part(new THREE.CapsuleGeometry(.09,.48,5,12),fur,x,.72,.02).rotation.z=x*.65;part(new THREE.CapsuleGeometry(.12,.34,5,12),fur,x*.55,.25,0)}
-part(new THREE.TorusGeometry(.42,.06,10,32,Math.PI*1.65),fur,.1,.5,-.45).rotation.x=1.4;
-const stations=[{x:0,z:-7,label:'Typing table',id:'practice'},{x:9,z:-7,label:'Honey shop',id:'shop'},{x:-9,z:-7,label:'Leaderboard',id:'global'},{x:0,z:-18,label:'Race table',id:'typer'},{x:17,z:0,label:'Inventory & storage',id:'inventory'},{x:-17,z:0,label:'Admin office',id:'admin'}];
-stations.forEach(s=>{box(s.x,.65,s.z,3.2,.25,1.8,woodlight);for(let x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,wood);sphere(s.x,2.25,s.z-.8,.12,.12,.12,white)});
-// Gorilla-Tag-inspired arm locomotion: arms hidden at rest, visible only during hand pushes.
-let yaw=0,pitch=0,keys={},locked=false,velX=0,velZ=0,velY=0,onGround=true,leftPush=false,rightPush=false;
-const player={x:0,z:8,y:0};monkey.visible=false;camera.position.set(player.x,1.65,player.z);camera.rotation.order='YXZ';
-const handRig=new THREE.Group();camera.add(handRig);
-const armMat=mat('#89572f'),palmMat=mat('#d7a17c');
-function makeArm(side){const g=new THREE.Group();const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,5,10),armMat);upper.position.set(side*.25,-.32,-.42);upper.rotation.z=side*.42;g.add(upper);const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,5,10),armMat);fore.position.set(side*.35,-.58,-.72);fore.rotation.z=side*.55;g.add(fore);const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),palmMat);hand.position.set(side*.4,-.78,-.95);hand.scale.set(1,.8,1.15);g.add(hand);g.visible=false;handRig.add(g);return g}
-const leftArm=makeArm(-1),rightArm=makeArm(1);let leftAnim=0,rightAnim=0;let leftAimX=0,leftAimY=0,rightAimX=0,rightAimY=0;
-function isTypingTarget(e){return e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)}
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!isTypingTarget(e)&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();if(!isTypingTarget(e))keys[k]=true;if(k==='escape'&&document.pointerLockElement)document.exitPointerLock();if(k==='e'&&!isTypingTarget(e)){let n=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(n)worldPanel(n.id)}});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};leftPush=rightPush=false});
-function lockMouse(){if(!document.pointerLockElement&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()}
-root.addEventListener('click',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse()});
-document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
-// Mouse movement only aims the active arm(s); A/D turn the view.
-document.addEventListener('mousemove',e=>{
- if(locked){
-   const mx=e.movementX,my=e.movementY;
-   if(leftPush){leftAimX=Math.max(-1.1,Math.min(1.1,leftAimX+mx*.003));leftAimY=Math.max(-.9,Math.min(.8,leftAimY-my*.003))}
-   if(rightPush){rightAimX=Math.max(-1.1,Math.min(1.1,rightAimX+mx*.003));rightAimY=Math.max(-.9,Math.min(.8,rightAimY-my*.003))}
- }
-});
-root.addEventListener('contextmenu',e=>e.preventDefault());
-root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse();if(e.button===0){leftPush=true;leftAnim=0}else if(e.button===2){rightPush=true;rightAnim=0}});
-document.addEventListener('mouseup',e=>{if(e.button===0)leftPush=false;if(e.button===2)rightPush=false});
-function resize(){let w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-if(status)status.textContent='Gorilla-style arm movement · Arms hidden until pushing · Mouse look · Left/right click push with that arm · E interact · Esc unlock mouse';
-let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
-const damping=Math.exp(-1.8*dt);if(leftPush){leftAnim=Math.min(1,leftAnim+dt*7);velX+=(-Math.sin(yaw)*1.0+Math.cos(yaw)*-.35)*13*dt;velZ+=(-Math.cos(yaw)*1.0-Math.sin(yaw)*-.35)*13*dt}if(rightPush){rightAnim=Math.min(1,rightAnim+dt*7);velX+=(-Math.sin(yaw)*1.0+Math.cos(yaw)*.35)*13*dt;velZ+=(-Math.cos(yaw)*1.0-Math.sin(yaw)*.35)*13*dt}
-velY-=18*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;onGround=true}else onGround=false;
-player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x));player.z=Math.max(-72,Math.min(72,player.z));velX*=damping;velZ*=damping;
-camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
-leftArm.visible=leftPush;rightArm.visible=rightPush;leftArm.position.set(-.12,-.03,-.02);rightArm.position.set(.12,-.03,-.02);leftArm.rotation.x=leftPush?-.65+leftAimY+Math.sin(leftAnim*Math.PI)*.25:0;rightArm.rotation.x=rightPush?-.65+rightAimY+Math.sin(rightAnim*Math.PI)*.25:0;leftArm.rotation.y=leftPush?leftAimX:0;rightArm.rotation.y=rightPush?rightAimX:0;leftArm.rotation.z=leftPush?-.35+leftAimX*.4:0;rightArm.rotation.z=rightPush?.35+rightAimX*.4:0;
-renderer.render(scene,camera)}requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
-// A/D smoothly rotate the camera/player heading; W/S move in the direction you're facing.
-const turn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-yaw+=turn*2.35*dt;
-let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),mag=Math.abs(forward);
-const speed=keys.shift?10:7.2;const wishX=-Math.sin(yaw)*forward*speed,wishZ=-Math.cos(yaw)*forward*speed;
-velX+=(wishX-velX)*Math.min(1,dt*11);velZ+=(wishZ-velZ)*Math.min(1,dt*11);
-if(keys[' ']&&onGround){velY=7.2;onGround=false;keys[' ']=false}velY-=19*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;onGround=true}
-player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x));player.z=Math.max(-72,Math.min(72,player.z));
-const damp=Math.exp(-3.5*dt);velX*=damp;velZ*=damp;walk+=dt*(mag?12:0);
-camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
-// Keep a small animated monkey shadow marker at the player's feet for spatial feedback.
-monkey.position.set(player.x,player.y,player.z);monkey.rotation.y=yaw;monkey.visible=false;
-renderer.render(scene,camera)}requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.04);last=now;let dx=0,dz=0;if(keys.w||keys.arrowup)dz=-1;if(keys.s||keys.arrowdown)dz=1;if(keys.a||keys.arrowleft)dx=-1;if(keys.d||keys.arrowright)dx=1;let l=Math.hypot(dx,dz)||1;if(dx||dz)walk+=dt*9;monkey.position.x+=(dx/l*Math.cos(yaw)-dz/l*Math.sin(yaw))*6*dt;monkey.position.z+=(dz/l*Math.cos(yaw)+dx/l*Math.sin(yaw))*6*dt;monkey.position.x=Math.max(-65,Math.min(65,monkey.position.x));monkey.position.z=Math.max(-65,Math.min(65,monkey.position.z));monkey.rotation.y=yaw;monkey.position.y=Math.abs(Math.sin(walk))*.04*(dx||dz?1:0);camera.position.set(monkey.position.x-Math.sin(yaw)*.25,3.2,monkey.position.z+Math.cos(yaw)*5.8);camera.lookAt(monkey.position.x,1.25,monkey.position.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
-}catch(e){console.error(e);fail('3D world error: '+e.message)}}if(window.THREE)start();else{let s=document.querySelector('script[src*="three.min.js"]');if(s)s.addEventListener('load',start,{once:true});else fail('Three.js unavailable')}})();
-</script><style>
+const status=document.getElementById('worldStatus'),root=document.getElementById('beeWorld');
+if(!root)return;
+function fail(msg){if(status)status.textContent=msg;console.error(msg)}
+function start(){
+ try{
+  if(!window.THREE){fail('3D engine failed to load. Refresh the page to retry.');return}
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#9bc9f2');scene.fog=new THREE.Fog('#9bc9f2',55,155);
+  const camera=new THREE.PerspectiveCamera(72,1,.1,250);
+  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+  renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';root.insertBefore(renderer.domElement,root.firstChild);
+  scene.add(new THREE.HemisphereLight(0xdff4ff,0x48633a,2.1));const sun=new THREE.DirectionalLight(0xfff2d6,2.8);sun.position.set(-25,40,20);scene.add(sun);
+  const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),grass=mat('#538b46'),path=mat('#d7bd88'),wood=mat('#795033'),woodlight=mat('#a87845'),leaf=mat('#367b3d'),leaf2=mat('#4b9149'),gold=mat('#f6c85c'),brick=mat('#bd8a62'),fur=mat('#89572f'),face=mat('#d7a17c'),black=mat('#24170f'),white=mat('#fff0c9');
+  function mesh(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+  function box(x,y,z,a,b,d,m){return mesh(new THREE.BoxGeometry(a,b,d),m,x,y,z)}
+  function sphere(x,y,z,a,b,d,m){const o=mesh(new THREE.SphereGeometry(1,20,16),m,x,y,z);o.scale.set(a,b,d);return o}
+  box(0,-.3,0,160,.6,160,grass);box(0,-.02,3,7,.1,80,path);box(-1,-.01,-10,40,.1,6,path);
+  for(let i=0;i<30;i++){const x=(Math.random()*2-1)*65,z=(Math.random()*2-1)*65;if(Math.abs(x)<10&&z>-25&&z<15)continue;box(x,0,z,2.3,.12,2.3,grass);box(x,1.3,z,.5,2.6,.5,wood);sphere(x,3,z,2.1,2.5,2.1,leaf);sphere(x+1,2.5,z+.5,1.3,1.5,1.3,leaf2)}
+  box(0,2,-24,20,4,12,brick);box(0,4.4,-24,22,.8,14,wood);for(const x of [-8,-4,0,4,8])box(x,2,-18,.4,4,.4,woodlight);
+  mesh(new THREE.CylinderGeometry(3,3,.6,32),mat('#b6b7a2'),12,.3,-12);mesh(new THREE.CylinderGeometry(1.8,1.8,1.8,24),mat('#8cc8e9'),12,1,-12);
+  for(let i=0;i<55;i++){const x=(Math.random()*2-1)*55,z=(Math.random()*2-1)*55;sphere(x,.25,z,.16,.06,.16,[gold,mat('#ff9ba8'),white][i%3])}
+  const stations=[{x:0,z:-7,id:'practice'},{x:9,z:-7,id:'shop'},{x:-9,z:-7,id:'global'},{x:0,z:-18,id:'typer'},{x:17,z:0,id:'inventory'},{x:-17,z:0,id:'admin'}];
+  stations.forEach(s=>{box(s.x,.65,s.z,3.2,.25,1.8,woodlight);for(const x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,wood)});
+  let yaw=0,keys={},velX=0,velZ=0,velY=0,ground=true,leftPush=false,rightPush=false,leftAimX=0,leftAimY=0,rightAimX=0,rightAimY=0;
+  const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
+  const arms=new THREE.Group();camera.add(arms);const armMat=mat('#89572f'),palm=mat('#d7a17c');
+  function arm(side){const g=new THREE.Group();let a=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,5,10),armMat);a.position.set(side*.25,-.32,-.42);a.rotation.z=side*.42;g.add(a);a=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,5,10),armMat);a.position.set(side*.35,-.58,-.72);a.rotation.z=side*.55;g.add(a);a=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),palm);a.position.set(side*.4,-.78,-.95);g.add(a);g.visible=false;arms.add(g);return g}
+  const larm=arm(-1),rarm=arm(1);let la=0,ra=0;
+  const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable);
+  document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!typing(e))keys[k]=true;if(k==='e'&&!typing(e)){const s=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(s)worldPanel(s.id)}if(k==='escape'&&document.pointerLockElement)document.exitPointerLock()});
+  document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};leftPush=rightPush=false});
+  function lock(){if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()}
+  root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lock();if(e.button===0){leftPush=true;la=0}else if(e.button===2){rightPush=true;ra=0}});
+  root.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('mouseup',e=>{if(e.button===0)leftPush=false;if(e.button===2)rightPush=false});
+  document.addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;if(leftPush){leftAimX=Math.max(-1.1,Math.min(1.1,leftAimX+e.movementX*.003));leftAimY=Math.max(-.9,Math.min(.8,leftAimY-e.movementY*.003))}if(rightPush){rightAimX=Math.max(-1.1,Math.min(1.1,rightAimX+e.movementX*.003));rightAimY=Math.max(-.9,Math.min(.8,rightAimY-e.movementY*.003))}});
+  function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+  if(status)status.textContent='World ready! WASD move · A/D turn · Hold left/right mouse to use arms · E interact · Esc unlock mouse';
+  let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.035);last=now;
+   yaw+=((keys.d?1:0)-(keys.a?1:0))*2.35*dt;const f=(keys.w?1:0)-(keys.s?1:0),speed=keys.shift?10:7.2;velX+=(-Math.sin(yaw)*f*speed-velX)*Math.min(1,dt*11);velZ+=(-Math.cos(yaw)*f*speed-velZ)*Math.min(1,dt*11);
+   if(leftPush){la=Math.min(1,la+dt*7);velX+=(-Math.sin(yaw)-Math.cos(yaw)*.35)*13*dt;velZ+=(-Math.cos(yaw)+Math.sin(yaw)*.35)*13*dt}if(rightPush){ra=Math.min(1,ra+dt*7);velX+=(-Math.sin(yaw)+Math.cos(yaw)*.35)*13*dt;velZ+=(-Math.cos(yaw)-Math.sin(yaw)*.35)*13*dt}
+   velY-=18*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;ground=true}else ground=false;if(keys[' ']&&ground){velY=7.2;ground=false;keys[' ']=false}
+   player.x=Math.max(-72,Math.min(72,player.x+velX*dt));player.z=Math.max(-72,Math.min(72,player.z+velZ*dt));const damp=Math.exp(-2.5*dt);velX*=damp;velZ*=damp;
+   camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(0,yaw,0,'YXZ');larm.visible=leftPush;rarm.visible=rightPush;larm.rotation.set(-.65+leftAimY+Math.sin(la*Math.PI)*.25,leftAimX,-.35+leftAimX*.4);rarm.rotation.set(-.65+rightAimY+Math.sin(ra*Math.PI)*.25,rightAimX,.35+rightAimX*.4);renderer.render(scene,camera)
+  }requestAnimationFrame(frame);
+ }catch(e){fail('3D world failed: '+e.message)}
+}
+if(window.THREE)start();else{const s=document.querySelector('script[src*="three.min.js"]');if(s)s.addEventListener('load',start,{once:true});else fail('Three.js script missing')}
+})();</script><style>
 html,body{width:100%;height:100%;margin:0!important;overflow:hidden!important}
 body{position:fixed;inset:0}
 #gameApp{width:100vw!important;height:100dvh!important;max-width:none!important;padding:0!important;margin:0!important;overflow:hidden!important}
