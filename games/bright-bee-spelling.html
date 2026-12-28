@@ -136,9 +136,34 @@ for(let x of [-.3,.3]){part(new THREE.CapsuleGeometry(.09,.48,5,12),fur,x,.72,.0
 part(new THREE.TorusGeometry(.42,.06,10,32,Math.PI*1.65),fur,.1,.5,-.45).rotation.x=1.4;
 const stations=[{x:0,z:-7,label:'Typing table',id:'practice'},{x:9,z:-7,label:'Honey shop',id:'shop'},{x:-9,z:-7,label:'Leaderboard',id:'global'},{x:0,z:-18,label:'Race table',id:'typer'},{x:17,z:0,label:'Inventory & storage',id:'inventory'},{x:-17,z:0,label:'Admin office',id:'admin'}];
 stations.forEach(s=>{box(s.x,.65,s.z,3.2,.25,1.8,woodlight);for(let x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,wood);sphere(s.x,2.25,s.z-.8,.12,.12,.12,white)});
-let yaw=0,keys={},locked=false,walk=0;document.addEventListener('keydown',e=>{if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock();if(e.key.toLowerCase()==='e'&&e.target.tagName!=='INPUT'){let n=stations.find(s=>Math.hypot(monkey.position.x-s.x,monkey.position.z-s.z)<4);if(n)worldPanel(n.id)}});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);root.addEventListener('click',()=>{if(!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)yaw-=e.movementX*.0022});
-function resize(){let w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();if(status)status.textContent='Garden loaded · WASD move · mouse look · E interact at stations';
-let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.04);last=now;let dx=0,dz=0;if(keys.w||keys.arrowup)dz=-1;if(keys.s||keys.arrowdown)dz=1;if(keys.a||keys.arrowleft)dx=-1;if(keys.d||keys.arrowright)dx=1;let l=Math.hypot(dx,dz)||1;if(dx||dz)walk+=dt*9;monkey.position.x+=(dx/l*Math.cos(yaw)-dz/l*Math.sin(yaw))*6*dt;monkey.position.z+=(dz/l*Math.cos(yaw)+dx/l*Math.sin(yaw))*6*dt;monkey.position.x=Math.max(-65,Math.min(65,monkey.position.x));monkey.position.z=Math.max(-65,Math.min(65,monkey.position.z));monkey.rotation.y=yaw;monkey.position.y=Math.abs(Math.sin(walk))*.04*(dx||dz?1:0);camera.position.set(monkey.position.x-Math.sin(yaw)*.25,3.2,monkey.position.z+Math.cos(yaw)*5.8);camera.lookAt(monkey.position.x,1.25,monkey.position.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
+// Responsive first-person controls + stable movement physics.
+let yaw=0,pitch=0,keys={},locked=false,walk=0,velX=0,velZ=0,velY=0,onGround=true;
+const player={x:0,z:8,y:0};monkey.visible=false;
+camera.position.set(player.x,1.65,player.z);camera.rotation.order='YXZ';
+function isTypingTarget(e){return e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!isTypingTarget(e)&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();if(!isTypingTarget(e))keys[k]=true;if(k==='escape'&&document.pointerLockElement)document.exitPointerLock();if(k==='e'&&!isTypingTarget(e)){let n=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(n)worldPanel(n.id)}});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener('blur',()=>{keys={}});
+function lockMouse(){if(!document.pointerLockElement&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()}
+root.addEventListener('click',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0025;pitch-=e.movementY*.002;pitch=Math.max(-1.15,Math.min(1.15,pitch))});
+// Clicks act like arm-push bursts, adding a short forward/sideways shove.
+root.addEventListener('contextmenu',e=>e.preventDefault());
+root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse();const forward=e.button===0?1:-.65;const side=e.button===2?1:0;velX+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*5.2;velZ+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*5.2});
+function resize(){let w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+if(status)status.textContent='Move: WASD · Look: click world then mouse · Left click push · Right click side-push · Space jump · E use nearby station · Esc release mouse';
+let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
+let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mag=Math.hypot(forward,side);if(mag){forward/=mag;side/=mag}
+const speed=keys.shift?10:7.2;const wishX=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,wishZ=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
+velX+=(wishX-velX)*Math.min(1,dt*11);velZ+=(wishZ-velZ)*Math.min(1,dt*11);
+if(keys[' ']&&onGround){velY=7.2;onGround=false;keys[' ']=false}velY-=19*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;onGround=true}
+player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x));player.z=Math.max(-72,Math.min(72,player.z));
+const damp=Math.exp(-3.5*dt);velX*=damp;velZ*=damp;walk+=dt*(mag?12:0);
+camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
+// Keep a small animated monkey shadow marker at the player's feet for spatial feedback.
+monkey.position.set(player.x,player.y,player.z);monkey.rotation.y=yaw;monkey.visible=false;
+renderer.render(scene,camera)}requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.04);last=now;let dx=0,dz=0;if(keys.w||keys.arrowup)dz=-1;if(keys.s||keys.arrowdown)dz=1;if(keys.a||keys.arrowleft)dx=-1;if(keys.d||keys.arrowright)dx=1;let l=Math.hypot(dx,dz)||1;if(dx||dz)walk+=dt*9;monkey.position.x+=(dx/l*Math.cos(yaw)-dz/l*Math.sin(yaw))*6*dt;monkey.position.z+=(dz/l*Math.cos(yaw)+dx/l*Math.sin(yaw))*6*dt;monkey.position.x=Math.max(-65,Math.min(65,monkey.position.x));monkey.position.z=Math.max(-65,Math.min(65,monkey.position.z));monkey.rotation.y=yaw;monkey.position.y=Math.abs(Math.sin(walk))*.04*(dx||dz?1:0);camera.position.set(monkey.position.x-Math.sin(yaw)*.25,3.2,monkey.position.z+Math.cos(yaw)*5.8);camera.lookAt(monkey.position.x,1.25,monkey.position.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
 }catch(e){console.error(e);fail('3D world error: '+e.message)}}if(window.THREE)start();else{let s=document.querySelector('script[src*="three.min.js"]');if(s)s.addEventListener('load',start,{once:true});else fail('Three.js unavailable')}})();
 </script><style>
 html,body{width:100%;height:100%;margin:0!important;overflow:hidden!important}
