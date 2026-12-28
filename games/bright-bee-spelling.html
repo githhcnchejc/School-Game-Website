@@ -142,14 +142,21 @@ const player={x:0,z:8,y:0};monkey.visible=false;camera.position.set(player.x,1.6
 const handRig=new THREE.Group();camera.add(handRig);
 const armMat=mat('#89572f'),palmMat=mat('#d7a17c');
 function makeArm(side){const g=new THREE.Group();const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,5,10),armMat);upper.position.set(side*.25,-.32,-.42);upper.rotation.z=side*.42;g.add(upper);const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,5,10),armMat);fore.position.set(side*.35,-.58,-.72);fore.rotation.z=side*.55;g.add(fore);const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),palmMat);hand.position.set(side*.4,-.78,-.95);hand.scale.set(1,.8,1.15);g.add(hand);g.visible=false;handRig.add(g);return g}
-const leftArm=makeArm(-1),rightArm=makeArm(1);let leftAnim=0,rightAnim=0;
+const leftArm=makeArm(-1),rightArm=makeArm(1);let leftAnim=0,rightAnim=0;let leftAimX=0,leftAimY=0,rightAimX=0,rightAimY=0;
 function isTypingTarget(e){return e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)}
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!isTypingTarget(e)&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(k))e.preventDefault();if(!isTypingTarget(e))keys[k]=true;if(k==='escape'&&document.pointerLockElement)document.exitPointerLock();if(k==='e'&&!isTypingTarget(e)){let n=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<5);if(n)worldPanel(n.id)}});
 document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};leftPush=rightPush=false});
 function lockMouse(){if(!document.pointerLockElement&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()}
 root.addEventListener('click',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
-document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch-=e.movementY*.002;pitch=Math.max(-1.15,Math.min(1.15,pitch))}});
+// Mouse movement only aims the active arm(s); A/D turn the view.
+document.addEventListener('mousemove',e=>{
+ if(locked){
+   const mx=e.movementX,my=e.movementY;
+   if(leftPush){leftAimX=Math.max(-1.1,Math.min(1.1,leftAimX+mx*.003));leftAimY=Math.max(-.9,Math.min(.8,leftAimY-my*.003))}
+   if(rightPush){rightAimX=Math.max(-1.1,Math.min(1.1,rightAimX+mx*.003));rightAimY=Math.max(-.9,Math.min(.8,rightAimY-my*.003))}
+ }
+});
 root.addEventListener('contextmenu',e=>e.preventDefault());
 root.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lockMouse();if(e.button===0){leftPush=true;leftAnim=0}else if(e.button===2){rightPush=true;rightAnim=0}});
 document.addEventListener('mouseup',e=>{if(e.button===0)leftPush=false;if(e.button===2)rightPush=false});
@@ -160,7 +167,7 @@ const damping=Math.exp(-1.8*dt);if(leftPush){leftAnim=Math.min(1,leftAnim+dt*7);
 velY-=18*dt;player.y+=velY*dt;if(player.y<=0){player.y=0;velY=0;onGround=true}else onGround=false;
 player.x+=velX*dt;player.z+=velZ*dt;player.x=Math.max(-72,Math.min(72,player.x));player.z=Math.max(-72,Math.min(72,player.z));velX*=damping;velZ*=damping;
 camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');
-leftArm.visible=leftPush;rightArm.visible=rightPush;leftArm.position.set(-.12,-.03,-.02);rightArm.position.set(.12,-.03,-.02);leftArm.rotation.x=leftPush?-.65+Math.sin(leftAnim*Math.PI)*.8:0;rightArm.rotation.x=rightPush?-.65+Math.sin(rightAnim*Math.PI)*.8:0;leftArm.rotation.z=leftPush?-.35:0;rightArm.rotation.z=rightPush?.35:0;
+leftArm.visible=leftPush;rightArm.visible=rightPush;leftArm.position.set(-.12,-.03,-.02);rightArm.position.set(.12,-.03,-.02);leftArm.rotation.x=leftPush?-.65+leftAimY+Math.sin(leftAnim*Math.PI)*.25:0;rightArm.rotation.x=rightPush?-.65+rightAimY+Math.sin(rightAnim*Math.PI)*.25:0;leftArm.rotation.y=leftPush?leftAimX:0;rightArm.rotation.y=rightPush?rightAimX:0;leftArm.rotation.z=leftPush?-.35+leftAimX*.4:0;rightArm.rotation.z=rightPush?.35+rightAimX*.4:0;
 renderer.render(scene,camera)}requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.035);last=now;
 // A/D smoothly rotate the camera/player heading; W/S move in the direction you're facing.
 const turn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
