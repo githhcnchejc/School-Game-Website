@@ -141,44 +141,49 @@ function start(){
    const item={x:x,z:z,s,owner:name,group:g};cubicles.push(item);return item}
   async function loadCubicles(){try{if(!window.bb)return;const {data,error}=await bb.from('player_profiles').select('nickname,public_id').order('nickname');if(error)throw error;(data||[]).forEach((p,i)=>booth(i,p.nickname||('Player '+(i+1))));if(status)status.textContent='Cubicle World ready · '+(data||[]).length+' account cubicles';}catch(e){for(let i=0;i<8;i++)booth(i,'Player cubicle '+(i+1));if(status)status.textContent='Cubicle World ready · account cubicles are limited by profile access'}}
   loadCubicles();
-  let yaw=0,pitch=0,keys={},vx=0,vz=0,vy=0,ground=true,left=false,right=false,strokeL=0,strokeR=0,aimLX=0,aimLY=0,aimRX=0,aimRY=0,lastL=0,lastR=0;
+  let yaw=0,pitch=0,keys={},vx=0,vz=0,vy=0,ground=true,left=false,right=false;
+  let prevMX=0,prevMY=0,leftX=0,leftY=0,rightX=0,rightY=0,leftStroke=0,rightStroke=0;
   const player={x:0,z:8,y:0};camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
-  const armMat=new T.MeshBasicMaterial({color:0x6b4632}),handMat=new T.MeshBasicMaterial({color:0xd6a17d});
-  function arm(side){const g=new T.Group();g.position.set(side*.4,-.06,-.45);g.renderOrder=999;
-   const upper=mesh(new T.CapsuleGeometry(.2,.52,8,14),armMat,side*.06,-.16,-.12,g);upper.rotation.z=-side*.35;
-   mesh(new T.SphereGeometry(.21,20,16),armMat,side*.12,-.4,-.26,g);
-   const lower=mesh(new T.CapsuleGeometry(.18,.62,8,14),armMat,side*.15,-.48,-.4,g);lower.rotation.z=-side*.25;
-   const palm=mesh(new T.SphereGeometry(.24,20,16),handMat,side*.2,-.72,-.57,g);palm.scale.set(1.2,.85,1.2);
-   for(let f=0;f<4;f++){const finger=mesh(new T.CapsuleGeometry(.055,.25,6,10),handMat,side*.2+(f-1.5)*.12,-.8,-.72,g);finger.rotation.x=-.5}
-   mesh(new T.CapsuleGeometry(.05,.18,6,10),handMat,side*.08,-.72,-.53,g).rotation.z=side*.7;
+  const armMat=new T.MeshStandardMaterial({color:0x76503a,roughness:.9}),handMat=new T.MeshStandardMaterial({color:0xd6a17d,roughness:.8});
+  function arm(side){const g=new T.Group();g.position.set(side*.48,-.12,-.62);g.renderOrder=999;
+   const upper=mesh(new T.CapsuleGeometry(.19,.48,8,14),armMat,side*.06,-.12,-.08,g);upper.rotation.z=-side*.3;
+   mesh(new T.SphereGeometry(.2,18,14),armMat,side*.12,-.34,-.2,g);
+   const fore=mesh(new T.CapsuleGeometry(.16,.58,8,14),armMat,side*.15,-.43,-.38,g);fore.rotation.z=-side*.2;
+   const palm=mesh(new T.BoxGeometry(.34,.18,.3),handMat,side*.2,-.68,-.56,g);palm.rotation.z=side*.12;
+   for(let f=0;f<4;f++){const finger=mesh(new T.CapsuleGeometry(.045,.22,6,10),handMat,side*.2+(f-1.5)*.105,-.77,-.72,g);finger.rotation.x=-.45}
+   mesh(new T.CapsuleGeometry(.05,.18,6,10),handMat,side*.08,-.69,-.52,g).rotation.z=side*.65;
    camera.add(g);return g}
   const larm=arm(-1),rarm=arm(1);
   const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable);
   document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!typing(e))keys[k]=true;if(k==='e'&&!typing(e)){const s=stations.find(s=>Math.hypot(player.x-s.x,player.z-s.z)<4.5);if(s)worldPanel(s.id)}if(k==='escape'&&document.pointerLockElement)document.exitPointerLock()});
   document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};left=right=false});
   const el=renderer.domElement;el.oncontextmenu=e=>e.preventDefault();function lock(){if(el.requestPointerLock)el.requestPointerLock()}
-  el.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth,#cubicleAdmin'))return;lock();if(e.button===0){left=true;strokeL=0}else if(e.button===2){right=true;strokeR=0}});
+  el.addEventListener('mousedown',e=>{if(e.target.closest('#worldNav,#worldHud button,#gameOverlay,#pageAuth'))return;lock();if(e.button===0){left=true;leftStroke=0}else if(e.button===2){right=true;rightStroke=0}});
   document.addEventListener('mouseup',e=>{if(e.button===0)left=false;if(e.button===2)right=false});
-  document.addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;if(!left&&!right){yaw-=e.movementX*.0025;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0025));return}
-   if(left){aimLX=Math.max(-1,Math.min(1,aimLX+e.movementX*.003));aimLY=Math.max(-.8,Math.min(.8,aimLY-e.movementY*.003));strokeL+=e.movementY}
-   if(right){aimRX=Math.max(-1,Math.min(1,aimRX+e.movementX*.003));aimRY=Math.max(-.8,Math.min(.8,aimRY-e.movementY*.003));strokeR+=e.movementY}
-   const down=(left?e.movementY:0)+(right?e.movementY:0),side=(left?e.movementX:0)+(right?e.movementX:0);
-   // Arm strokes create momentum; there is no WASD/car-style drive.
-   vx+=-Math.sin(yaw)*down*.025+Math.cos(yaw)*side*.016;vz+=-Math.cos(yaw)*down*.025-Math.sin(yaw)*side*.016;
+  document.addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;const mx=e.movementX,my=e.movementY;
+   if(!left&&!right){yaw-=mx*.0025;pitch=Math.max(-1.35,Math.min(1.35,pitch-my*.0025));return}
+   // Holding a mouse button steers that arm; the hand's actual swing gives the player momentum.
+   if(left){leftX=Math.max(-1.1,Math.min(1.1,leftX+mx*.004));leftY=Math.max(-1.1,Math.min(1.1,leftY-my*.004));leftStroke+=Math.max(0,my)+Math.abs(mx)*.25}
+   if(right){rightX=Math.max(-1.1,Math.min(1.1,rightX+mx*.004));rightY=Math.max(-1.1,Math.min(1.1,rightY-my*.004));rightStroke+=Math.max(0,my)+Math.abs(mx)*.25}
+   const push=(left?my:0)+(right?my:0),side=(left?mx:0)+(right?mx:0);
+   vx+=-Math.sin(yaw)*push*.035+Math.cos(yaw)*side*.012;
+   vz+=-Math.cos(yaw)*push*.035-Math.sin(yaw)*side*.012;
+   const up=(left?Math.max(0,-my):0)+(right?Math.max(0,-my):0);
+   if(ground&&up>10){vy=Math.min(10,4.5+up*.035);ground=false}
   });
   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-  if(status)status.textContent='Cubicle World · Click to look · Hold left/right mouse and swing arms to push · Space jump · E use nearby game stations · Esc unlock';
+  if(status)status.textContent='Cubicle World · Arms always visible · Left/right mouse aim each arm · Swing arms to move/jump · Mouse look when released · E interact · Esc unlock';
   let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.035);last=now;
-   vy-=18*dt;player.y+=vy*dt;if(player.y<=0){player.y=0;vy=0;ground=true}else ground=false;
-   const stroke=(left?Math.max(0,strokeL-lastL):0)+(right?Math.max(0,strokeR-lastR):0);lastL=strokeL;lastR=strokeR;
-   if(ground&&stroke>18){vy=Math.min(8.5,4.2+stroke*.016);ground=false}
-   if(keys[' ']&&ground){vy=8.4;ground=false;keys[' ']=false}
-   // Arms move visibly through reaching and swing cycles; forward motion comes from arm pushes.
-   const bob=Math.sin(now*.006)*.025;
-   larm.position.set(-.4+aimLX*.18,-.06+aimLY*.2+Math.sin(strokeL*.035)*.12,-.45);
-   rarm.position.set(.4+aimRX*.18,-.06+aimRY*.2+Math.sin(strokeR*.035)*.12,-.45);
-   larm.rotation.set(-.15+aimLY,-aimLX,-.25+(left?Math.sin(strokeL*.04)*.65:0));rarm.rotation.set(-.15+aimRY,aimRX,.25+(right?Math.sin(strokeR*.04)*.65:0));
-   player.x=Math.max(-62,Math.min(62,player.x+vx*dt));player.z=Math.max(-62,Math.min(62,player.z+vz*dt));const damp=Math.exp(-1.5*dt);vx*=damp;vz*=damp;
+   vy-=19*dt;player.y+=vy*dt;if(player.y<=0){player.y=0;vy=0;ground=true}else ground=false;
+   const bob=Math.sin(now*.006)*.018;
+   larm.position.set(-.48+leftX*.28,-.12+leftY*.28+Math.sin(leftStroke*.045)*.16,-.62);
+   rarm.position.set(.48+rightX*.28,-.12+rightY*.28+Math.sin(rightStroke*.045)*.16,-.62);
+   larm.rotation.set(-.2+leftY,-leftX,-.3+(left?Math.sin(leftStroke*.045)*.9:0));
+   rarm.rotation.set(-.2+rightY,rightX,.3+(right?Math.sin(rightStroke*.045)*.9:0));
+   // Gorilla-Tag-style arm propulsion: mouse-driven arm strokes push body momentum; no car/WASD drive.
+   if(keys[' ']){if(ground){vy=8.8;ground=false}keys[' ']=false}
+   if(keys['w']||keys['a']||keys['s']||keys['d']){const f=keys['w']?1:keys['s']?-1:0,side=keys['d']?1:keys['a']?-1:0;vx+=(-Math.sin(yaw)*f+Math.cos(yaw)*side)*2.2*dt;vz+=(-Math.cos(yaw)*f-Math.sin(yaw)*side)*2.2*dt}
+   player.x=Math.max(-62,Math.min(62,player.x+vx*dt));player.z=Math.max(-62,Math.min(62,player.z+vz*dt));const damp=Math.exp(-.7*dt);vx*=damp;vz*=damp;
    camera.position.set(player.x,1.65+player.y+bob,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
   requestAnimationFrame(frame);
  }catch(e){fail('3D world failed: '+e.message)}
