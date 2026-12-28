@@ -10,7 +10,31 @@ Deno.serve(async req=>{
  const admin=createClient(url,service,{auth:{persistSession:false}});
  const {data:{user},error}=await userClient.auth.getUser();if(error||!user)return json({error:"Invalid session"},401);
  try{const b=await req.json();
-  if(b.action==="set-name"){const name=String(b.display_name||"").trim();if(name.length<2||name.length>20||/[<>]/.test(name))return json({error:"Display name must be 2–20 safe characters"},400);const {error:pe}=await admin.from("player_profiles").update({nickname:name}).eq("user_id",user.id);if(pe)throw pe;const {error:se}=await admin.from("bright_bee_stats").upsert({user_id:user.id,display_name:name},{onConflict:"user_id"});if(se)throw se;return json({saved:true,display_name:name});}\n  if(b.action==="submit-practice"){
+  if(b.action==="set-name"){const name=String(b.display_name||"").trim();if(name.length<2||name.length>20||/[<>]/.test(name))return json({error:"Display name must be 2–20 safe characters"},400);const {error:pe}=await admin.from("player_profiles").update({nickname:name}).eq("user_id",user.id);if(pe)throw pe;const {error:se}=await admin.from("bright_bee_stats").upsert({user_id:user.id,display_name:name},{onConflict:"user_id"});if(se)throw se;return json({saved:true,display_name:name});}\n  if(b.action==="queue-race"){
+   const {data:profile}=await admin.from("bright_bee_stats").select("display_name").eq("user_id",user.id).maybeSingle();
+   const displayName=String(profile?.display_name||user.email?.split("@")[0]||"Bee Player").slice(0,20);
+   const {data:waiting}=await admin.from("bright_bee_races").select("id,room_code").eq("status","waiting").gt("expires_at",new Date().toISOString()).neq("host_user_id",user.id).order("created_at",{ascending:true}).limit(1).maybeSingle();
+   let race=waiting;
+   if(!race){const room_code=crypto.randomUUID().slice(0,8).toUpperCase();const {data:created,error:createErr}=await admin.from("bright_bee_races").insert({room_code,host_user_id:user.id,status:"waiting"}).select("id,room_code").single();if(createErr)throw createErr;race=created;}
+   const {error:joinErr}=await admin.from("bright_bee_race_players").upsert({race_id:race.id,user_id:user.id,display_name:displayName,progress:0},{onConflict:"race_id,user_id"});if(joinErr)throw joinErr;
+   const {data:players,error:playersErr}=await admin.from("bright_bee_race_players").select("user_id,display_name,progress,finished_at").eq("race_id",race.id);if(playersErr)throw playersErr;
+   return json({race_id:race.id,room_code:race.room_code,players:players||[],status:"waiting"});
+  }
+  if(b.action==="race-progress"){
+   const raceId=String(b.race_id||"");const progress=Number(b.progress);if(!raceId||!Number.isFinite(progress)||progress<0||progress>10000)return json({error:"Invalid progress"},400);
+   const {data:race,error:raceErr}=await admin.from("bright_bee_races").select("id,status,host_user_id").eq("id",raceId).maybeSingle();if(raceErr||!race)return json({error:"Race not found"},404);
+   if(race.status!=="running")return json({error:"Race is not running"},409);
+   const {error:updateErr}=await admin.from("bright_bee_race_players").update({progress,finished_at:progress>=10000?new Date().toISOString():null}).eq("race_id",raceId).eq("user_id",user.id);if(updateErr)throw updateErr;
+   const {data:players}=await admin.from("bright_bee_race_players").select("user_id,display_name,progress,finished_at").eq("race_id",raceId);
+   return json({players:players||[]});
+  }
+  if(b.action==="start-race"){
+   const raceId=String(b.race_id||"");const {data:race,error:raceErr}=await admin.from("bright_bee_races").select("id,status,host_user_id").eq("id",raceId).maybeSingle();if(raceErr||!race)return json({error:"Race not found"},404);
+   if(race.host_user_id!==user.id)return json({error:"Only race host can start"},403);
+   const {error:startErr}=await admin.from("bright_bee_races").update({status:"running",started_at:new Date().toISOString()}).eq("id",raceId);if(startErr)throw startErr;
+   return json({started:true});
+  }
+  if(b.action==="submit-practice"){
    if(!Array.isArray(b.answers)||b.answers.length>100)return json({error:"Invalid answer batch"},400);
    let good=0,easy=0,medium=0,hard=0;const {data:profile}=await admin.from('player_profiles').select('nickname').eq('user_id',user.id).maybeSingle();const displayName=String(profile?.nickname||user.email?.split('@')[0]||'Bee Player').slice(0,20);
    for(const a of b.answers){const level=a?.level,word=String(a?.word||"").toLowerCase(),typed=String(a?.typed||"").trim().toLowerCase();if(!["easy","medium","hard"].includes(level)||!(words[level as keyof typeof words] as string[]).includes(word))return json({error:"Unknown word/level"},400);if(typed===word){good++;if(level==="easy")easy++;if(level==="medium")medium++;if(level==="hard")hard++;}}
