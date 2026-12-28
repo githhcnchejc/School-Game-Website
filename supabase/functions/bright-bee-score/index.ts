@@ -10,7 +10,8 @@ Deno.serve(async req=>{
  const admin=createClient(url,service,{auth:{persistSession:false}});
  const {data:{user},error}=await userClient.auth.getUser();if(error||!user)return json({error:"Invalid session"},401);
  try{const b=await req.json();
-  if(b.action==="set-name"){const name=String(b.display_name||"").trim();if(name.length<2||name.length>20||/[<>]/.test(name))return json({error:"Display name must be 2–20 safe characters"},400);const {error:pe}=await admin.from("player_profiles").update({nickname:name}).eq("user_id",user.id);if(pe)throw pe;const {error:se}=await admin.from("bright_bee_stats").upsert({user_id:user.id,display_name:name},{onConflict:"user_id"});if(se)throw se;return json({saved:true,display_name:name});}\n  if(b.action==="queue-race"){
+  if(b.action==="set-name"){const name=String(b.display_name||"").trim();if(name.length<2||name.length>20||/[<>]/.test(name))return json({error:"Display name must be 2–20 safe characters"},400);const {error:pe}=await admin.from("player_profiles").update({nickname:name}).eq("user_id",user.id);if(pe)throw pe;const {error:se}=await admin.from("bright_bee_stats").upsert({user_id:user.id,display_name:name},{onConflict:"user_id"});if(se)throw se;return json({saved:true,display_name:name});}
+  if(b.action==="queue-race"){
    const {data:profile}=await admin.from("bright_bee_stats").select("display_name").eq("user_id",user.id).maybeSingle();
    const displayName=String(profile?.display_name||user.email?.split("@")[0]||"Bee Player").slice(0,20);
    const {data:waiting}=await admin.from("bright_bee_races").select("id,room_code").eq("status","waiting").gt("expires_at",new Date().toISOString()).neq("host_user_id",user.id).order("created_at",{ascending:true}).limit(1).maybeSingle();
