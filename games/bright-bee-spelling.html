@@ -258,7 +258,10 @@ function start(){
    group.rotation.z+=-side*.16+state.x*.15;
    // Arms stay hidden during normal forward view. Looking down reveals them
    // reaching toward the floor, like first-person arm locomotion.
-   group.visible=pitch>.32;
+   // Keep both arms rendered so the visibility threshold cannot make them
+   // disappear due to pitch sign/order quirks. Their pose is low and forward;
+   // the camera angle naturally reveals them when looking down.
+   group.visible=true;
    group.updateMatrixWorld(true);
    const hand=group.localToWorld(new T.Vector3(side*.035,-.53,-.30));
    const floorContact=hand.y<=.13&&Math.abs(hand.x)<69&&Math.abs(hand.z)<69;
