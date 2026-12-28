@@ -188,3 +188,46 @@ document.querySelectorAll('#worldNav button').forEach(b=>b.addEventListener('cli
 const overlay=document.getElementById('gameOverlay');if(overlay)overlay.classList.add('hide');
 })();
 </script></body></html>
+<style id="true-fullscreen-3d-fix">
+html,body{width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body{position:fixed!important;inset:0!important}
+#gameApp{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#beeWorld{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+#beeWorld canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important}
+#worldHud{position:absolute!important;z-index:5!important;left:16px!important;top:16px!important;max-width:min(360px,calc(100vw - 32px))!important}
+#worldNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#gameOverlay{position:absolute!important;z-index:15!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(760px,calc(100vw - 28px))!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important;background:#142016f5!important;border:2px solid #c29b59!important;border-radius:16px!important;padding:16px!important;margin:0!important;box-shadow:0 12px 50px #000b!important}
+#gameOverlay.hide{display:none!important}
+#overlayContent{display:block!important;max-width:100%!important}
+#overlayContent .tabs{display:none!important}
+#overlayContent .layout{display:contents!important}
+#overlayContent .panel,#overlayContent>#practice,#overlayContent>#typer,#overlayContent>#global,#overlayContent>#shop,#overlayContent>#inventory,#overlayContent>#storage,#overlayContent>#adminPanel,#overlayContent>#account{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+#overlayContent .panel{padding:14px!important}
+#overlayClose{position:sticky!important;top:0!important;float:right!important;z-index:20!important}
+#pageAuth{position:absolute;z-index:12;right:16px;top:16px;display:flex;gap:8px}
+#pageAuth button{padding:10px 15px}
+header,.hero,.layout,#account{display:none!important}
+@media(max-width:620px){#worldHud{left:8px!important;top:8px!important;max-width:calc(100vw - 16px)!important}#pageAuth{right:8px;top:auto;bottom:54px}#gameOverlay{padding:10px!important}}
+</style>
+<script id="true-fullscreen-3d-auth-fix">
+(function(){
+ const world=document.getElementById('beeWorld'),overlay=document.getElementById('gameOverlay'),out=document.getElementById('overlayContent'),layout=document.querySelector('.layout'),account=document.getElementById('account');
+ if(!world||!overlay||!out)return;
+ // Keep all game screens in the game-world overlay, never in a page section below it.
+ world.appendChild(overlay);
+ if(layout&&!out.contains(layout))out.appendChild(layout);
+ if(account&&!out.contains(account))out.appendChild(account);
+ if(layout)layout.style.display='none';
+ overlay.classList.add('hide');
+ let auth=document.getElementById('pageAuth');
+ if(!auth){auth=document.createElement('div');auth.id='pageAuth';auth.innerHTML='<button type="button" onclick="worldPanel(\\'account\\')">Sign Up</button><button type="button" class="secondary" onclick="worldPanel(\\'account\\')">Sign In</button>';world.appendChild(auth);}
+ const previous=window.worldPanel;
+ window.worldPanel=function(id){
+   if(previous)previous(id);
+   overlay.classList.remove('hide');
+   if(id==='account'){account?.classList.remove('hide');}
+ };
+ const close=document.getElementById('overlayClose');
+ if(close)close.onclick=function(){overlay.classList.add('hide');};
+})();
+</script>
