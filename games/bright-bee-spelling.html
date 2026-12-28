@@ -146,25 +146,17 @@ function start(){
   const armMat=new T.MeshStandardMaterial({color:0x805236,roughness:.92});
   const handMat=new T.MeshStandardMaterial({color:0xd5a080,roughness:.82});
   function arm(side){
-   // Compact, curved monkey arms sit near the lower screen corners instead of
-   // filling the view. Separate upper arm, elbow and forearm create a bend.
-   const g=new T.Group();
-   // Render the arms in the 3D scene, not as a HUD overlay on the camera.
-   // Their pose is updated from the avatar's body position and view direction.
-   scene.add(g);
-   const shoulder=new T.Group();shoulder.position.set(0,-.02,0);g.add(shoulder);
-   const upper=mesh(new T.CapsuleGeometry(.105,.36,6,10),armMat,side*.035,-.22,-.015,shoulder);
-   upper.rotation.z=-side*.22;upper.rotation.x=-.10;
-   const elbow=mesh(new T.SphereGeometry(.112,14,12),armMat,side*.07,-.43,-.07,shoulder);
-   const foreGroup=new T.Group();foreGroup.position.set(side*.07,-.43,-.07);foreGroup.rotation.z=side*.28;foreGroup.rotation.x=-.12;shoulder.add(foreGroup);
-   mesh(new T.CapsuleGeometry(.095,.37,6,10),armMat,side*.035,-.20,-.12,foreGroup);
-   const wrist=mesh(new T.SphereGeometry(.09,14,12),armMat,side*.035,-.39,-.19,foreGroup);
-   const palm=mesh(new T.BoxGeometry(.20,.105,.19),handMat,side*.035,-.45,-.23,foreGroup);palm.rotation.z=side*.12;
-   for(let f=0;f<4;f++){
-    const finger=mesh(new T.CapsuleGeometry(.027,.13,5,8),handMat,side*.035+(f-1.5)*.052,-.53,-.30,foreGroup);
-    finger.rotation.x=-.28;finger.rotation.z=(f-1.5)*.10;
-   }
-   const thumb=mesh(new T.CapsuleGeometry(.032,.12,5,8),handMat,side*.13,-.47,-.22,foreGroup);thumb.rotation.z=side*.72;
+   // Arms are actual world-space limbs extending from the avatar toward the floor.
+   const g=new T.Group();scene.add(g);
+   const upper=mesh(new T.CapsuleGeometry(.13,.58,6,12),armMat,side*.03,-.34,-.02,g);
+   upper.rotation.z=-side*.18;upper.rotation.x=-.12;
+   mesh(new T.SphereGeometry(.14,14,12),armMat,side*.08,-.66,-.10,g);
+   const fore=new T.Group();fore.position.set(side*.08,-.66,-.10);fore.rotation.z=side*.2;fore.rotation.x=-.18;g.add(fore);
+   mesh(new T.CapsuleGeometry(.115,.56,6,12),armMat,side*.025,-.30,-.16,fore);
+   mesh(new T.SphereGeometry(.105,14,12),armMat,side*.025,-.57,-.25,fore);
+   mesh(new T.BoxGeometry(.24,.12,.22),handMat,side*.025,-.64,-.30,fore);
+   for(let f=0;f<4;f++){const finger=mesh(new T.CapsuleGeometry(.03,.17,5,8),handMat,side*.025+(f-1.5)*.06,-.74,-.36,fore);finger.rotation.x=-.25;finger.rotation.z=(f-1.5)*.09}
+   const thumb=mesh(new T.CapsuleGeometry(.035,.14,5,8),handMat,side*.14,-.67,-.29,fore);thumb.rotation.z=side*.7;
    g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=0;o.material.depthTest=true}});
    return g;
   }
@@ -246,24 +238,15 @@ function start(){
    state.x+=(state.tx-state.x)*follow;
    state.y+=(state.ty-state.y)*follow;
    state.z+=(state.tz-state.z)*follow;
-   // Shoulder starts beside the avatar and hands reach forward/down in world space.
-   // Transform the body-relative arm offset by the camera's yaw/pitch, then place
-   // the arm in scene coordinates so it can meet real floor/wall geometry.
-   const bodyOffset=new T.Vector3(side*.43+state.x,-.18+state.y,-.48+state.z);
-   bodyOffset.applyQuaternion(camera.quaternion);
-   group.position.copy(camera.position).add(bodyOffset);
-   group.rotation.copy(camera.rotation);
-   group.rotation.x+=-.08+state.y*.10;
-   group.rotation.y+=state.x*.10;
-   group.rotation.z+=-side*.16+state.x*.15;
-   // Arms stay hidden during normal forward view. Looking down reveals them
-   // reaching toward the floor, like first-person arm locomotion.
-   // Keep both arms rendered so the visibility threshold cannot make them
-   // disappear due to pitch sign/order quirks. Their pose is low and forward;
-   // the camera angle naturally reveals them when looking down.
-   group.visible=true;
+   // Shoulder anchor follows the avatar. Arms rotate down into the view when
+   // looking at the floor, instead of floating as camera overlay objects.
+   const shoulderOffset=new T.Vector3(side*.28,-.12,-.08);
+   shoulderOffset.applyAxisAngle(new T.Vector3(0,1,0),yaw);
+   group.position.set(player.x+shoulderOffset.x,1.48+player.y+shoulderOffset.y,player.z+shoulderOffset.z);
+   group.rotation.set(-pitch-.42+state.y*.12,yaw+state.x*.18,-side*.22+state.x*.12,'YXZ');
+   group.position.add(new T.Vector3(state.x*.35,0,state.z*.55).applyAxisAngle(new T.Vector3(0,1,0),yaw));
    group.updateMatrixWorld(true);
-   const hand=group.localToWorld(new T.Vector3(side*.035,-.53,-.30));
+   const hand=group.localToWorld(new T.Vector3(side*.025,-.74,-.36));
    const floorContact=hand.y<=.13&&Math.abs(hand.x)<69&&Math.abs(hand.z)<69;
    let wallContact=false;
    if(!floorContact){
