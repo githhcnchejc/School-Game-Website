@@ -75,6 +75,29 @@ Deno.serve(async req=>{
    const {error:insert}=await admin.from("bright_bee_race_results").insert({user_id:user.id,wpm,accuracy,words_typed:typed,race_code:String(b.race_code||"solo").slice(0,40)});if(insert)throw insert;
    return json({saved:true});
   }
+  if(b.action==="admin-check"){
+   const {data:isAdmin,error:adminErr}=await userClient.rpc("check_site_admin_access");
+   if(adminErr)return json({error:"Admin check failed"},403);
+   return json({is_admin:isAdmin===true});
+  }
+  if(b.action==="save-config"){
+   const {data:isAdmin,error:adminErr}=await userClient.rpc("check_site_admin_access");
+   if(adminErr||isAdmin!==true)return json({error:"Admin access required"},403);
+   const cfg=b.config;
+   if(!cfg||typeof cfg!=="object"||Array.isArray(cfg))return json({error:"Invalid config"},400);
+   const safeWords=(level:string)=>Array.isArray(cfg.words?.[level])?cfg.words[level].map((w:any)=>String(w).trim().toLowerCase()).filter((w:string)=>w.length>0&&w.length<=80).slice(0,300):[];
+   const words={easy:safeWords("easy"),medium:safeWords("medium"),hard:safeWords("hard")};
+   if(!words.easy.length||!words.medium.length||!words.hard.length)return json({error:"Each spelling level needs at least one word"},400);
+   const coins=Math.floor(Number(cfg.coins_per_correct)),wpm=Math.floor(Number(cfg.bot_wpm));
+   if(!Number.isFinite(coins)||coins<0||coins>1000||!Number.isFinite(wpm)||wpm<10||wpm>250)return json({error:"Coins must be 0–1000 and bot WPM 10–250"},400);
+   if(!Array.isArray(cfg.shop_items)||cfg.shop_items.length>100)return json({error:"Shop items must be a JSON array of up to 100 items"},400);
+   const shop_items=cfg.shop_items.map((x:any)=>({id:String(x?.id||"").slice(0,80),name:String(x?.name||"").slice(0,100),description:String(x?.description||"").slice(0,240),price:Math.max(0,Math.floor(Number(x?.price)||0))})).filter((x:any)=>x.id&&x.name);
+   const announcement=String(cfg.announcement||"").slice(0,1200);
+   const clean={words,coins_per_correct:coins,bot_wpm:wpm,shop_items,announcement};
+   const {error:saveErr}=await admin.from("bright_bee_config").upsert({id:1,config:clean,updated_at:new Date().toISOString()},{onConflict:"id"});
+   if(saveErr)throw saveErr;
+   return json({saved:true,config:clean});
+  }
   if(b.action==="admin-list"){
    const {data:isAdmin,error:adminErr}=await userClient.rpc("check_site_admin_access");if(adminErr||isAdmin!==true)return json({error:"Admin access required"},403);
    const {data,error:readErr}=await admin.from("bright_bee_stats").select("user_id,words_correct,easy_correct,medium_correct,hard_correct,race_wins,coins,updated_at").order("words_correct",{ascending:false}).limit(500);if(readErr)throw readErr;
