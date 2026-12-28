@@ -34,7 +34,7 @@ Deno.serve(async req=>{
    const {error:startErr}=await admin.from("bright_bee_races").update({status:"running",started_at:new Date().toISOString()}).eq("id",raceId);if(startErr)throw startErr;
    return json({started:true});
   }
-  if(b.action==="buy-item"||b.action==="move"){
+  if(["buy-item","equip","unequip","stow","unstow"].includes(b.action)){
    const itemId=String(b.item_id||"").slice(0,80);
    if(!itemId)return json({error:"Missing item"},400);
    const {data:row,error:readErr}=await admin.from("bright_bee_stats").select("coins,inventory,storage,equipped").eq("user_id",user.id).maybeSingle();
@@ -49,7 +49,7 @@ Deno.serve(async req=>{
     const price=Math.max(0,Math.floor(Number(item.price)||0));if(coins<price)return json({error:"Not enough coins"},400);
     coins-=price;inv.push(itemId);
    }else{
-    const move=String(b.move||"");
+    const move=String(b.move||b.action||"");
     if(move==="equip"){if(!inv.includes(itemId))return json({error:"Item isn't in inventory"},400);inv.splice(inv.indexOf(itemId),1);eq.push(itemId)}
     else if(move==="unequip"){if(!eq.includes(itemId))return json({error:"Item isn't equipped"},400);eq.splice(eq.indexOf(itemId),1);inv.push(itemId)}
     else if(move==="stow"){if(!inv.includes(itemId))return json({error:"Item isn't in inventory"},400);if(store.length>=20)return json({error:"Storage is full (20 slots max)"},400);inv.splice(inv.indexOf(itemId),1);store.push(itemId)}
