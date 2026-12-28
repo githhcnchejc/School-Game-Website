@@ -12,11 +12,11 @@ Deno.serve(async req=>{
  try{const b=await req.json();
   if(b.action==="submit-practice"){
    if(!Array.isArray(b.answers)||b.answers.length>100)return json({error:"Invalid answer batch"},400);
-   let good=0,easy=0,medium=0,hard=0;
+   let good=0,easy=0,medium=0,hard=0;const {data:profile}=await admin.from('player_profiles').select('nickname').eq('user_id',user.id).maybeSingle();const displayName=String(profile?.nickname||user.email?.split('@')[0]||'Bee Player').slice(0,20);
    for(const a of b.answers){const level=a?.level,word=String(a?.word||"").toLowerCase(),typed=String(a?.typed||"").trim().toLowerCase();if(!["easy","medium","hard"].includes(level)||!(words[level as keyof typeof words] as string[]).includes(word))return json({error:"Unknown word/level"},400);if(typed===word){good++;if(level==="easy")easy++;if(level==="medium")medium++;if(level==="hard")hard++;}}
-   const coins=good*5;const {error:up}=await admin.from("bright_bee_stats").upsert({user_id:user.id,words_correct:0,easy_correct:0,medium_correct:0,hard_correct:0,race_wins:0,coins:0},{onConflict:"user_id",ignoreDuplicates:true});if(up)throw up;
+   const coins=good*5;const {error:up}=await admin.from("bright_bee_stats").upsert({user_id:user.id,display_name,words_correct:0,easy_correct:0,medium_correct:0,hard_correct:0,race_wins:0,coins:0},{onConflict:"user_id",ignoreDuplicates:true});if(up)throw up;
    const {data:old}=await admin.from("bright_bee_stats").select("words_correct,easy_correct,medium_correct,hard_correct,coins").eq("user_id",user.id).single();
-   const {error:save}=await admin.from("bright_bee_stats").update({words_correct:(old?.words_correct||0)+good,easy_correct:(old?.easy_correct||0)+easy,medium_correct:(old?.medium_correct||0)+medium,hard_correct:(old?.hard_correct||0)+hard,coins:(old?.coins||0)+coins,updated_at:new Date().toISOString()}).eq("user_id",user.id);if(save)throw save;
+   const {error:save}=await admin.from("bright_bee_stats").update({display_name,words_correct:(old?.words_correct||0)+good,easy_correct:(old?.easy_correct||0)+easy,medium_correct:(old?.medium_correct||0)+medium,hard_correct:(old?.hard_correct||0)+hard,coins:(old?.coins||0)+coins,updated_at:new Date().toISOString()}).eq("user_id",user.id);if(save)throw save;
    return json({accepted:good,coins});
   }
   if(b.action==="submit-race"){
