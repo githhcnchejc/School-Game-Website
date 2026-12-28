@@ -109,45 +109,37 @@ let avatarScenes=[];let characterStyle={body:'#f0c14b',accessory:'none'};functio
 function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const target=document.getElementById(ids[id]);const out=document.getElementById('overlayContent');const overlay=document.getElementById('gameOverlay');if(!target||!out||!overlay){alert('Feature panel is unavailable');return}overlay.classList.remove('hide');out.replaceChildren();out.appendChild(target);target.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig();if(['typer','shop','inventory'].includes(id))setTimeout(refreshAvatars,100)}
 </script><script>function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const t=document.getElementById(ids[id]),o=document.getElementById('overlayContent');if(!t||!o)return;document.getElementById('gameOverlay').classList.remove('hide');o.replaceChildren();o.appendChild(t);t.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig()}function closeWorldPanel(){const o=document.getElementById('overlayContent'),t=o.firstElementChild;if(t){t.classList.add('hide');document.querySelector('.layout').appendChild(t)}document.getElementById('gameOverlay').classList.add('hide')}</script><script>
 (function(){
- const status=document.getElementById('worldStatus'),root=document.getElementById('beeWorld');
- if(!root)return;
- function fail(msg){if(status)status.textContent=msg;root.style.background='linear-gradient(#9bc7e4,#6b9655)';}
- function start(){
-  try{
-   if(!window.THREE){fail('3D library did not load. Refresh or allow CDN access.');return;}
-   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,30,100);
-   const camera=new THREE.PerspectiveCamera(70,1,.1,150);camera.position.set(0,2,8);
-   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.insertBefore(renderer.domElement,root.firstChild);
-   scene.add(new THREE.HemisphereLight(0xdaf2ff,0x456238,2));const sun=new THREE.DirectionalLight(0xfff1ce,2.4);sun.position.set(12,20,8);sun.castShadow=true;scene.add(sun);
-   const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-   const grass=mat(0x538443),path=mat(0xc9b17a),wood=mat(0x70472b),leaf=mat(0x2f7138),flower=mat(0xf5d76c),fur=mat(0x87532e),face=mat(0xd9a078),dark=mat(0x21170f),gold=mat(0xffd34e,.4);
-   function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-   function sphere(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;scene.add(o);return o}
-   box(0,-.25,0,100,.5,100,grass);box(0,-.02,2,5,.08,35,path);
-   for(let i=0;i<16;i++){let x=(i%4)*12-18,z=Math.floor(i/4)*-13-7;box(x,0,z,2.5,.25,2.5,wood);sphere(x,2,z,1.7,2,1.7,leaf);box(x,1,z,.35,2,.35,wood);for(let j=0;j<5;j++)sphere(x+(Math.random()-.5)*2.5,.5+Math.random()*1.5,z+(Math.random()-.5)*2.5,.12,.12,.12,flower)}
-   // spelling desk station
-   box(-2,.65,-5,3,.25,1.4,wood);for(let x of [-3.1,-.9])box(x,.3,-5,.15,.6,.15,wood);
-   box(2,.9,-5,1.3,.2,1.2,gold);box(2,.55,-5,1.1,.5,1,wood);
-   // friendly monkey character, not a gorilla
-   const monkey=new THREE.Group();scene.add(monkey);monkey.position.set(0,0,5);
-   const body=sphere(0,.85,0,.48,.65,.38,fur);body.parent.remove(body);monkey.add(body);
-   const head=sphere(0,1.65,0,.43,.43,.4,fur);head.parent.remove(head);monkey.add(head);
-   for(let x of [-.34,.34]){let e=sphere(x,1.67,0,.16,.17,.13,face);e.parent.remove(e);monkey.add(e)}
-   let muzzle=sphere(0,1.48,.3,.23,.15,.16,face);muzzle.parent.remove(muzzle);monkey.add(muzzle);
-   let nose=sphere(0,1.55,.43,.07,.05,.05,dark);nose.parent.remove(nose);monkey.add(nose);
-   for(let x of [-.15,.15]){let eye=sphere(x,1.72,.35,.06,.07,.04,mat(0xffffff));eye.parent.remove(eye);monkey.add(eye);let p=sphere(x,1.72,.39,.03,.04,.025,dark);p.parent.remove(p);monkey.add(p)}
-   for(let x of [-.32,.32]){let arm=box(x,.8,0,.14,.65,.14,fur);arm.parent.remove(arm);monkey.add(arm);let leg=box(x/1.7,.25,0,.18,.45,.2,fur);leg.parent.remove(leg);monkey.add(leg)}
-   const stations=[{x:-2,z:-5,label:'Typing desk'},{x:5,z:-4,label:'Shop'},{x:-6,z:-4,label:'Leaderboard'}];
-   for(const s of stations){box(s.x,.25,s.z,1.5,.5,1,wood);const sign=box(s.x,1.3,s.z,1.2,.8,.12,gold);sign.rotation.y=.2}
-   let yaw=0,keys={},locked=false;const move={};document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock();if(e.key.toLowerCase()==='e'){let near=stations.find(s=>Math.hypot(monkey.position.x-s.x,monkey.position.z-s.z)<3);if(near)worldPanel(near.label==='Shop'?'shop':near.label==='Leaderboard'?'global':'practice')}});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-   root.addEventListener('click',()=>{if(!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)yaw-=e.movementX*.0025});
-   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
-   if(status)status.textContent='3D garden ready · WASD move · click world for mouse look · E at stations';
-   let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.05);last=now;let speed=5,dx=0,dz=0;if(keys.w)dz-=1;if(keys.s)dz+=1;if(keys.a)dx-=1;if(keys.d)dx+=1;let l=Math.hypot(dx,dz)||1;monkey.position.x+=(dx/l*Math.cos(yaw)-dz/l*Math.sin(yaw))*speed*dt;monkey.position.z+=(dz/l*Math.cos(yaw)+dx/l*Math.sin(yaw))*speed*dt;monkey.position.x=Math.max(-35,Math.min(35,monkey.position.x));monkey.position.z=Math.max(-35,Math.min(35,monkey.position.z));monkey.rotation.y=yaw;camera.position.set(monkey.position.x+Math.sin(yaw)*.25,2.7,monkey.position.z+Math.cos(yaw)*4.2);camera.lookAt(monkey.position.x,1.2,monkey.position.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
-  }catch(e){console.error('Bright Bee 3D init error',e);fail('3D world failed to start: '+e.message)}
- }
- if(window.THREE)start();else{const lib=document.querySelector('script[src*="three.min.js"]');if(lib){lib.addEventListener('load',start,{once:true});lib.addEventListener('error',()=>fail('Three.js CDN blocked. Check connection/ad blocker and refresh.'),{once:true});setTimeout(()=>{if(!window.THREE)fail('3D engine still loading. Check your connection and refresh.')},10000)}else fail('3D engine script missing.')}
-})();
+const status=document.getElementById('worldStatus'),root=document.getElementById('beeWorld');if(!root)return;
+function fail(m){if(status)status.textContent=m}
+function start(){try{if(!window.THREE){fail('3D engine unavailable');return}
+const scene=new THREE.Scene();scene.background=new THREE.Color('#9bc9f2');scene.fog=new THREE.Fog('#9bc9f2',45,150);
+const camera=new THREE.PerspectiveCamera(72,1,.1,250),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.insertBefore(renderer.domElement,root.firstChild);
+scene.add(new THREE.HemisphereLight(0xdff4ff,0x48633a,2.1));const sun=new THREE.DirectionalLight(0xfff2d6,3.1);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const grass=mat('#538b46'),darkgrass=mat('#3f7339'),path=mat('#d7bd88'),wood=mat('#795033'),woodlight=mat('#a87845'),leaf=mat('#367b3d'),leaf2=mat('#4b9149'),gold=mat('#f6c85c'),white=mat('#fff0c9'),brick=mat('#bd8a62'),fur=mat('#89572f'),face=mat('#d7a17c'),black=mat('#24170f');
+function mesh(g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function box(x,y,z,a,b,d,m){return mesh(new THREE.BoxGeometry(a,b,d),m,x,y,z)}
+function sphere(x,y,z,a,b,d,m){let o=mesh(new THREE.SphereGeometry(1,24,18),m,x,y,z);o.scale.set(a,b,d);return o}
+box(0,-.3,0,160,.6,160,grass);box(0,-.02,3,7,.1,80,path);box(-1,-.01,-10,40,.1,6,path);
+for(let i=0;i<35;i++){let x=(Math.random()*2-1)*65,z=(Math.random()*2-1)*65;if(Math.abs(x)<10&&z>-25&&z<15)continue;box(x,0,z,2.3,.12,2.3,darkgrass);box(x,1.3,z,.5,2.6,.5,wood);sphere(x,3,z,2.1,2.5,2.1,leaf);sphere(x+1,2.5,z+.5,1.3,1.5,1.3,leaf2)}
+// charming garden pavilion and table stations
+box(0,2,-24,20,4,12,brick);box(0,4.4,-24,22,.8,14,wood);for(let x of [-8,-4,0,4,8])box(x,2,-18,.4,4,.4,woodlight);
+for(let x of [-7,0,7]){box(x,1,-7,4,.22,2.5,woodlight);for(let a of [x-1.6,x+1.6])for(let z of [-8,-6])box(a,.45,z,.15,.9,.15,wood);box(x,.2,-10,1.8,.4,1.2,wood)}
+// garden fountain, flowers and stepping stones
+mesh(new THREE.CylinderGeometry(3,3,.6,32),mat('#b6b7a2'),12,.3,-12);mesh(new THREE.CylinderGeometry(1.8,1.8,1.8,24),mat('#8cc8e9'),12,1,-12);mesh(new THREE.CylinderGeometry(.3,.3,3,16),white,12,2.5,-12);sphere(12,4,-12,.6,.6,.6,mat('#dff8ff'));
+for(let i=0;i<65;i++){let x=(Math.random()*2-1)*55,z=(Math.random()*2-1)*55;let p=mesh(new THREE.SphereGeometry(.16,8,6),[gold,mat('#ff9ba8'),white][i%3],x,.25,z);p.scale.set(1,.35,1)}
+// third-person monkey with visible limbs and tail
+const monkey=new THREE.Group();scene.add(monkey);monkey.position.set(0,0,8);const part=(g,m,x,y,z)=>{let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;monkey.add(o);return o};
+part(new THREE.SphereGeometry(1,28,20),fur,0,.85,0).scale.set(.48,.65,.4);part(new THREE.SphereGeometry(1,28,20),fur,0,1.62,0).scale.set(.42,.42,.4);
+for(let x of [-.32,.32]){part(new THREE.SphereGeometry(.16,18,12),face,x,1.63,.02);part(new THREE.SphereGeometry(.07,16,12),white,x*.48,1.72,.34);part(new THREE.SphereGeometry(.035,12,8),black,x*.48,1.72,.38)}
+part(new THREE.SphereGeometry(1,18,12),face,0,1.46,.3).scale.set(.22,.14,.16);part(new THREE.SphereGeometry(.06,12,8),black,0,1.52,.43);
+for(let x of [-.3,.3]){part(new THREE.CapsuleGeometry(.09,.48,5,12),fur,x,.72,.02).rotation.z=x*.65;part(new THREE.CapsuleGeometry(.12,.34,5,12),fur,x*.55,.25,0)}
+part(new THREE.TorusGeometry(.42,.06,10,32,Math.PI*1.65),fur,.1,.5,-.45).rotation.x=1.4;
+const stations=[{x:0,z:-7,label:'Typing table',id:'practice'},{x:9,z:-7,label:'Honey shop',id:'shop'},{x:-9,z:-7,label:'Leaderboard',id:'global'},{x:0,z:-18,label:'Race table',id:'typer'},{x:17,z:0,label:'Inventory & storage',id:'inventory'},{x:-17,z:0,label:'Admin office',id:'admin'}];
+stations.forEach(s=>{box(s.x,.65,s.z,3.2,.25,1.8,woodlight);for(let x of [s.x-1.4,s.x+1.4])box(x,.3,s.z,.15,.6,.15,wood);box(s.x,1.6,s.z-.9,2.5,1.2,.12,gold);box(s.x,1.6,s.z-.82,2.2,.9,.08,wood);sphere(s.x,2.25,s.z-.8,.12,.12,.12,white)});
+let yaw=0,keys={},locked=false,walk=0;document.addEventListener('keydown',e=>{if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock();if(e.key.toLowerCase()==='e'&&e.target.tagName!=='INPUT'){let n=stations.find(s=>Math.hypot(monkey.position.x-s.x,monkey.position.z-s.z)<4);if(n)worldPanel(n.id)}});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);root.addEventListener('click',()=>{if(!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)yaw-=e.movementX*.0022});
+function resize(){let w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();if(status)status.textContent='Garden loaded · WASD move · mouse look · E interact at stations';
+let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.04);last=now;let dx=0,dz=0;if(keys.w||keys.arrowup)dz=-1;if(keys.s||keys.arrowdown)dz=1;if(keys.a||keys.arrowleft)dx=-1;if(keys.d||keys.arrowright)dx=1;let l=Math.hypot(dx,dz)||1;if(dx||dz)walk+=dt*9;monkey.position.x+=(dx/l*Math.cos(yaw)-dz/l*Math.sin(yaw))*6*dt;monkey.position.z+=(dz/l*Math.cos(yaw)+dx/l*Math.sin(yaw))*6*dt;monkey.position.x=Math.max(-65,Math.min(65,monkey.position.x));monkey.position.z=Math.max(-65,Math.min(65,monkey.position.z));monkey.rotation.y=yaw;monkey.position.y=Math.abs(Math.sin(walk))*.04*(dx||dz?1:0);camera.position.set(monkey.position.x-Math.sin(yaw)*.25,3.2,monkey.position.z+Math.cos(yaw)*5.8);camera.lookAt(monkey.position.x,1.25,monkey.position.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
+}catch(e){console.error(e);fail('3D world error: '+e.message)}}if(window.THREE)start();else{let s=document.querySelector('script[src*="three.min.js"]');if(s)s.addEventListener('load',start,{once:true});else fail('Three.js unavailable')}})();
 </script><style>
 html,body{width:100%;height:100%;margin:0!important;overflow:hidden!important}
 body{position:fixed;inset:0}
@@ -229,5 +221,15 @@ header,.hero,.layout,#account{display:none!important}
  };
  const close=document.getElementById('overlayClose');
  if(close)close.onclick=function(){overlay.classList.add('hide');};
+})();
+</script><style id="brightbee-control-polish">
+#worldNav{position:relative;z-index:8}#worldHud{pointer-events:auto;background:linear-gradient(145deg,#1d3022f2,#0b160eeF);box-shadow:0 10px 28px #0008;border-radius:16px;border:1px solid #c9a45f}#worldNav button{font-size:14px;min-height:42px}#gameOverlay{z-index:30!important}#gameOverlay:not(.hide){backdrop-filter:blur(5px)}#pageAuth{z-index:35!important}#worldTyping{z-index:25!important}#worldHelp{z-index:7!important}#overlayContent #admin{display:block!important}#overlayContent .hide{display:none!important}#overlayContent .tabs{display:none!important}#overlayContent .layout{display:contents!important}#overlayContent aside{display:none!important}#overlayContent #practice,#overlayContent #typer,#overlayContent #global,#overlayContent #shop,#overlayContent #inventory,#overlayContent #storage,#overlayContent #admin{display:block!important}#overlayContent #practice.hide,#overlayContent #typer.hide,#overlayContent #global.hide,#overlayContent #shop.hide,#overlayContent #inventory.hide,#overlayContent #storage.hide,#overlayContent #admin.hide{display:none!important}
+</style><script id="brightbee-controls-fix">
+(function(){const out=document.getElementById('overlayContent'),overlay=document.getElementById('gameOverlay'),layout=document.querySelector('.layout'),account=document.getElementById('account'),world=document.getElementById('beeWorld');if(!out||!overlay||!world)return;
+const panels=['practice','typer','global','shop','inventory','storage','admin'];panels.forEach(id=>{let el=document.getElementById(id);if(el&&!out.contains(el))out.appendChild(el)});
+if(account&&!out.contains(account))out.appendChild(account);if(layout)layout.style.display='none';
+window.worldPanel=function(id){panels.forEach(p=>{let el=document.getElementById(p);if(el)el.classList.toggle('hide',p!==id)});if(account)account.classList.toggle('hide',id!=='account');overlay.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig();if(['typer','shop','inventory'].includes(id))setTimeout(refreshAvatars,100)};
+const close=document.getElementById('overlayClose');if(close)close.onclick=()=>overlay.classList.add('hide');
+const auth=document.getElementById('pageAuth');if(auth)auth.innerHTML='<button onclick="worldPanel(\'account\')">Sign Up</button><button class="secondary" onclick="worldPanel(\'account\')">Sign In</button>';
 })();
 </script>
