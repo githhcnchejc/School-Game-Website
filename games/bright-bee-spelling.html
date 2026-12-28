@@ -107,4 +107,45 @@ let avatarScenes=[];let characterStyle={body:'#f0c14b',accessory:'none'};functio
 
 <script>
 function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const target=document.getElementById(ids[id]);const out=document.getElementById('overlayContent');const overlay=document.getElementById('gameOverlay');if(!target||!out||!overlay){alert('Feature panel is unavailable');return}overlay.classList.remove('hide');out.replaceChildren();out.appendChild(target);target.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig();if(['typer','shop','inventory'].includes(id))setTimeout(refreshAvatars,100)}
-</script><script>function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const t=document.getElementById(ids[id]),o=document.getElementById('overlayContent');if(!t||!o)return;document.getElementById('gameOverlay').classList.remove('hide');o.replaceChildren();o.appendChild(t);t.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig()}function closeWorldPanel(){const o=document.getElementById('overlayContent'),t=o.firstElementChild;if(t){t.classList.add('hide');document.querySelector('.layout').appendChild(t)}document.getElementById('gameOverlay').classList.add('hide')}</script></body></html>
+</script><script>function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'global',shop:'shop',account:'account',admin:'admin',inventory:'inventory',storage:'storage'};const t=document.getElementById(ids[id]),o=document.getElementById('overlayContent');if(!t||!o)return;document.getElementById('gameOverlay').classList.remove('hide');o.replaceChildren();o.appendChild(t);t.classList.remove('hide');if(id==='shop'){renderShop();renderInventory();renderStorage()}if(id==='global')renderRankings();if(id==='admin')loadAdminConfig()}function closeWorldPanel(){const o=document.getElementById('overlayContent'),t=o.firstElementChild;if(t){t.classList.add('hide');document.querySelector('.layout').appendChild(t)}document.getElementById('gameOverlay').classList.add('hide')}</script><script>
+(function(){
+ const status=document.getElementById('worldStatus'),root=document.getElementById('beeWorld');
+ if(!root)return;
+ function fail(msg){if(status)status.textContent=msg;root.style.background='linear-gradient(#9bc7e4,#6b9655)';}
+ function start(){
+  try{
+   if(!window.THREE){fail('3D library did not load. Refresh or allow CDN access.');return;}
+   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,30,100);
+   const camera=new THREE.PerspectiveCamera(70,1,.1,150);camera.position.set(0,2,8);
+   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.insertBefore(renderer.domElement,root.firstChild);
+   scene.add(new THREE.HemisphereLight(0xdaf2ff,0x456238,2));const sun=new THREE.DirectionalLight(0xfff1ce,2.4);sun.position.set(12,20,8);sun.castShadow=true;scene.add(sun);
+   const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+   const grass=mat(0x538443),path=mat(0xc9b17a),wood=mat(0x70472b),leaf=mat(0x2f7138),flower=mat(0xf5d76c),fur=mat(0x87532e),face=mat(0xd9a078),dark=mat(0x21170f),gold=mat(0xffd34e,.4);
+   function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+   function sphere(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;scene.add(o);return o}
+   box(0,-.25,0,100,.5,100,grass);box(0,-.02,2,5,.08,35,path);
+   for(let i=0;i<16;i++){let x=(i%4)*12-18,z=Math.floor(i/4)*-13-7;box(x,0,z,2.5,.25,2.5,wood);sphere(x,2,z,1.7,2,1.7,leaf);box(x,1,z,.35,2,.35,wood);for(let j=0;j<5;j++)sphere(x+(Math.random()-.5)*2.5,.5+Math.random()*1.5,z+(Math.random()-.5)*2.5,.12,.12,.12,flower)}
+   // spelling desk station
+   box(-2,.65,-5,3,.25,1.4,wood);for(let x of [-3.1,-.9])box(x,.3,-5,.15,.6,.15,wood);
+   box(2,.9,-5,1.3,.2,1.2,gold);box(2,.55,-5,1.1,.5,1,wood);
+   // friendly monkey character, not a gorilla
+   const monkey=new THREE.Group();scene.add(monkey);monkey.position.set(0,0,5);
+   const body=sphere(0,.85,0,.48,.65,.38,fur);body.parent.remove(body);monkey.add(body);
+   const head=sphere(0,1.65,0,.43,.43,.4,fur);head.parent.remove(head);monkey.add(head);
+   for(let x of [-.34,.34]){let e=sphere(x,1.67,0,.16,.17,.13,face);e.parent.remove(e);monkey.add(e)}
+   let muzzle=sphere(0,1.48,.3,.23,.15,.16,face);muzzle.parent.remove(muzzle);monkey.add(muzzle);
+   let nose=sphere(0,1.55,.43,.07,.05,.05,dark);nose.parent.remove(nose);monkey.add(nose);
+   for(let x of [-.15,.15]){let eye=sphere(x,1.72,.35,.06,.07,.04,mat(0xffffff));eye.parent.remove(eye);monkey.add(eye);let p=sphere(x,1.72,.39,.03,.04,.025,dark);p.parent.remove(p);monkey.add(p)}
+   for(let x of [-.32,.32]){let arm=box(x,.8,0,.14,.65,.14,fur);arm.parent.remove(arm);monkey.add(arm);let leg=box(x/1.7,.25,0,.18,.45,.2,fur);leg.parent.remove(leg);monkey.add(leg)}
+   const stations=[{x:-2,z:-5,label:'Typing desk'},{x:5,z:-4,label:'Shop'},{x:-6,z:-4,label:'Leaderboard'}];
+   for(const s of stations){box(s.x,.25,s.z,1.5,.5,1,wood);const sign=box(s.x,1.3,s.z,1.2,.8,.12,gold);sign.rotation.y=.2}
+   let yaw=0,keys={},locked=false;const move={};document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock();if(e.key.toLowerCase()==='e'){let near=stations.find(s=>Math.hypot(monkey.position.x-s.x,monkey.position.z-s.z)<3);if(near)worldPanel(near.label==='Shop'?'shop':near.label==='Leaderboard'?'global':'practice')}});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+   root.addEventListener('click',()=>{if(!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)yaw-=e.movementX*.0025});
+   function resize(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+   if(status)status.textContent='3D garden ready · WASD move · click world for mouse look · E at stations';
+   let last=performance.now();function frame(now){requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.05);last=now;let speed=5,dx=0,dz=0;if(keys.w)dz-=1;if(keys.s)dz+=1;if(keys.a)dx-=1;if(keys.d)dx+=1;let l=Math.hypot(dx,dz)||1;monkey.position.x+=(dx/l*Math.cos(yaw)-dz/l*Math.sin(yaw))*speed*dt;monkey.position.z+=(dz/l*Math.cos(yaw)+dx/l*Math.sin(yaw))*speed*dt;monkey.position.x=Math.max(-35,Math.min(35,monkey.position.x));monkey.position.z=Math.max(-35,Math.min(35,monkey.position.z));monkey.rotation.y=yaw;camera.position.set(monkey.position.x+Math.sin(yaw)*.25,2.7,monkey.position.z+Math.cos(yaw)*4.2);camera.lookAt(monkey.position.x,1.2,monkey.position.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
+  }catch(e){console.error('Bright Bee 3D init error',e);fail('3D world failed to start: '+e.message)}
+ }
+ if(window.THREE)start();else{const lib=document.querySelector('script[src*="three.min.js"]');if(lib){lib.addEventListener('load',start,{once:true});lib.addEventListener('error',()=>fail('Three.js CDN blocked. Check connection/ad blocker and refresh.'),{once:true});setTimeout(()=>{if(!window.THREE)fail('3D engine still loading. Check your connection and refresh.')},10000)}else fail('3D engine script missing.')}
+})();
+</script></body></html>
