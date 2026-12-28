@@ -116,7 +116,7 @@ function start(){
  try{
   if(!window.THREE){fail('3D engine failed to load. Refresh to retry.');return}
   const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x8fd0ff);scene.fog=new T.Fog(0x8fd0ff,45,150);
-  const camera=new T.PerspectiveCamera(75,1,.05,220);
+  const camera=new T.PerspectiveCamera(75,1,.05,220);scene.add(camera); // Camera must belong to the scene for its attached first-person arms to render.
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';root.insertBefore(renderer.domElement,root.firstChild);
   scene.add(new T.HemisphereLight(0xffffff,0x557744,1.8));const sun=new T.DirectionalLight(0xfff2d6,2.1);sun.position.set(-25,40,20);sun.castShadow=true;scene.add(sun);
   const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.86});
