@@ -148,4 +148,43 @@ function worldPanel(id){const ids={practice:'practice',typer:'typer',global:'glo
  }
  if(window.THREE)start();else{const lib=document.querySelector('script[src*="three.min.js"]');if(lib){lib.addEventListener('load',start,{once:true});lib.addEventListener('error',()=>fail('Three.js CDN blocked. Check connection/ad blocker and refresh.'),{once:true});setTimeout(()=>{if(!window.THREE)fail('3D engine still loading. Check your connection and refresh.')},10000)}else fail('3D engine script missing.')}
 })();
+</script><style>
+html,body{width:100%;height:100%;margin:0!important;overflow:hidden!important}
+body{position:fixed;inset:0}
+#gameApp{width:100vw!important;height:100dvh!important;max-width:none!important;padding:0!important;margin:0!important;overflow:hidden!important}
+#beeWorld{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+#beeWorld canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+#worldHud{max-width:min(420px,94vw)!important;max-height:90dvh;overflow:auto}
+#worldNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#worldNav button{padding:10px 12px}
+#gameOverlay{position:fixed!important;z-index:20!important;inset:12px auto 12px 12px!important;width:min(440px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;background:#142016f5!important;border:2px solid #c29b59!important;border-radius:16px!important;padding:16px!important;margin:0!important;box-shadow:0 12px 50px #000b!important}
+#gameOverlay.hide{display:none!important}
+#overlayContent{display:block!important}
+#overlayContent>.panel,#overlayContent>#practice,#overlayContent>#typer,#overlayContent>#global,#overlayContent>#shop,#overlayContent>#inventory,#overlayContent>#storage,#overlayContent>#adminPanel,#overlayContent>#account{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+#overlayContent .tabs{display:none!important}
+#overlayContent .panel{padding:14px!important}
+#overlayClose{position:sticky;top:0;float:right;z-index:5}
+.layout,header,.hero,#account{display:none!important}
+</style><script>
+(function(){
+const layout=document.querySelector('.layout'),account=document.getElementById('account'),out=document.getElementById('overlayContent');
+if(layout&&out){out.appendChild(layout);layout.style.display='none';}
+if(account&&out)out.appendChild(account);
+const oldPanel=window.worldPanel;
+window.worldPanel=function(id){
+ if(layout)layout.style.display='contents';
+ if(account)account.classList.remove('hide');
+ if(oldPanel)oldPanel(id);
+ const overlay=document.getElementById('gameOverlay');
+ if(overlay)overlay.classList.remove('hide');
+};
+const close=document.getElementById('overlayClose');
+if(close)close.onclick=function(){
+ const overlay=document.getElementById('gameOverlay');if(overlay)overlay.classList.add('hide');
+ if(layout)layout.style.display='none';
+ if(account)account.classList.add('hide');
+};
+document.querySelectorAll('#worldNav button').forEach(b=>b.addEventListener('click',()=>{const overlay=document.getElementById('gameOverlay');if(overlay)overlay.classList.remove('hide')}));
+const overlay=document.getElementById('gameOverlay');if(overlay)overlay.classList.add('hide');
+})();
 </script></body></html>
