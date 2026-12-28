@@ -1,0 +1,35 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
+const words={easy:["bee","hive","flower","yellow","honey","garden","pollen","buzz"],medium:["bright","practice","spelling","journey","curious","sunshine","wonderful","challenge"],hard:["magnificent","independent","conscientious","extraordinary","pronunciation","determination","accommodation","responsibility"]};
+Deno.serve(async req=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors}); if(req.method!=="POST")return json({error:"POST required"},405);
+ const url=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_ANON_KEY")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+ const auth=req.headers.get("Authorization")||""; if(!auth.startsWith("Bearer "))return json({error:"Sign in required"},401);
+ const userClient=createClient(url,key,{global:{headers:{Authorization:auth}},auth:{persistSession:false}});
+ const admin=createClient(url,service,{auth:{persistSession:false}});
+ const {data:{user},error}=await userClient.auth.getUser();if(error||!user)return json({error:"Invalid session"},401);
+ try{const b=await req.json();
+  if(b.action==="submit-practice"){
+   if(!Array.isArray(b.answers)||b.answers.length>100)return json({error:"Invalid answer batch"},400);
+   let good=0,easy=0,medium=0,hard=0;
+   for(const a of b.answers){const level=a?.level,word=String(a?.word||"").toLowerCase(),typed=String(a?.typed||"").trim().toLowerCase();if(!["easy","medium","hard"].includes(level)||!(words[level as keyof typeof words] as string[]).includes(word))return json({error:"Unknown word/level"},400);if(typed===word){good++;if(level==="easy")easy++;if(level==="medium")medium++;if(level==="hard")hard++;}}
+   const coins=good*5;const {error:up}=await admin.from("bright_bee_stats").upsert({user_id:user.id,words_correct:0,easy_correct:0,medium_correct:0,hard_correct:0,race_wins:0,coins:0},{onConflict:"user_id",ignoreDuplicates:true});if(up)throw up;
+   const {data:old}=await admin.from("bright_bee_stats").select("words_correct,easy_correct,medium_correct,hard_correct,coins").eq("user_id",user.id).single();
+   const {error:save}=await admin.from("bright_bee_stats").update({words_correct:(old?.words_correct||0)+good,easy_correct:(old?.easy_correct||0)+easy,medium_correct:(old?.medium_correct||0)+medium,hard_correct:(old?.hard_correct||0)+hard,coins:(old?.coins||0)+coins,updated_at:new Date().toISOString()}).eq("user_id",user.id);if(save)throw save;
+   return json({accepted:good,coins});
+  }
+  if(b.action==="submit-race"){
+   const wpm=Number(b.wpm),accuracy=Number(b.accuracy),typed=Number(b.words_typed),elapsed=Number(b.elapsed_seconds);
+   if(!Number.isFinite(wpm)||!Number.isFinite(accuracy)||!Number.isFinite(typed)||!Number.isFinite(elapsed)||wpm<0||wpm>300||accuracy<0||accuracy>100||typed<0||typed>10000||elapsed<5||elapsed>3600||wpm>typed/elapsed*60*1.5+2)return json({error:"Race score failed validation"},400);
+   const {error:insert}=await admin.from("bright_bee_race_results").insert({user_id:user.id,wpm,accuracy,words_typed:typed,race_code:String(b.race_code||"solo").slice(0,40)});if(insert)throw insert;
+   return json({saved:true});
+  }
+  if(b.action==="admin-list"){
+   const {data:isAdmin,error:adminErr}=await userClient.rpc("check_site_admin_access");if(adminErr||isAdmin!==true)return json({error:"Admin access required"},403);
+   const {data,error:readErr}=await admin.from("bright_bee_stats").select("user_id,words_correct,easy_correct,medium_correct,hard_correct,race_wins,coins,updated_at").order("words_correct",{ascending:false}).limit(500);if(readErr)throw readErr;
+   return json({players:data||[]});
+  }
+  return json({error:"Unknown action"},400);
+ }catch(e){console.error(e);return json({error:"Server request failed"},500);}
+});
